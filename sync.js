@@ -181,17 +181,20 @@
   }
 
   function acceptRide(remoteId, driver) {
+    if (!enabled || !remoteId) return Promise.resolve(null);
     var st = M.state();
-    return patchRide(remoteId, {
-      status: 'accepted',
-      driver_id: st.driver.serverId || null,
-      driver_key: deviceKey(),
-      driver_name: st.driver.name || null,
-      driver_car: st.driver.car || null,
-      driver_plate: st.driver.plate || null,
-      accepted_at: new Date().toISOString(),
-      driver_lat: driver && driver.pos ? driver.pos.lat : null,
-      driver_lng: driver && driver.pos ? driver.pos.lng : null
+    /* الدالة دي على السيرفر: أول سائق يقبل بس هو اللي بيكسب، والباقي بيرجع فاضي */
+    return client.rpc('accept_ride', {
+      p_ride: remoteId,
+      p_driver: st.driver.serverId || null,
+      p_name: st.driver.name || null,
+      p_car: st.driver.car || null,
+      p_plate: st.driver.plate || null,
+      p_lat: driver && driver.pos ? driver.pos.lat : null,
+      p_lng: driver && driver.pos ? driver.pos.lng : null
+    }).then(function (res) {
+      if (res.error) { console.warn('accept_ride', res.error.message); return null; }
+      return res.data;
     });
   }
 

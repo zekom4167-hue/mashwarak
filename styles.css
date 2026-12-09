@@ -629,3 +629,19 @@ details.det .lines{margin-top:8px;padding-top:8px}
 /* دخول اللوحة بنعومة */
 .sheet{animation:sheetIn .28s cubic-bezier(.2,.8,.3,1) both}
 @keyframes sheetIn{from{transform:translateY(14px);opacity:.6}to{transform:translateY(0);opacity:1}}
+
+/* شريط انقطاع الشبكة */
+.netbar{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 14px;background:#5a2b32;color:#ffd9d9;font-size:11.5px;font-weight:800;
+  animation:slideDown .25s ease both}
+.netbar .dot{width:7px;height:7px;border-radius:50%;background:#ff8a8a;animation:blink 1.2s infinite}
+@keyframes slideDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* سطر الدعم */
+.support-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;
+  background:#0f1c2e;border:1px solid #24374f;margin-top:10px;text-decoration:none;color:inherit}
+.support-row .si{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 34px;
+  background:rgba(126,224,255,.14);color:#7ee0ff}
+.support-row b{display:block;font-size:12.5px}
+.support-row small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;direction:ltr;text-align:right}

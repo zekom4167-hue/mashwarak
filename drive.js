@@ -159,6 +159,20 @@
         if (pos) M.glide(me, pos.lat, pos.lng, 950);
         var target = ride.status === 'started' ? ride.dropoff : ride.pickup;
         var dM = M.haversine(pos, target);
+        /* وصلت تلقائيًا لما يبقى قريب من نقطة الركوب */
+        if (ride.status === 'accepted' && dM < 80 && !window.__msAutoArrived) {
+          window.__msAutoArrived = true;
+          var sa = M.state();
+          if (sa.ride) {
+            sa.ride.status = 'arrived';
+            if (sa.ride.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(sa.ride.remoteId, { status: 'arrived' });
+            M.save();
+            beep();
+            M.render(true);
+            M.toast('وصلت نقطة الركوب — مستني الراكب');
+          }
+          return;
+        }
         var e = node.querySelector('#dEta');
         var mins = Math.max(1, Math.round(M.etaSec(dM) / 60));
         if (e && ride.status === 'accepted') e.textContent = 'باقي ' + M.kmText(dM) + ' كم لنقطة الركوب · ' + mins + ' دقيقة';
@@ -244,8 +258,19 @@
           M.save();
           M.render(true);
           if (rr.remoteId) {
-            M.remote.acceptRide(rr.remoteId, { pos: st1.driver.pos });
-            if (window.__msStartGPS) window.__msStartGPS(rr.remoteId);
+            M.remote.acceptRide(rr.remoteId, { pos: st1.driver.pos }).then(function (row) {
+              if (row) {
+                if (window.__msStartGPS) window.__msStartGPS(rr.remoteId);
+                return;
+              }
+              /* الطلب اتاخد من سائق تاني أو اتلغى */
+              var s0 = M.state();
+              s0.ride = null;
+              s0.openRides = [];
+              M.save();
+              M.render(true);
+              M.toast('الطلب ده اتاخد من سائق تاني — بنجيب اللي بعده');
+            });
           }
           return;
         }
@@ -284,7 +309,13 @@
       if (e.target.closest('#startBtn')) {
         var st5 = M.state();
         var r5 = st5.ride;
-        r5.status = 'started';
+        askStartCode(r5);
+        return;
+      }
+      if (false) {
+        var st5b = M.state();
+        var r5b = st5b.ride;
+        r5b.status = 'started';
         r5.startedAt = Date.now();
         if (r5.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(r5.remoteId, { status: 'started', started_at: new Date().toISOString() });
         M.fetchRoute(r5.pickup, r5.dropoff).then(function (t) {
@@ -377,6 +408,56 @@
       var b = document.getElementById('srvEarn');
       if (b) b.textContent = money(sum) + ' ' + M.CURRENCY + ' · ' + n + ' مشوار';
     });
+  }
+
+  /* بدء المشوار: لازم كود الراكب — أمان حقيقي مش شكلي */
+  function startTrip() {
+    var st5 = M.state();
+    var r5 = st5.ride;
+    if (!r5) return;
+    r5.status = 'started';
+    r5.startedAt = Date.now();
+    if (r5.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(r5.remoteId, { status: 'started', started_at: new Date().toISOString() });
+    M.fetchRoute(r5.pickup, r5.dropoff).then(function (t) {
+      var st6 = M.state();
+      if (!st6.ride || st6.ride.id !== r5.id) return;
+      st6.ride.tripGeo = t.geo;
+      st6.ride.tripDur = Math.min(180000, Math.max(90000, t.durationS * 1000));
+      M.save(true);
+      M.render(true);
+    });
+    r5.tripGeo = r5.geo;
+    r5.tripDur = 120000;
+    M.save();
+    M.render(true);
+  }
+
+  function askStartCode(ride) {
+    if (!ride) return;
+    var expected = String(ride.code || '').trim();
+    var inp = 'width:100%;padding:14px 16px;border-radius:14px;background:#0b1626;border:1px solid #24374f;color:#eaf2fb;font-family:inherit;font-size:22px;font-weight:900;letter-spacing:10px;text-align:center';
+    var modal = M.el('<div class="modal"><div class="box">' +
+      '<h2>كود بدء المشوار</h2>' +
+      '<p class="tiny" style="margin:0 0 12px">اسأل الراكب عن الكود الرباعي اللي في شاشته واكتبه هنا قبل ما تبدأ.</p>' +
+      '<input id="startCode" inputmode="numeric" maxlength="4" style="' + inp + '" placeholder="----">' +
+      '<div class="btn-row" style="margin-top:14px"><button class="btn ghost" id="codeCancel">إلغاء</button><button class="btn" id="codeOk">ابدأ المشوار</button></div>' +
+      '<p class="tiny" id="codeErr" style="margin-top:8px;color:var(--danger)"></p>' +
+      '</div></div>');
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('#codeCancel')) { modal.remove(); return; }
+      if (e.target.closest('#codeOk')) {
+        var v = (modal.querySelector('#startCode').value || '').replace(/\D/g, '');
+        if (!expected) { modal.remove(); startTrip(); return; }
+        if (v === expected) { modal.remove(); startTrip(); }
+        else {
+          var err = modal.querySelector('#codeErr');
+          if (err) err.textContent = 'الكود مش مظبوط — اتأكد من الراكب وجرب تاني';
+          if (navigator.vibrate) { try { navigator.vibrate(180); } catch (er) {} }
+        }
+      }
+    });
+    document.body.appendChild(modal);
+    setTimeout(function () { try { modal.querySelector('#startCode').focus(); } catch (e) {} }, 120);
   }
 
   /* عدّاد قبول الطلب: لو عدّى وقته الطلب بيختفي من عنده */

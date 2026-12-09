@@ -452,6 +452,11 @@
     }
     function requestRide() {
       var st = M.state(), dr = st.draft;
+      if (window.__msCreating) { M.toast('الطلب بيتبعت… استنى لحظة'); return; }
+      if (st.ride && (st.ride.status === 'searching' || st.ride.status === 'accepted' || st.ride.status === 'arrived' || st.ride.status === 'started')) {
+        M.toast('عندك مشوار شغّال بالفعل');
+        return;
+      }
       if (!dr || !dr.pickup || !dr.dropoff || !dr.distanceM) { M.toast('اختار نقطة الركوب والوصول الأول'); return; }
       if (st.rider.payMethod === 'wallet' && st.wallet.balance < M.quote(dr.distanceM, dr.durationS, dr).total) {
         M.toast('رصيد المحفظة مش كفاية — اختار كاش أو اشحن المحفظة');
@@ -471,10 +476,12 @@
         timeline: [{ at: Date.now(), status: 'searching' }]
       };
       st.draft = null;
+      window.__msCreating = true;
       M.save();
       M.render(true);
       if (M.remote && M.remote.enabled()) {
         M.remote.createRide(st.ride).then(function (row) {
+          window.__msCreating = false;
           if (!row) { M.toast('مش قادر أوصل للسيرفر دلوقتي — الطلب محفوظ على الجهاز'); return; }
           var s2 = M.state();
           if (!s2.ride) return;
@@ -484,7 +491,7 @@
           attachRemote(s2.ride.remoteId);
           M.render(true);
         });
-      }
+      } else { window.__msCreating = false; }
     }
     function attachRemote(remoteId) {
       if (!M.remote || !M.remote.enabled() || !remoteId) return;

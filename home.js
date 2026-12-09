@@ -76,6 +76,11 @@
           '<span style="flex:1;min-width:0"><b>حمّل تطبيق مشوارك للأندرويد</b><small>APK مجاني — نفس التطبيق اللي على الموقع، وبيتحدّث مع كل نسخة</small></span>' +
           '<span class="btn">تحميل</span>' +
         '</a>' +
+        '<a class="support-row" href="tel:+201003381110">' +
+          '<span class="si"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A17 17 0 014.5 5.7 2 2 0 016.5 3.5z"/></svg></span>' +
+          '<span style="flex:1;min-width:0"><b>الدعم والمكالمات</b><small>+20 100 338 1110</small></span>' +
+          '<span class="pill">اتصل</span>' +
+        '</a>' +
         '<div class="card home-stats">' +
           '<div class="hs"><small>رصيد المحفظة</small><b>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</b></div>' +
           '<div class="hs"><small>آخر مشوار</small><b>' + (s.history.length ? money(s.history[s.history.length - 1].fare.total) + ' ' + esc(M.CURRENCY) : '—') + '</b></div>' +

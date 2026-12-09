@@ -138,6 +138,31 @@
     requestAnimationFrame(step);
   }
 
+  /* شريط فوق الشاشة لما النت يقطع */
+  function netBar(show, msg) {
+    var bar = document.getElementById('netbar');
+    if (!show) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = el('<div id="netbar" class="netbar"><span class="dot"></span><span class="ntxt"></span></div>');
+      document.body.appendChild(bar);
+    }
+    var t = bar.querySelector('.ntxt');
+    if (t) t.textContent = msg || 'الاتصال بالإنترنت اتقطع — بنحاول نرجع';
+  }
+  function watchNet() {
+    function upd() {
+      var on = navigator.onLine !== false;
+      netBar(!on);
+      if (on) {
+        render(true);
+        M.toast('رجع الاتصال — بنحدّث المشوار');
+      }
+    }
+    window.addEventListener('online', upd);
+    window.addEventListener('offline', upd);
+    if (navigator.onLine === false) netBar(true);
+  }
+
   function connBadge() {
     var on = !!(window.MSW && M_remoteEnabled());
     return on
@@ -416,7 +441,7 @@
     save: save, render: render, go: go, currentRoute: currentRoute,
     mountMap: mountMap, pinIcon: pinIcon, carIcon: carIcon, meIcon: meIcon,
     fetchRoute: fetchRoute, geocode: geocode, calcFare: calcFare, haversine: haversine,
-    etaSec: etaSec, routeProgress: routeProgress, glide: glide,
+    etaSec: etaSec, routeProgress: routeProgress, glide: glide, netBar: netBar,
     map: function () { return map; }
   };
 
@@ -430,6 +455,7 @@
     if (!currentRoute() && first) { location.hash = '#/splash'; return; }
     render();
   }
+  watchNet();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
