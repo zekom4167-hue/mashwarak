@@ -84,6 +84,7 @@
         '<button class="pay ' + (s.rider.payMethod === 'wallet' ? 'on' : '') + '" data-pay="wallet"><b>المحفظة' + (s.wallet.balance < q.total ? ' · اشحن' : '') + '</b><small>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</small></button>' +
         '<button class="pay ' + (s.rider.payMethod === 'cash' ? 'on' : '') + '" data-pay="cash"><b>كاش</b><small>للسائق</small></button>' +
       '</div>' +
+      '<button class="linkbtn" id="savePlace" style="margin-top:6px">أضف «' + esc(d.label) + '» لأماكني المحفوظة</button>' +
       '<div class="cta"><button class="btn" id="reqBtn">اطلب المشوار</button></div>';
     return html;
   }
@@ -132,7 +133,8 @@
 
     /* accepted / arrived / started */
     var d = ride.driver;
-    return html +
+    var codeChip = ride.code ? '<div class="code-chip"><span>كود المشوار</span><b dir="ltr">' + esc(ride.code) + '</b></div>' : '';
+    return html + codeChip +
       '<div class="driver-card">' +
         '<div class="avatar">' + esc((d.name || 'س').trim().charAt(0)) + '</div>' +
         '<div class="info"><b>' + esc(d.name) + ' <span class="badge-demo">تجريبي</span></b>' +
@@ -144,6 +146,7 @@
         '<button class="ia danger" id="sosBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 16H3z"/><path d="M12 9.5v4M12 16.4v.6"/></svg>طوارئ</button>' +
       '</div>' +
       '<div class="card" style="margin-top:10px"><h2>' + (ride.status === 'started' ? 'المشوار شغّال' : 'السائق في الطريق') + '</h2>' +
+      (ride.status === 'started' ? '<div class="pbar"><i id="pbarFill"></i></div>' : '') +
       '<ul class="steps">' + stepsHtml + '</ul></div>' +
       '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '<div class="lines"><div><span>من</span><b>' + esc(ride.pickup.label) + '</b></div><div><span>إلى</span><b>' + esc(ride.dropoff.label) + '</b></div>' +
@@ -194,8 +197,17 @@
     }
 
     if (car && ride) {
+      var realPos = ride.driverPos || null;
+      if (realPos) car.setLatLng([realPos.lat, realPos.lng]);
       var tick = function () { try {
         if (!M.map()) return;
+        var live = M.state().ride && M.state().ride.driverPos;
+        if (live) {
+          car.setLatLng([live.lat, live.lng]);
+          var e0 = node.querySelector('#etaText');
+          if (e0 && ride.status === 'accepted') e0.textContent = 'السائق بيتحرك ناحيتك — تابع على الخريطة';
+          return;
+        }
         var now = Date.now(), f = 0;
         if (ride.status === 'accepted') f = Math.min(1, (now - ride.acceptedAt) / (ride.approachDur || 120000));
         else if (ride.status === 'arrived') f = 1;
@@ -208,6 +220,8 @@
         var eta = node.querySelector('#etaText');
         if (eta && ride.status === 'accepted') eta.textContent = 'واصل خلال ' + Math.max(1, Math.round(((ride.approachDur || 120000) * (1 - f)) / 60000)) + ' دقيقة تقريبًا';
         if (eta && ride.status === 'started') eta.textContent = 'باقي ' + Math.max(1, Math.round(((ride.tripDur || 120000) * (1 - f)) / 60000)) + ' دقيقة للوصول';
+        var fill = node.querySelector('#pbarFill');
+        if (fill) fill.style.width = Math.round(f * 100) + '%';
       } catch (e) {} };
       tick();
       window.__msTicker = setInterval(tick, 900);
@@ -234,8 +248,15 @@
         '<span class="ic">' + pinSvg + '</span><span class="name">' + esc(place.label) +
         (place.area ? '<small>' + esc(place.area) + '</small>' : '') + '</span></button>';
     }
+    var st = M.state();
+    var saved = st.savedPlaces || [];
+    var recents = (st.history || []).slice(-4).reverse().map(function (r) {
+      return { label: r.dropoff.label, area: 'من مشوار فات', lat: r.dropoff.lat, lng: r.dropoff.lng };
+    });
     results.innerHTML = '<div class="sec">موقعك الحالي</div>' +
       '<button id="myLoc"><span class="ic">' + navSvg + '</span><span class="name">استخدم موقعي الحالي<small>بيحتاج إذن الموقع من المتصفح</small></span></button>' +
+      (saved.length ? '<div class="sec">أماكنك المحفوظة</div>' + saved.map(function (p) { return row({ label: p.label, area: p.area, lat: p.lat, lng: p.lng }); }).join('') : '') +
+      (recents.length ? '<div class="sec">آخر وجهات</div>' + recents.map(function (p) { return row({ label: p.label, area: p.area, lat: p.lat, lng: p.lng }); }).join('') : '') +
       '<div class="sec">أماكن مشهورة</div>' + M.PLACES.map(row).join('');
 
     modal.addEventListener('click', function (e) {
@@ -297,6 +318,19 @@
     var s = M.state();
     if (s.ride && s.ride.status === 'canceled') { s.ride = null; M.save(true); }
     var ride = s.ride, draft = s.draft;
+    if (ride && ride.remoteId && M.remote && M.remote.enabled() && !window.__msUnwatch) {
+      window.__msUnwatch = M.remote.watchRide(ride.remoteId, function (row) {
+        var s0 = M.state();
+        if (!s0.ride || s0.ride.remoteId !== row.id) return;
+        var merged = M.remote.rideFromRow(row, s0.ride);
+        merged.geo = s0.ride.geo;
+        merged.approachGeo = s0.ride.approachGeo;
+        merged.tripGeo = s0.ride.tripGeo;
+        s0.ride = merged;
+        M.save(true);
+        M.render(true);
+      });
+    }
 
     var node = el('<div class="screen">' + header() +
       '<div class="mapwrap"><div id="map"></div><div class="map-flag" id="flag"></div>' +
@@ -324,6 +358,7 @@
         var st2 = M.state(); st2.draft.coupon = null; M.save(true); M.render(true); return;
       }
       if (e.target.closest('#couponBtn')) { applyCoupon(); return; }
+      if (e.target.closest('#savePlace')) { savePlace(); return; }
       if (e.target.closest('#reqBtn')) { requestRide(); return; }
       if (e.target.closest('#cancelBtn')) { cancelRide(); return; }
       if (e.target.closest('#doneBtn')) { var s3 = M.state(); s3.ride = null; s3.draft = null; M.save(); M.go('home'); return; }
@@ -340,6 +375,18 @@
       if (e.target.closest('#locBtn')) { pickMyLocation(); return; }
     });
 
+    function savePlace() {
+      var st = M.state();
+      var d = st.draft && st.draft.dropoff;
+      if (!d) return;
+      st.savedPlaces = st.savedPlaces || [];
+      var exists = st.savedPlaces.some(function (p) { return p.label === d.label; });
+      if (exists) { M.toast('المكان ده محفوظ عندك بالفعل'); return; }
+      st.savedPlaces.unshift({ label: d.label, area: 'مكان محفوظ', lat: d.lat, lng: d.lng });
+      st.savedPlaces = st.savedPlaces.slice(0, 6);
+      M.save(true);
+      M.toast('اتحفظ في أماكنك');
+    }
     function applyCoupon() {
       var input = node.querySelector('#couponInput');
       if (!input) return;
@@ -380,6 +427,33 @@
       st.draft = null;
       M.save();
       M.render(true);
+      if (M.remote && M.remote.enabled()) {
+        M.remote.createRide(st.ride).then(function (row) {
+          if (!row) { M.toast('مش قادر أوصل للسيرفر دلوقتي — الطلب محفوظ على الجهاز'); return; }
+          var s2 = M.state();
+          if (!s2.ride) return;
+          s2.ride.remoteId = row.id;
+          s2.ride.code = row.code;
+          M.save(true);
+          attachRemote(s2.ride.remoteId);
+          M.render(true);
+        });
+      }
+    }
+    function attachRemote(remoteId) {
+      if (!M.remote || !M.remote.enabled() || !remoteId) return;
+      if (window.__msUnwatch) { try { window.__msUnwatch(); } catch (e) {} }
+      window.__msUnwatch = M.remote.watchRide(remoteId, function (row) {
+        var s3 = M.state();
+        if (!s3.ride || s3.ride.remoteId !== row.id) return;
+        var merged = M.remote.rideFromRow(row, s3.ride);
+        merged.geo = s3.ride.geo;
+        merged.approachGeo = s3.ride.approachGeo;
+        merged.tripGeo = s3.ride.tripGeo;
+        s3.ride = merged;
+        M.save(true);
+        M.render(true);
+      });
     }
     function cancelRide() {
       var st = M.state();

@@ -76,7 +76,7 @@
     if (ride && ride.status === 'searching' && s.driver.online) {
       return html +
         '<div class="req">' +
-          '<div class="top"><b>طلب مشوار جديد</b><span class="pill warn"><span class="dot pulse"></span>مستني ردك</span></div>' +
+          '<div class="top"><b>طلب مشوار جديد' + (ride.code ? ' <span class="code-inline" dir="ltr">' + esc(ride.code) + '</span>' : '') + '</b><span class="pill warn"><span class="dot pulse"></span>مستني ردك</span></div>' +
           '<div class="route-line">' +
             '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div><div class="txt"><small>الركوب</small><b>' + esc(ride.pickup.label) + '</b></div></div>' +
             '<div class="row"><div class="rail"><span class="dotmark dest"></span></div><div class="txt"><small>الوصول</small><b>' + esc(ride.dropoff.label) + '</b></div></div>' +
@@ -95,6 +95,7 @@
         '<small>' + (s.driver.online ? 'الطلبات هتوصلك هنا على طول' : 'شغّل الاستقبال عشان توصلك الطلبات') + '</small></div>' +
         '<button class="switch ' + (s.driver.online ? 'on' : '') + '" id="onlineSwitch" aria-label="تبديل الاتاحة"><i></i></button>' +
       '</div>' +
+      (s.openRides && s.openRides.length ? '<div class="pill ok" style="margin-top:8px"><span class="dot pulse"></span>' + s.openRides.length + ' طلب متاح دلوقتي على السيرفر</div>' : '') +
       '<p class="tiny" style="margin-top:10px">' + (s.driver.online
         ? 'مستني طلب من راكب على نفس الجهاز… اطلب مشوار من شاشة الراكب وهتلاقيه هنا.'
         : (ride && ride.status === 'searching'
@@ -172,6 +173,10 @@
     st.driver.today.trips += 1;
     st.history.push(JSON.parse(JSON.stringify(ride)));
     st.ride = ride;
+    if (window.__msGpsWatch != null && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(window.__msGpsWatch); } catch (e) {}
+      window.__msGpsWatch = null;
+    }
     M.save();
   }
 
@@ -179,7 +184,16 @@
   function viewDrive() {
     var s = M.state();
     var ride = s.ride;
+    var remoteReq = null;
+    if (!ride && M.remote && M.remote.enabled() && s.openRides && s.openRides.length) {
+      remoteReq = M.remote.rideFromRow(s.openRides[0], {
+        id: 'remote-' + s.openRides[0].id, createdAt: Date.now(),
+        fare: s.openRides[0].fare || {}, rider: { name: s.openRides[0].rider_name },
+        driver: { name: s.driver.name, car: s.driver.car, plate: s.driver.plate }
+      });
+    }
 
+    if (remoteReq) ride = remoteReq;
     var node = el('<div class="screen">' + header() +
       '<div class="mapwrap"><div id="map"></div>' +
       '<div class="map-flag"><span class="dot ' + (s.driver.online ? 'pulse' : '') + '"></span>' +
@@ -199,6 +213,7 @@
       if (e.target.closest('#onlineSwitch')) {
         var st = M.state();
         st.driver.online = !st.driver.online;
+        if (M.remote && M.remote.enabled()) M.remote.setDriver({ online: st.driver.online, name: st.driver.name, car: st.driver.car, plate: st.driver.plate, pos: st.driver.pos });
         M.save();
         M.render(true);
         M.toast(st.driver.online ? 'انت متاح دلوقتي' : 'قفلت الاستقبال');
@@ -206,6 +221,23 @@
       }
       if (e.target.closest('#acceptBtn')) {
         var st1 = M.state();
+        if (!st1.ride && remoteReq) {
+          var rr = remoteReq;
+          rr.status = 'accepted';
+          rr.acceptedAt = Date.now();
+          rr.remoteId = st1.openRides && st1.openRides[0] ? st1.openRides[0].id : null;
+          rr.code = st1.openRides && st1.openRides[0] ? st1.openRides[0].code : rr.code;
+          rr.driver = { name: st1.driver.name, car: st1.driver.car, plate: st1.driver.plate, phone: st1.driver.phone };
+          st1.ride = rr;
+          st1.openRides = [];
+          M.save();
+          M.render(true);
+          if (rr.remoteId) {
+            M.remote.acceptRide(rr.remoteId, { pos: st1.driver.pos });
+            if (window.__msStartGPS) window.__msStartGPS(rr.remoteId);
+          }
+          return;
+        }
         if (!st1.ride) return;
         var r = st1.ride;
         r.status = 'accepted';
@@ -235,6 +267,7 @@
       if (e.target.closest('#arrivedBtn')) {
         var st4 = M.state();
         st4.ride.status = 'arrived';
+        if (st4.ride.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(st4.ride.remoteId, { status: 'arrived' });
         M.save(); M.render(true); return;
       }
       if (e.target.closest('#startBtn')) {
@@ -242,6 +275,7 @@
         var r5 = st5.ride;
         r5.status = 'started';
         r5.startedAt = Date.now();
+        if (r5.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(r5.remoteId, { status: 'started', started_at: new Date().toISOString() });
         M.fetchRoute(r5.pickup, r5.dropoff).then(function (t) {
           var st6 = M.state();
           if (!st6.ride || st6.ride.id !== r5.id) return;
@@ -258,7 +292,14 @@
       }
       if (e.target.closest('#finishBtn')) {
         var st7 = M.state();
-        if (st7.ride) { completeRide(st7.ride); M.render(true); M.toast('تم إنهاء المشوار'); }
+        if (st7.ride) {
+          var fin = st7.ride;
+          if (fin.remoteId && M.remote && M.remote.enabled()) {
+            M.remote.patchRide(fin.remoteId, { status: 'finished', finished_at: new Date().toISOString(), invoice: fin.invoice || M.invoiceNo(), fare: fin.fare });
+          }
+          completeRide(fin);
+          M.render(true); M.toast('تم إنهاء المشوار');
+        }
         return;
       }
       if (e.target.closest('#nextRide')) {
@@ -276,9 +317,59 @@
       if (inv) { M.go('invoice?id=' + inv.getAttribute('data-invoice')); return; }
     });
 
+    if (M.remote && M.remote.enabled()) {
+      if (!window.__msDriveWatch) {
+        window.__msDriveWatch = M.remote.watchOpenRides(function (rows) {
+          var st = M.state();
+          var before = (st.openRides || []).length;
+          st.openRides = rows || [];
+          M.save(true);
+          if (!before && st.openRides.length && st.driver.online && !st.ride) {
+            try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+            beep();
+          }
+          if (M.currentRoute() === 'drive') M.render(true);
+        });
+      }
+      M.remote.setDriver({ online: s.driver.online, name: s.driver.name, car: s.driver.car, plate: s.driver.plate, pos: s.driver.pos });
+    }
+
     M.views.__afterMap = function () { setupMap(node, ride); };
     return node;
   }
+
+  /* صوت تنبيه بسيط من غير أي ملفات */
+  function beep() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.value = 0.06;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      setTimeout(function () { try { o.stop(); ctx.close(); } catch (e) {} }, 220);
+    } catch (e) {}
+  }
+
+  /* بث موقع السائق الحقيقي أثناء المشوار */
+  function startGPS(remoteId) {
+    if (!navigator.geolocation || !remoteId) return;
+    if (window.__msGpsWatch != null) return;
+    var last = 0;
+    window.__msGpsWatch = navigator.geolocation.watchPosition(function (pos) {
+      var st = M.state();
+      st.driver.pos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      M.save(true);
+      var now = Date.now();
+      if (now - last > 5000 && M.remote && M.remote.enabled()) {
+        last = now;
+        M.remote.pingLocation(remoteId, st.driver.pos);
+      }
+    }, function () {}, { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 });
+  }
+  window.__msStartGPS = startGPS;
 
   M.views.drive = viewDrive;
   M.completeRide = completeRide;

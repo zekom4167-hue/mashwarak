@@ -88,6 +88,16 @@
       Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
   }
+  function connBadge() {
+    var on = !!(window.MSW && M_remoteEnabled());
+    return on
+      ? '<span class="pill ok"><span class="dot pulse"></span>متصل بالسيرفر — جهازين</span>'
+      : '<span class="pill warn"><span class="dot"></span>وضع تجريبي — جهاز واحد</span>';
+  }
+  function M_remoteEnabled() {
+    try { return !!(window.MSW && window.MSW.remote && window.MSW.remote.enabled()); } catch (e) { return false; }
+  }
+
   function toast(msg) {
     var prev = document.querySelector('.flash');
     if (prev) prev.remove();
@@ -126,6 +136,7 @@
       },
       draft: null,
       ride: null,
+      openRides: [],
       history: []
     };
   }
@@ -348,7 +359,7 @@
     CLASSES: CLASSES, COUPONS: COUPONS, quote: quote, findCoupon: findCoupon, invoiceNo: invoiceNo,
     classOf: classOf,
     views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
-    clock: clock, dayText: dayText, todayISO: todayISO, toast: toast,
+    clock: clock, dayText: dayText, todayISO: todayISO, toast: toast, connBadge: connBadge,
     state: function () { return state; },
     setState: function (s) { state = s; },
     reload: function () { state = load(); },

@@ -52,7 +52,7 @@
         '<div class="hero">' +
           '<h2>رايح فين النهارده؟</h2>' +
           '<p>حدد مكانك ومكان وصولك، شوف الأجرة قبل ما تأكد، وتابع السائق على الخريطة خطوة بخطوة.</p>' +
-          '<div class="badges"><span class="pill ok"><span class="dot"></span>نسخة تجريبية</span><span class="pill live">خرائط مفتوحة</span>' +
+          '<div class="badges">' + M.connBadge() + '<span class="pill live">خرائط مفتوحة</span>' +
           (trips ? '<span class="pill">' + trips + ' مشوار في السجل</span>' : '') + '</div>' +
         '</div>' +
         (active ? '<button class="card" data-go="' + (active.status === 'searching' || active.status === 'accepted' || active.status === 'arrived' || active.status === 'started' ? 'ride' : 'ride') + '" style="text-align:right;display:flex;align-items:center;gap:10px">' +
@@ -70,6 +70,11 @@
             '<span><b>أنا سائق</b><small>' + (s.driver.online ? 'متاح دلوقتي — مستني طلبات' : 'انزل الشغل واستقبل الطلبات') + '</small></span>' +
             '<span class="arrow">‹</span>' +
           '</button>' +
+        '</div>' +
+        '<div class="card home-stats">' +
+          '<div class="hs"><small>رصيد المحفظة</small><b>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+          '<div class="hs"><small>آخر مشوار</small><b>' + (s.history.length ? money(s.history[s.history.length - 1].fare.total) + ' ' + esc(M.CURRENCY) : '—') + '</b></div>' +
+          '<div class="hs"><small>عدد المشاوير</small><b>' + s.history.length + '</b></div>' +
         '</div>' +
         '<div class="tiles">' +
           '<button class="tile" data-go="history"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></span>رحلاتي</button>' +

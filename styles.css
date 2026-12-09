@@ -543,3 +543,24 @@ details.det .lines{margin-top:8px;padding-top:8px}
   .sheet{max-height:74vh}
   .mapwrap{min-height:150px}
 }
+
+/* كود المشوار وشريط التقدم */
+.code-chip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 13px;margin-bottom:9px;border-radius:13px;
+  background:rgba(34,211,166,.1);border:1px solid #1c4a44;
+}
+.code-chip span{font-size:11px;font-weight:700;color:#9fd8c8}
+.code-chip b{font-size:15px;font-weight:900;letter-spacing:3px;color:var(--accent)}
+.code-inline{
+  font-size:10.5px;font-weight:800;letter-spacing:2px;color:var(--accent);
+  background:rgba(34,211,166,.12);border:1px solid #1c4a44;border-radius:7px;padding:2px 6px;margin-inline-start:5px;
+}
+.pbar{height:6px;border-radius:99px;background:#0d1a2a;border:1px solid #24374f;overflow:hidden;margin:2px 0 12px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3a6,#5cf0c8);transition:width .6s linear}
+
+/* إحصاءات الرئيسية */
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+.home-stats .hs{text-align:center}
+.home-stats .hs small{display:block;font-size:9.5px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.home-stats .hs b{font-size:14px;font-weight:900;letter-spacing:-.3px}
