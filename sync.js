@@ -213,6 +213,28 @@
     return patchRide(remoteId, { rider_rating: Math.max(1, Math.min(5, Number(stars) || 0)) });
   }
 
+  /* إلغاء المشوار على السيرفر — من غير كده الطلب يفضل ظاهر للسواقين */
+  function cancelRide(remoteId) {
+    if (!enabled || !remoteId) return Promise.resolve(null);
+    return client.from('rides').update({ status: 'canceled' })
+      .eq('id', remoteId).in('status', ['searching', 'accepted', 'arrived'])
+      .select('id,status')
+      .then(function (res) {
+        if (res.error) { console.warn('cancelRide', res.error.message); return null; }
+        return (res.data && res.data[0]) || null;
+      });
+  }
+
+  /* قراءة مشوار واحد بلينكه — لصفحة المتابعة اللي بتتفتح لأي حد */
+  function getRide(remoteId) {
+    if (!enabled || !remoteId) return Promise.resolve(null);
+    return client.from('rides').select('*').eq('id', remoteId).maybeSingle()
+      .then(function (res) {
+        if (res.error) { console.warn('getRide', res.error.message); return null; }
+        return res.data || null;
+      });
+  }
+
   function pingLocation(remoteId, pos) {
     return patchRide(remoteId, { driver_lat: pos.lat, driver_lng: pos.lng });
   }
@@ -238,6 +260,8 @@
     patchRide: patchRide,
     acceptRide: acceptRide,
     pingLocation: pingLocation,
+    cancelRide: cancelRide,
+    getRide: getRide,
     finishRide: finishRide
   };
 })();

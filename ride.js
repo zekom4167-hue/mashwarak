@@ -696,38 +696,103 @@
       });
     }
     function cancelRide() {
-      var st = M.state();
+      var st = M.state(), r = st.ride;
+      /* الإلغاء لازم يوصل للسيرفر — من غيره الطلب يفضل ظاهر للسواقين */
+      if (r && r.remoteId && M.remote && M.remote.enabled()) M.remote.cancelRide(r.remoteId);
       st.ride = null; st.draft = null;
       M.save(); M.render(); M.toast('تم إلغاء المشوار');
     }
+    /* ---- مشاركة المشوار: لينك متابعة حي يفتحه أي حد ---- */
     function shareRide() {
       var st = M.state(), r = st.ride;
       if (!r) return;
-      var txt = 'متابعة مشوار على مشوارك (Mashwarak)\n' +
-        'من: ' + r.pickup.label + '\nإلى: ' + r.dropoff.label + '\n' +
-        'السائق: ' + r.driver.name + ' — ' + r.driver.car + ' — لوحة ' + r.driver.plate + '\n' +
-        'الأجرة المتوقعة: ' + money(r.fare.total) + ' ' + M.CURRENCY + '\n' +
-        'التطبيق من تصميم وتطوير محمد ماجد — ENG/ MOHAMED MAGED · OWNER & DEVELOPER';
-      if (navigator.share) { navigator.share({ title: 'مشوارك — Mashwarak', text: txt }).catch(function () {}); return; }
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(txt).then(function () { M.toast('تم نسخ تفاصيل الرحلة — ابعتها لأي حد'); },
-          function () { M.toast('المتصفح مش سامح بالنسخ'); });
-      } else M.toast('المتصفح مش سامح بالمشاركة');
+      var link = M.shareLink(r);
+      var em = st.emergency || {};
+      var ph = M.normPhone(em.phone || '');
+      var txt = 'أنا في مشوار على مشوارك (Mashwarak)\n' +
+        'من: ' + r.pickup.label + ' إلى: ' + r.dropoff.label + '\n' +
+        (r.driver && r.driver.name ? 'السائق: ' + r.driver.name + (r.driver.car ? ' — ' + r.driver.car : '') + (r.driver.plate ? ' — لوحة ' + r.driver.plate : '') + '\n' : '') +
+        (link ? 'تابع المشوار مباشرة على الخريطة:\n' + link + '\n' : '') +
+        'مشوارك — محمد ماجد، مالك ومطوّر';
+
+      var modal = el('<div class="modal"><div class="panel">' +
+        '<div class="head"><b>شارك المشوار</b><button class="icon-btn" id="closeShare">✕</button></div>' +
+        '<div class="results">' +
+          (link
+            ? '<div class="share-link" dir="ltr">' + esc(link) + '</div>' +
+              '<p class="tiny" style="padding:0 12px 8px">أي حد يفتح اللينك ده يشوف المشوار على الخريطة لحظة بلحظة، من غير حساب.</p>'
+            : '<p class="tiny" style="padding:10px 12px">لينك المتابعة بيظهر بعد ما الطلب يتنشر على الشبكة.</p>') +
+          (ph ? '<a class="sos-line" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener"><span class="ic">↗</span><span class="name">ابعت لـ ' + esc(em.name || 'جهة الاتصال') + ' على واتساب</span></a>' : '') +
+          (link ? '<a class="sos-line" href="sms:?body=' + encodeURIComponent(txt) + '"><span class="ic">✉</span><span class="name">ابعت رسالة فيها اللينك</span></a>' : '') +
+          (link ? '<button class="sos-line" id="copyLink"><span class="ic">⧉</span><span class="name">انسخ لينك المتابعة</span></button>' : '') +
+          (navigator.share ? '<button class="sos-line" id="sysShare"><span class="ic">↗</span><span class="name">مشاركة من الموبايل</span></button>' : '') +
+          '<a class="sos-line" href="#/safety"><span class="ic">☎</span><span class="name">جهة اتصال الطوارئ</span></a>' +
+        '</div></div></div>');
+      document.getElementById('app').appendChild(modal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal || e.target.closest('#closeShare')) { modal.remove(); return; }
+        if (e.target.closest('#copyLink')) {
+          if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { M.toast('اتنسخ لينك المتابعة'); }, function () { M.toast('المتصفح مش سامح بالنسخ'); });
+          else M.toast('المتصفح مش سامح بالنسخ');
+          return;
+        }
+        if (e.target.closest('#sysShare')) {
+          modal.remove();
+          navigator.share({ title: 'مشوارك — Mashwarak', text: txt, url: link }).catch(function () {});
+        }
+      });
     }
+
+    /* ---- الطوارئ: اتصال فوري + لينك المتابعة لجهة الاتصال ---- */
     function openSOS() {
       var st = M.state(), r = st.ride;
+      var em = st.emergency || {};
+      var ph = M.normPhone(em.phone || '');
+      var txt = M.sosText(r);
+      var waUrl = ph ? 'https://wa.me/' + ph + '?text=' + encodeURIComponent(txt) : '';
+      var smsUrl = 'sms:' + (ph ? '+' + ph : '') + '?body=' + encodeURIComponent(txt);
+
+      var contactHtml = ph
+        ? '<a class="sos-line" href="tel:' + ph + '"><span class="ic">☎</span><span class="name">اتصل بـ ' + esc(em.name || 'جهة الاتصال') + '</span></a>' +
+          '<a class="sos-line" href="' + waUrl + '" target="_blank" rel="noopener"><span class="ic">↗</span><span class="name">ابعت لينك المتابعة على واتساب</span></a>' +
+          '<a class="sos-line" href="' + smsUrl + '"><span class="ic">✉</span><span class="name">ابعت رسالة فيها اللينك</span></a>'
+        : '<div style="padding:10px 12px">' +
+            '<p class="tiny">ضيف جهة اتصال طوارئ مرة واحدة، وبعدها زرار الطوارئ يبعتلها لينك مشوارك على طول.</p>' +
+            '<div class="setting"><label>الاسم</label><input id="sosName" placeholder="مثلاً: ماما"></div>' +
+            '<div class="setting"><label>الرقم</label><input id="sosPhone" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
+            '<button class="btn" id="sosSave" style="margin-top:8px">حفظ وابعت</button>' +
+          '</div>';
+
       var modal = el('<div class="modal"><div class="panel">' +
-        '<div class="head"><b>طوارئ ومشاركة الرحلة</b><button class="icon-btn" id="closeSos">✕</button></div>' +
+        '<div class="head"><b>طوارئ</b><button class="icon-btn" id="closeSos">✕</button></div>' +
         '<div class="results">' +
-          '<a class="sos-line" href="tel:122"><span class="ic" style="color:#ff6b6b">☎</span><span class="name">اتصل بالشرطة — 122</span></a>' +
+          '<a class="sos-line big" href="tel:122"><span class="ic" style="color:#ff6b6b">☎</span><span class="name">اتصل بالشرطة — 122</span></a>' +
+          contactHtml +
+          '<button class="sos-line" id="copySos"><span class="ic">⧉</span><span class="name">انسخ بيانات المشوار</span></button>' +
           '<a class="sos-line" href="tel:123"><span class="ic" style="color:#ffd166">☎</span><span class="name">الإسعاف — 123</span></a>' +
-          '<button class="sos-line" id="shareNow"><span class="ic">↗</span><span class="name">ابعت تفاصيل الرحلة لحد تثق فيه</span></button>' +
-          '<p class="tiny" style="padding:10px 12px">أرقام الطوارئ في مصر: الشرطة 122، الإسعاف 123، المطافئ 180. التطبيق مش بيبعت موقعك لحد لوحده — انت اللي بتبعت.</p>' +
+          '<p class="tiny" style="padding:10px 12px">التطبيق مش بيبعت حاجة لوحده — انت اللي بتدوس وتبعت. لينك المتابعة بيفضل شغّال طول المشوار.</p>' +
         '</div></div></div>');
       document.getElementById('app').appendChild(modal);
       modal.addEventListener('click', function (e) {
         if (e.target === modal || e.target.closest('#closeSos')) { modal.remove(); return; }
-        if (e.target.closest('#shareNow')) { modal.remove(); shareRide(); }
+        if (e.target.closest('#copySos')) {
+          if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { M.toast('اتنسخت بيانات المشوار'); }, function () { M.toast('المتصفح مش سامح بالنسخ'); });
+          else M.toast('المتصفح مش سامح بالنسخ');
+          return;
+        }
+        if (e.target.closest('#sosSave')) {
+          var n = (modal.querySelector('#sosName') || {}).value || '';
+          var p = (modal.querySelector('#sosPhone') || {}).value || '';
+          var pn = M.normPhone(p);
+          if (!pn || pn.length < 9) { M.toast('اكتب رقم موبايل صح'); return; }
+          var st2 = M.state();
+          st2.emergency = { name: n.trim() || 'جهة اتصال الطوارئ', phone: p.trim() };
+          M.save();
+          modal.remove();
+          openSOS();
+          try { window.open('https://wa.me/' + pn + '?text=' + encodeURIComponent(M.sosText(M.state().ride)), '_blank'); } catch (err) {}
+          M.toast('اتحفظت جهة الاتصال — كمّل الإرسال من واتساب');
+        }
       });
     }
 

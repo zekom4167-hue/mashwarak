@@ -700,3 +700,15 @@ details.det .lines{margin-top:8px;padding-top:8px}
 .frow.disc b{color:var(--accent)}
 .frow.tot{margin-top:4px;padding-top:11px;border-top:1px solid #24374f;border-bottom:0;font-size:13px}
 .frow.tot b{font-size:20px;font-weight:900;letter-spacing:-.5px}
+
+/* ---- لينك متابعة المشوار (صفحة للغير) ---- */
+.tk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tk-ago{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.tk-mapwrap{flex:0 0 250px;height:250px;min-height:250px;border-radius:14px;overflow:hidden;
+  margin-bottom:10px;border:1px solid var(--line)}
+.share-link{background:#0e1a2b;border:1px solid var(--line);border-radius:11px;padding:10px;
+  font-size:10.5px;color:#9fd6c6;word-break:break-all;margin:8px 12px;line-height:1.6}
+.sos-line.big{padding:13px 12px}
+.sos-line.big .name{font-size:13.5px;font-weight:900}
+.owner-foot{text-align:center;padding:14px 12px 24px;color:var(--muted);font-size:10px;line-height:1.8}
+.owner-foot b{display:block;color:#c8d6e8;font-size:11px;margin-bottom:2px}

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.5.0';
+  var VERSION = '1.6.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -232,6 +232,7 @@
     } catch (e) { return defaultState(); }
   }
   var state = load();
+  if (!state.emergency) state.emergency = { name: '', phone: '' };
 
   function save(silent) {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
@@ -410,11 +411,12 @@
   var app = null;
   function render(keepMapView) {
     app = app || document.getElementById('app');
+    if (window.__msCleanup) { try { window.__msCleanup(); } catch (e) {} window.__msCleanup = null; }
     if (window.__msTicker) { clearInterval(window.__msTicker); window.__msTicker = null; }
     if (map) { try { map.stop(); } catch (e) {} try { map.remove(); } catch (e) {} map = null; }
     if (!keepMapView) mapView = null;
     var r = currentRoute();
-    var view = views[r] || views.home;
+    var view = views[r] || (r.indexOf('t/') === 0 ? views.track : null) || views.home;
     app.innerHTML = '';
     var node = view();
     app.appendChild(node);
