@@ -434,6 +434,20 @@
     document.body.appendChild(modal);
   }
 
+  /* لو قفل الصفحة أو خرج منها: السائق بيتقفل من الشبكة */
+  function goOffline() {
+    try {
+      var st = M.state();
+      if (!st.driver.online) return;
+      st.driver.online = false;
+      M.save(true);
+      if (M.remote && M.remote.enabled()) {
+        M.remote.setDriver({ online: false, name: st.driver.name, car: st.driver.car, plate: st.driver.plate, pos: st.driver.pos });
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('pagehide', goOffline);
+
   /* صوت تنبيه بسيط من غير أي ملفات */
   function beep() {
     try {

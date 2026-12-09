@@ -108,7 +108,10 @@
     if (!enabled) return function () {};
     var stopped = false;
     function pull() {
-      client.from('rides').select('*').eq('status', 'searching').order('created_at', { ascending: false }).limit(8)
+      /* الطلبات الأقدم من 10 دقايق بتتجاهل — الراكب اللي قفل التطبيق مش طلب شغّال */
+      var fresh = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      client.from('rides').select('*').eq('status', 'searching').gte('created_at', fresh)
+        .order('created_at', { ascending: false }).limit(8)
         .then(function (res) { if (!stopped && !res.error && res.data) onRows(res.data); });
     }
     pull();
@@ -145,7 +148,10 @@
   /* عدد السائقين المتاحين دلوقتي على السيرفر */
   function onlineCount() {
     if (!enabled) return Promise.resolve(0);
-    return client.from('drivers').select('id', { count: 'exact', head: true }).eq('online', true)
+    /* السائق اللي مابعتش تحديث في آخر 3 دقايق بيتحسب مش متاح (قفل التطبيق مثلًا) */
+    var fresh = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+    return client.from('drivers').select('id', { count: 'exact', head: true })
+      .eq('online', true).gte('updated_at', fresh)
       .then(function (res) { return res.error ? 0 : (res.count || 0); });
   }
 
