@@ -656,3 +656,22 @@ details.det .lines{margin-top:8px;padding-top:8px}
 .saveas button{flex:1;background:#0f1c2e;border:1px solid #24374f;color:#c8d6e8;font-family:inherit;
   font-size:11px;font-weight:700;padding:9px 8px;border-radius:11px}
 .saveas button:active{transform:scale(.98)}
+
+/* دفعة 3: محطات + مشوار مجدول */
+.stop-row{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:12px;background:#0f1c2e;
+  border:1px solid #24374f;margin-top:6px;font-size:12px}
+.stop-row .ic{width:20px;height:20px;border-radius:50%;background:rgba(255,209,102,.16);color:var(--amber);
+  display:grid;place-items:center;font-size:10.5px;font-weight:900;flex:0 0 20px}
+.stop-row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stop-row .rm{background:none;border:0;color:var(--danger);font-family:inherit;font-size:11px;font-weight:800}
+.addstop{width:100%;margin-top:8px;background:none;border:1px dashed #2f5a4e;color:var(--accent);
+  font-family:inherit;font-size:11.5px;font-weight:800;padding:9px;border-radius:12px}
+.whenrow{display:flex;gap:6px;margin-top:9px}
+.whenbtn{flex:1;background:#0f1c2e;border:1px solid #24374f;color:#b6c6da;font-family:inherit;
+  font-size:11px;font-weight:800;padding:9px 6px;border-radius:11px}
+.whenbtn.on{background:rgba(34,211,166,.14);border-color:#1c4a44;color:var(--accent)}
+.sched-chip{margin-top:8px;padding:9px 12px;border-radius:12px;background:rgba(126,224,255,.1);
+  border:1px solid #1d4457;color:#9fd8f5;font-size:11.5px;font-weight:800;text-align:center}
+.stop-marker{width:22px;height:22px;border-radius:50%;background:#ffd166;color:#08121f;font-size:11px;
+  font-weight:900;display:grid;place-items:center;border:2px solid #08121f;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.dotmark.stop{background:#ffd166}

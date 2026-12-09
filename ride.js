@@ -51,6 +51,21 @@
       return html;
     }
 
+    /* المحطات */
+    var stops = draft.stops || [];
+    var stopsHtml = stops.map(function (sp, i) {
+      return '<div class="stop-row"><span class="ic">' + (i + 1) + '</span><span class="name">' + esc(sp.label) +
+        '</span><button class="rm" data-rmstop="' + i + '">حذف</button></div>';
+    }).join('');
+    var addStop = stops.length < 2 ? '<button class="addstop" data-addstop="1">+ إضافة محطة في الطريق</button>' : '';
+
+    /* معاد المشوار */
+    var when = draft.when || 0;
+    var whenHtml = '<div class="whenrow">' +
+      [[0, 'دلوقتي'], [30, 'بعد ٣٠ دقيقة'], [60, 'بعد ساعة']].map(function (o) {
+        return '<button class="whenbtn ' + (when === o[0] ? 'on' : '') + '" data-when="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>';
+
     /* احفظ مكان الوصول كبيت أو شغل بضغطة */
     var sv = '<div class="saveas">' +
       '<button data-saveas="home">' + (s.home && s.home.label === d.label ? '✓ البيت' : 'احفظ كـ البيت') + '</button>' +
@@ -92,7 +107,7 @@
       '</div>' +
       '<button class="linkbtn" id="savePlace" style="margin-top:6px">أضف «' + esc(d.label) + '» لأماكني المحفوظة</button>' +
       '<div class="cta"><button class="btn" id="reqBtn">اطلب المشوار</button></div>';
-    html += sv;
+    html += stopsHtml + addStop + whenHtml + sv;
     return html;
   }
 
@@ -122,6 +137,7 @@
         '<div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
         '<div><span>الوقت المتوقع</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
         '<div><span>كود المشوار</span><b dir="ltr">' + esc(ride.code || '—') + '</b></div></div></div>' +
+        (ride.scheduledAt ? '<div class="sched-chip">مجدول ' + esc(M.clock(ride.scheduledAt)) + ' — السائق هيشوفه في وقته</div>' : '') +
         '<div class="btn-row" style="margin-top:10px"><button class="btn danger" id="cancelBtn">إلغاء الطلب</button>' +
         '<button class="btn soft" data-go="drive">شاشة السائق</button></div>';
     }
@@ -220,6 +236,17 @@
     var d = (ride && ride.dropoff) || (draft && draft.dropoff);
     if (p) L.marker([p.lat, p.lng], { icon: M.pinIcon('pick') }).addTo(map);
     if (d) L.marker([d.lat, d.lng], { icon: M.pinIcon('dest') }).addTo(map);
+    var stopList = (ride && ride.stops) || (draft && draft.stops) || [];
+    stopList.forEach(function (sp, i) {
+      if (!sp) return;
+      L.marker([sp.lat, sp.lng], {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="stop-marker">' + (i + 1) + '</div>',
+          iconSize: [22, 22], iconAnchor: [11, 11]
+        })
+      }).addTo(map);
+    });
 
     var path = null;
     if (geo && geo.length > 1) {
@@ -279,7 +306,7 @@
   var navSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l3 7 7 2-7 2-3 7-3-7-7-2 7-2z"/></svg>';
 
   function openPicker(which) {
-    var title = which === 'pickup' ? 'نقطة الركوب' : 'مكان الوصول';
+    var title = which === 'pickup' ? 'نقطة الركوب' : (which === 'stop' ? 'محطة في الطريق' : 'مكان الوصول');
     var modal = el('<div class="modal"><div class="panel">' +
       '<div class="head"><b>' + title + '</b><button class="icon-btn" id="closePick" aria-label="إغلاق">✕</button></div>' +
       '<div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>' +
@@ -348,16 +375,44 @@
     setTimeout(function () { try { input.focus(); } catch (e) {} }, 120);
   }
 
+  /* مسار بعدة محطات: كل جزء على حدة، والمجموع هو المسافة والزمن */
+  function computeRoute(draft) {
+    var pts = [draft.pickup].concat((draft.stops || []).filter(Boolean)).concat([draft.dropoff]);
+    if (pts.length < 2) return Promise.resolve(null);
+    var totalD = 0, totalT = 0, geo = [];
+    var chain = Promise.resolve();
+    for (var i = 0; i < pts.length - 1; i++) {
+      (function (a, b) {
+        chain = chain.then(function () {
+          return M.fetchRoute(a, b).then(function (r) {
+            totalD += r.distanceM;
+            totalT += r.durationS;
+            geo = geo.length ? geo.concat(r.geo.slice(1)) : r.geo.slice();
+          });
+        });
+      })(pts[i], pts[i + 1]);
+    }
+    return chain.then(function () {
+      return { distanceM: totalD, durationS: totalT, geo: geo, source: 'osrm' };
+    });
+  }
+
   function setPoint(which, place) {
     var s = M.state();
     s.draft = s.draft || {};
-    s.draft[which] = place;
+    if (which === 'stop') {
+      s.draft.stops = (s.draft.stops || []).slice(0, 1);
+      s.draft.stops.push(place);
+    } else {
+      s.draft[which] = place;
+    }
     s.draft.distanceM = null;
     s.draft.loading = !!(s.draft.pickup && s.draft.dropoff);
     M.save(true);
     M.render(true);
     if (s.draft.pickup && s.draft.dropoff) {
-      M.fetchRoute(s.draft.pickup, s.draft.dropoff).then(function (r) {
+      computeRoute(s.draft).then(function (r) {
+        if (!r) return;
         var st = M.state();
         st.draft = st.draft || {};
         st.draft.distanceM = r.distanceM;
@@ -417,6 +472,37 @@
       if (g) { M.go(g.getAttribute('data-go')); return; }
       var pick = e.target.closest('[data-pick]');
       if (pick) { openPicker(pick.getAttribute('data-pick')); return; }
+      if (e.target.closest('[data-addstop]')) {
+        openPicker('stop');
+        return;
+      }
+      var rm = e.target.closest('[data-rmstop]');
+      if (rm) {
+        var stR = M.state();
+        if (stR.draft && stR.draft.stops) {
+          stR.draft.stops.splice(parseInt(rm.getAttribute('data-rmstop'), 10), 1);
+          stR.draft.distanceM = null;
+          stR.draft.loading = true;
+          M.save(true); M.render(true);
+          computeRoute(stR.draft).then(function (r) {
+            if (!r) return;
+            var s2 = M.state();
+            if (!s2.draft) return;
+            s2.draft.distanceM = r.distanceM; s2.draft.durationS = r.durationS;
+            s2.draft.geo = r.geo; s2.draft.source = r.source; s2.draft.loading = false;
+            M.save(true); M.render(true);
+          });
+        }
+        return;
+      }
+      var wb = e.target.closest('[data-when]');
+      if (wb) {
+        var stW = M.state();
+        stW.draft = stW.draft || {};
+        stW.draft.when = parseInt(wb.getAttribute('data-when'), 10) || 0;
+        M.save(true); M.render(true);
+        return;
+      }
       var sav = e.target.closest('[data-saveas]');
       if (sav) {
         var stS = M.state();
@@ -515,6 +601,8 @@
         pickup: dr.pickup, dropoff: dr.dropoff,
         distanceM: dr.distanceM, durationS: dr.durationS,
         geo: dr.geo, source: dr.source,
+        stops: dr.stops || [],
+        scheduledAt: dr.when ? Date.now() + dr.when * 60000 : null,
         fare: M.quote(dr.distanceM, dr.durationS, dr),
         payMethod: st.rider.payMethod,
         status: 'searching',

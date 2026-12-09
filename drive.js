@@ -88,6 +88,9 @@
           '</div>' +
           '<div class="route-line">' +
             '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div><div class="txt"><small>الركوب</small><b>' + esc(ride.pickup.label) + '</b></div></div>' +
+            (ride.stops || []).map(function (sp, i) {
+              return '<div class="row"><div class="rail"><span class="dotmark stop"></span><span class="ln"></span></div><div class="txt"><small>محطة ' + (i + 1) + '</small><b>' + esc(sp.label) + '</b></div></div>';
+            }).join('') +
             '<div class="row"><div class="rail"><span class="dotmark dest"></span></div><div class="txt"><small>الوصول</small><b>' + esc(ride.dropoff.label) + '</b></div></div>' +
           '</div>' +
           '<div class="lines" style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da;margin-bottom:6px">' +

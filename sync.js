@@ -45,6 +45,8 @@
       dropoff_label: ride.dropoff.label,
       dropoff_lat: ride.dropoff.lat,
       dropoff_lng: ride.dropoff.lng,
+      stops: ride.stops || [],
+      scheduled_at: ride.scheduledAt ? new Date(ride.scheduledAt).toISOString() : null,
       distance_m: Math.round(ride.distanceM || 0),
       duration_s: Math.round(ride.durationS || 0),
       class_key: (ride.fare && ride.fare.classKey) || 'normal',
@@ -60,6 +62,8 @@
     out.status = row.status;
     out.pickup = { label: row.pickup_label, lat: row.pickup_lat, lng: row.pickup_lng };
     out.dropoff = { label: row.dropoff_label, lat: row.dropoff_lat, lng: row.dropoff_lng };
+    out.stops = row.stops || out.stops || [];
+    out.scheduledAt = row.scheduled_at ? new Date(row.scheduled_at).getTime() : out.scheduledAt;
     out.distanceM = row.distance_m;
     out.durationS = row.duration_s;
     out.fare = row.fare || out.fare || {};
@@ -111,6 +115,7 @@
       /* الطلبات الأقدم من 10 دقايق بتتجاهل — الراكب اللي قفل التطبيق مش طلب شغّال */
       var fresh = new Date(Date.now() - 10 * 60 * 1000).toISOString();
       client.from('rides').select('*').eq('status', 'searching').gte('created_at', fresh)
+        .or('scheduled_at.is.null,scheduled_at.lte.' + new Date().toISOString())
         .order('created_at', { ascending: false }).limit(8)
         .then(function (res) { if (!stopped && !res.error && res.data) onRows(res.data); });
     }
