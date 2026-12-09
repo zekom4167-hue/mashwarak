@@ -726,3 +726,14 @@ details.det .lines{margin-top:8px;padding-top:8px}
 .ops-row .grow{min-width:0}
 .ops-row b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ops-row small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+
+/* ---- ملاحة السائق ---- */
+.nav-card{display:flex;align-items:center;gap:11px;margin-top:9px;padding:12px;border-radius:16px;
+  background:linear-gradient(150deg,#12304a,#0e1a2b);border:1px solid #244a6b}
+.nav-card .nav-ic{flex:0 0 42px;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  font-size:22px;font-weight:900;color:#08121f;background:var(--accent)}
+.nav-card .grow{min-width:0}
+.nav-card b{display:block;font-size:13.5px;font-weight:800;line-height:1.5}
+.nav-card small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+#tipChips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#tipChips .chip{text-align:center;padding:9px 4px}

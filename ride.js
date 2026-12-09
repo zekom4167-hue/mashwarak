@@ -193,6 +193,15 @@
         '<div class="stars" id="stars">' + [1, 2, 3, 4, 5].map(function (n) {
           return '<button data-star="' + n + '" class="' + (r && n <= r ? 'on' : '') + '">★</button>';
         }).join('') + '</div></div>' +
+        '<div class="card"><h2>بقشيش للسائق</h2><div class="chips" id="tipChips">' +
+          [0, 5, 10, 20].map(function (v) {
+            return '<button class="chip ' + ((ride.tip || 0) === v ? 'on' : '') + '" data-tip="' + v + '">' + (v ? '+' + v + ' ' + esc(M.CURRENCY) : 'بدون') + '</button>';
+          }).join('') + '</div>' +
+          '<p class="tiny" style="margin-top:8px">البقشيش كاش مع الأجرة، وبيروح للسائق كامل من غير عمولة.</p></div>' +
+        '<div class="card"><h2>وسوم التقييم</h2><div class="chips" id="tagChips">' +
+          ['نظافة', 'التزام بالمواعيد', 'سواقة هادية', 'عربية مريحة', 'كلام حلو'].map(function (t) {
+            return '<button class="chip ' + ((ride.tags || []).indexOf(t) >= 0 ? 'on' : '') + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>';
+          }).join('') + '</div></div>' +
         '<div class="btn-row" style="margin-top:10px"><button class="btn ghost" data-invoice="' + esc(ride.id) + '">الفاتورة</button>' +
         '<button class="btn" id="doneBtn">تم</button></div>';
     }
@@ -597,6 +606,34 @@
           if (s4.ride.remoteId && M.remote && M.remote.enabled()) M.remote.rateDriver(s4.ride.remoteId, n4);
           M.render(true);
           M.toast('شكرًا لتقييمك');
+        }
+        return;
+      }
+      var tipBtn = e.target.closest('[data-tip]');
+      if (tipBtn) {
+        var s5 = M.state();
+        if (s5.ride) {
+          s5.ride.tip = parseFloat(tipBtn.getAttribute('data-tip')) || 0;
+          M.save();
+          if (s5.ride.remoteId && M.remote && M.remote.enabled()) {
+            var fare5 = Object.assign({}, s5.ride.fare, { tip: s5.ride.tip });
+            M.remote.patchRide(s5.ride.remoteId, { fare: fare5 });
+          }
+          M.render(true);
+          M.toast(s5.ride.tip ? 'بقشيش ' + money(s5.ride.tip) + ' ' + M.CURRENCY + ' — كاش للسائق' : 'مفيش بقشيش');
+        }
+        return;
+      }
+      var tagBtn = e.target.closest('[data-tag]');
+      if (tagBtn) {
+        var s6 = M.state();
+        if (s6.ride) {
+          s6.ride.tags = s6.ride.tags || [];
+          var tt = tagBtn.getAttribute('data-tag');
+          var i6 = s6.ride.tags.indexOf(tt);
+          if (i6 >= 0) s6.ride.tags.splice(i6, 1); else s6.ride.tags.push(tt);
+          M.save();
+          M.render(true);
         }
         return;
       }

@@ -71,7 +71,13 @@
           '<div class="lines" style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da">' +
             '<span>' + esc(M.kmText(ride.distanceM)) + ' كم · ' + esc(M.minText(ride.durationS)) + ' دقيقة</span>' +
             '<b style="color:var(--accent)">' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
-        '</div>' + btn;
+        '</div>' +
+        '<div class="nav-card" id="navCard">' +
+          '<div class="nav-ic" id="navIc">↑</div>' +
+          '<div class="grow"><b id="navTxt">بنجهّز خطوات الطريق…</b><small id="navDist"></small></div>' +
+        '</div>' +
+        '<a class="btn ghost sm" id="gmapBtn" href="#" target="_blank" rel="noopener" style="margin-top:8px">افتح في خرائط جوجل</a>' +
+        btn;
     }
 
     if (ride && ride.status === 'searching' && s.driver.online) {
@@ -84,7 +90,8 @@
             '<div class="ring" id="reqRing" style="--p:100"><b id="ringTxt">25</b></div>' +
             '<div class="req-head-txt"><b>طلب مشوار جديد</b>' +
               '<small>' + (distM ? 'يبعد عنك ' + esc(M.kmText(distM)) + ' كم' : 'طلب من راكب على الشبكة') +
-              (ride.code ? ' · كود <span dir="ltr">' + esc(ride.code) + '</span>' : '') + '</small></div>' +
+              (ride.code ? ' · كود <span dir="ltr">' + esc(ride.code) + '</span>' : '') + '</small>' +
+              '<small id="riderScore" style="color:#9db0c9">…</small></div>' +
           '</div>' +
           '<div class="route-line">' +
             '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div><div class="txt"><small>الركوب</small><b>' + esc(ride.pickup.label) + '</b></div></div>' +
@@ -208,6 +215,65 @@
     M.save();
   }
 
+  /* ---------- ملاحة السائق: خطوة بخطوة + خرائط جوجل ---------- */
+  function navIcon(mod) {
+    var m = String(mod || '');
+    if (m.indexOf('sharp right') >= 0) return '⤵';
+    if (m.indexOf('sharp left') >= 0) return '⤴';
+    if (m.indexOf('slight right') >= 0) return '↗';
+    if (m.indexOf('slight left') >= 0) return '↖';
+    if (m.indexOf('right') >= 0) return '↱';
+    if (m.indexOf('left') >= 0) return '↰';
+    if (m.indexOf('uturn') >= 0) return '↺';
+    return '↑';
+  }
+  function startNav(node, ride) {
+    if (!ride || ['accepted', 'arrived', 'started'].indexOf(ride.status) < 0) return;
+    var target = ride.status === 'started' ? ride.dropoff : ride.pickup;
+    var st = M.state();
+    var from = (st.driver.pos && st.driver.pos.lat) ? st.driver.pos : target;
+    if (window.__msNavTimer) { clearInterval(window.__msNavTimer); window.__msNavTimer = null; }
+    M.fetchSteps(from, target).then(function (r) {
+      if (!r || !r.steps || !r.steps.length) {
+        var t0 = document.getElementById('navTxt');
+        if (t0) t0.textContent = 'خطوات الطريق مش متاحة دلوقتي — استخدم خرائط جوجل';
+        return;
+      }
+      ride.navSteps = r.steps;
+      paintNav(node, ride);
+      window.__msNavTimer = setInterval(function () {
+        if (!document.getElementById('navCard')) { clearInterval(window.__msNavTimer); window.__msNavTimer = null; return; }
+        paintNav(node, ride);
+      }, 1500);
+    });
+  }
+  function paintNav(node, ride) {
+    var steps = ride.navSteps;
+    if (!steps) return;
+    var st = M.state();
+    var pos = st.driver.pos;
+    var target = ride.status === 'started' ? ride.dropoff : ride.pickup;
+    var gm = node.querySelector('#gmapBtn');
+    if (gm) {
+      var o = pos && pos.lat ? (pos.lat + ',' + pos.lng) : '';
+      gm.setAttribute('href', 'https://www.google.com/maps/dir/?api=1' +
+        (o ? '&origin=' + o : '') + '&destination=' + target.lat + ',' + target.lng + '&travelmode=driving');
+    }
+    if (!pos || !pos.lat) return;
+    var best = 0, bestD = Infinity;
+    for (var i = 0; i < steps.length; i++) {
+      var sp = steps[i];
+      if (sp.lat == null) continue;
+      var d = M.haversine(pos, { lat: sp.lat, lng: sp.lng });
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    var next = steps[Math.min(best + 1, steps.length - 1)] || steps[best];
+    var t = node.querySelector('#navTxt'), dd = node.querySelector('#navDist'), ic = node.querySelector('#navIc');
+    if (t) t.textContent = next.text;
+    if (dd) dd.textContent = 'بعد ' + M.kmText(bestD < 70 ? (next.distance || 0) : bestD) + ' كم · باقي ' + M.kmText(M.haversine(pos, target)) + ' كم';
+    if (ic) ic.textContent = navIcon(next.modifier);
+  }
+
   /* ---------- الشاشة ---------- */
   function viewDrive() {
     var s = M.state();
@@ -233,6 +299,16 @@
         finished: 'خلصت المشوار'
       }[ride.status] || 'مشوار شغّال') : (s.driver.online ? 'متاح لاستقبال الطلبات' : 'مش متاح')) + '</div></div>' +
       '<section class="sheet" id="sheet">' + sheet(s, ride) + earnings(s) + '</section></div>');
+
+    startNav(node, ride);
+    if (remoteReq && remoteReq.riderKey && M.remote && M.remote.enabled()) {
+      M.remote.riderStats(remoteReq.riderKey).then(function (st) {
+        var el2 = document.getElementById('riderScore');
+        if (!el2) return;
+        if (!st.trips) { el2.textContent = 'راكب جديد على مشوارك'; return; }
+        el2.textContent = (st.avg ? 'تقييم الراكب ★ ' + st.avg : 'لسه من غير تقييم') + ' · ' + st.trips + ' مشوار';
+      });
+    }
 
     node.addEventListener('click', function (e) {
       var g = e.target.closest('[data-go]');

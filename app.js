@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.7.0';
+  var VERSION = '1.8.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -318,6 +318,49 @@
       return { distanceM: d, durationS: d / 7.8, geo: [[a.lng, a.lat], [b.lng, b.lat]], source: 'estimate' };
     });
   }
+  /* ---------- خطوات الطريق (ملاحة) ---------- */
+  function maneuverAr(type, modifier) {
+    var m = String(modifier || '');
+    if (type === 'depart') return 'اتجه';
+    if (type === 'arrive') return 'وصلت';
+    if (type === 'roundabout' || type === 'rotary') return 'خد الدوران';
+    if (type === 'merge') return 'ادخل الطريق';
+    if (type === 'on ramp') return 'اطلع المنحدر';
+    if (type === 'off ramp') return 'انزل المنحدر';
+    if (type === 'fork') return m.indexOf('left') >= 0 ? 'خد الفرع الشمال' : 'خد الفرع اليمين';
+    if (type === 'end of road') return m.indexOf('left') >= 0 ? 'لفة شمال في آخر الطريق' : 'لفة يمين في آخر الطريق';
+    if (m.indexOf('sharp right') >= 0) return 'لفة يمين حادة';
+    if (m.indexOf('sharp left') >= 0) return 'لفة شمال حادة';
+    if (m.indexOf('slight right') >= 0) return 'ميل بسيط يمين';
+    if (m.indexOf('slight left') >= 0) return 'ميل بسيط شمال';
+    if (m.indexOf('uturn') >= 0) return 'لفة رجوع';
+    if (m.indexOf('right') >= 0) return 'لفة يمين';
+    if (m.indexOf('left') >= 0) return 'لفة شمال';
+    return 'كمّل';
+  }
+  function fetchSteps(a, b) {
+    var url = OSRM + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=full&geometries=geojson&alternatives=false&steps=true';
+    return fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var route = j && j.routes && j.routes[0];
+      if (!route) throw new Error('no route');
+      var steps = [];
+      (route.legs || []).forEach(function (leg) {
+        (leg.steps || []).forEach(function (st) {
+          var man = st.maneuver || {};
+          var loc = man.location || [];
+          var nm = String(st.name || '').trim();
+          steps.push({
+            type: man.type, modifier: man.modifier, name: nm,
+            distance: st.distance,
+            lat: loc.length > 1 ? loc[1] : null,
+            lng: loc.length > 0 ? loc[0] : null,
+            text: maneuverAr(man.type, man.modifier) + (nm ? ' على ' + nm : '')
+          });
+        });
+      });
+      return { distanceM: route.distance, durationS: route.duration, geo: simplify(route.geometry.coordinates, 220), steps: steps, source: 'osrm' };
+    }).catch(function () { return null; });
+  }
   function geocode(q) {
     var url = NOMINATIM + '?format=jsonv2&limit=6&countrycodes=eg&accept-language=ar&q=' + encodeURIComponent(q);
     return fetch(url, { headers: { 'Accept-Language': 'ar' } }).then(function (r) { return r.json(); }).then(function (list) {
@@ -442,7 +485,7 @@
     reload: function () { state = load(); },
     save: save, render: render, go: go, currentRoute: currentRoute,
     mountMap: mountMap, pinIcon: pinIcon, carIcon: carIcon, meIcon: meIcon,
-    fetchRoute: fetchRoute, geocode: geocode, calcFare: calcFare, haversine: haversine,
+    fetchRoute: fetchRoute, fetchSteps: fetchSteps, maneuverAr: maneuverAr, geocode: geocode, calcFare: calcFare, haversine: haversine,
     etaSec: etaSec, routeProgress: routeProgress, glide: glide, netBar: netBar,
     map: function () { return map; }
   };

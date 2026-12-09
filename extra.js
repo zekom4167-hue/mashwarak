@@ -96,8 +96,10 @@
             (f.classMult && f.classMult !== 1 ? '<div><span>معامل فئة ' + esc(f.classLabel) + '</span><b>×' + esc(f.classMult) + '</b></div>' : '') +
             (f.surge && f.surge !== 1 ? '<div><span>معامل وقت الذروة</span><b>×' + esc(f.surge) + '</b></div>' : '') +
             (f.discount ? '<div class="disc"><span>خصم كوبون ' + esc(f.coupon) + '</span><b>− ' + money(f.discount) + '</b></div>' : '') +
-            '<div class="tot"><span>الإجمالي</span><b>' + money(f.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+            (ride.tip ? '<div><span>بقشيش للسائق</span><b>+ ' + money(ride.tip) + '</b></div>' : '') +
+            '<div class="tot"><span>الإجمالي</span><b>' + money(f.total + (ride.tip || 0)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
           '</div>' +
+          (ride.tags && ride.tags.length ? '<div class="kv" style="margin-top:12px"><div><span>وسوم التقييم</span><b>' + esc(ride.tags.join(' · ')) + '</b></div></div>' : '') +
           (ride.rating || ride.riderRating ? '<div class="kv" style="margin-top:12px">' +
             (ride.rating ? '<div><span>تقييم الراكب للسائق</span><b>' + '★'.repeat(ride.rating) + '</b></div>' : '') +
             (ride.riderRating ? '<div><span>تقييم السائق للراكب</span><b>' + '★'.repeat(ride.riderRating) + '</b></div>' : '') + '</div>' : '') +

@@ -69,6 +69,7 @@
     out.fare = row.fare || out.fare || {};
     out.payMethod = row.pay_method || out.payMethod || 'cash';
     out.rider = { name: row.rider_name };
+    out.riderKey = row.rider_key || null;
     if (row.driver_name || row.driver_car || row.driver_plate) {
       out.driver = {
         name: row.driver_name || 'سائق مشوارك',
@@ -251,6 +252,18 @@
       });
   }
 
+  /* تقييم الراكب من مشاويره اللي خلصت — بيظهر للسائق قبل ما يقبل */
+  function riderStats(riderKey) {
+    if (!enabled || !riderKey) return Promise.resolve({ trips: 0, avg: 0, rated: 0 });
+    return client.from('rides').select('rider_rating').eq('status', 'finished').eq('rider_key', riderKey).limit(300)
+      .then(function (res) {
+        if (res.error || !res.data) return { trips: 0, avg: 0, rated: 0 };
+        var rated = res.data.filter(function (r) { return r.rider_rating > 0; });
+        var sum = rated.reduce(function (a, r) { return a + Number(r.rider_rating); }, 0);
+        return { trips: res.data.length, rated: rated.length, avg: rated.length ? Math.round((sum / rated.length) * 10) / 10 : 0 };
+      });
+  }
+
   /* هل السائق موثّق؟ بيانات كاملة + 3 مشاوير خلصت + تقييم 4.5 أو أعلى */
   function isVerified(st, complete) {
     return !!(complete && st && st.trips >= 3 && st.avg >= 4.5);
@@ -324,6 +337,7 @@
     cancelRide: cancelRide,
     getRide: getRide,
     driverStats: driverStats,
+    riderStats: riderStats,
     isVerified: isVerified,
     verifyDriverForRide: verifyDriverForRide,
     opsSnapshot: opsSnapshot,
