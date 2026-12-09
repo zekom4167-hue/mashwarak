@@ -152,7 +152,7 @@
       }
       box.innerHTML = '<div class="driver-card" style="margin:0">' +
         '<div class="avatar">' + esc(String(r.driver_name || 'س').trim().charAt(0)) + '</div>' +
-        '<div class="info"><b>' + esc(r.driver_name || 'سائق مشوارك') + ' <span class="badge-demo">تجريبي</span></b>' +
+        '<div class="info"><b>' + esc(r.driver_name || 'سائق مشوارك') + ' <span class="badge-demo" id="tkBadge">تجريبي</span></b>' +
         '<small>' + esc(r.driver_car || '—') + (r.driver_plate ? ' · ' + esc(r.driver_plate) : '') + '</small>' +
         '<small>' + esc((r.fare && r.fare.classLabel) || 'عادي') + '</small></div>' +
         '<div class="plate">' + esc(r.driver_plate || '—') + '</div></div>';
@@ -201,6 +201,14 @@
       paintDriver(r);
       paintRoute(r);
       paintLive(r);
+      if (r.driver_id && !tk.ver && M.remote && M.remote.enabled()) {
+        M.remote.driverStats(r.driver_id).then(function (st) {
+          var ok = M.remote.isVerified(st, !!(r.driver_name && r.driver_car && r.driver_plate));
+          tk.ver = ok;
+          var b = document.getElementById('tkBadge');
+          if (ok && b) { b.className = 'cbadge'; b.textContent = 'موثّق ✓'; b.title = st.trips + ' مشوار · تقييم ' + st.avg; }
+        });
+      }
       tk.at = Date.now();
       var ago = body.querySelector('#tkAgo');
       if (ago) ago.textContent = fmtAgo(0);

@@ -235,6 +235,67 @@
       });
   }
 
+  /* ---------- توثيق السائق من بيانات حقيقية ---------- */
+  function driverStats(driverId) {
+    if (!enabled || !driverId) return Promise.resolve({ trips: 0, avg: 0, rated: 0 });
+    return client.from('rides').select('rating').eq('status', 'finished').eq('driver_id', driverId).limit(300)
+      .then(function (res) {
+        if (res.error || !res.data) return { trips: 0, avg: 0, rated: 0 };
+        var rated = res.data.filter(function (r) { return r.rating > 0; });
+        var sum = rated.reduce(function (a, r) { return a + Number(r.rating); }, 0);
+        return {
+          trips: res.data.length,
+          rated: rated.length,
+          avg: rated.length ? Math.round((sum / rated.length) * 10) / 10 : 0
+        };
+      });
+  }
+
+  /* هل السائق موثّق؟ بيانات كاملة + 3 مشاوير خلصت + تقييم 4.5 أو أعلى */
+  function isVerified(st, complete) {
+    return !!(complete && st && st.trips >= 3 && st.avg >= 4.5);
+  }
+
+  /* توثيق السائق لمشوار معيّن (بنقرا المشوار عشان نعرف مين السائق) */
+  function verifyDriverForRide(remoteId) {
+    return getRide(remoteId).then(function (row) {
+      if (!row || !row.driver_id) return null;
+      return driverStats(row.driver_id).then(function (st) {
+        var complete = !!(row.driver_name && row.driver_car && row.driver_plate);
+        return { stats: st, complete: complete, verified: isVerified(st, complete) };
+      });
+    });
+  }
+
+  /* ---------- لوحة التشغيل (للمالك) ---------- */
+  function opsSnapshot() {
+    if (!enabled) return Promise.resolve(null);
+    var since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    return Promise.all([
+      client.from('rides').select('id,status,pickup_label,dropoff_label,fare,driver_name,driver_id,created_at,finished_at,rating')
+        .gte('created_at', since).order('created_at', { ascending: false }).limit(80),
+      client.from('drivers').select('id,name,car,plate,online,lat,lng,updated_at').limit(60),
+      client.from('rides').select('driver_id,rating,status,fare').eq('status', 'finished').limit(600)
+    ]).then(function (res) {
+      var rides = (res[0] && res[0].data) || [];
+      var drivers = (res[1] && res[1].data) || [];
+      var finished = (res[2] && res[2].data) || [];
+      var byDriver = {};
+      finished.forEach(function (r) {
+        if (!r.driver_id) return;
+        var b = byDriver[r.driver_id] || (byDriver[r.driver_id] = { trips: 0, rated: 0, sum: 0, gross: 0 });
+        b.trips += 1;
+        b.gross += Number((r.fare && r.fare.total) || 0);
+        if (r.rating > 0) { b.rated += 1; b.sum += Number(r.rating); }
+      });
+      Object.keys(byDriver).forEach(function (k) {
+        var b = byDriver[k];
+        b.avg = b.rated ? Math.round((b.sum / b.rated) * 10) / 10 : 0;
+      });
+      return { rides: rides, drivers: drivers, stats: byDriver, finished: finished };
+    });
+  }
+
   function pingLocation(remoteId, pos) {
     return patchRide(remoteId, { driver_lat: pos.lat, driver_lng: pos.lng });
   }
@@ -262,6 +323,10 @@
     pingLocation: pingLocation,
     cancelRide: cancelRide,
     getRide: getRide,
+    driverStats: driverStats,
+    isVerified: isVerified,
+    verifyDriverForRide: verifyDriverForRide,
+    opsSnapshot: opsSnapshot,
     finishRide: finishRide
   };
 })();

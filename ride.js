@@ -203,7 +203,7 @@
     return html + codeChip +
       '<div class="driver-card">' +
         '<div class="avatar">' + esc((d.name || 'س').trim().charAt(0)) + '</div>' +
-        '<div class="info"><b>' + esc(d.name) + ' <span class="badge-demo">تجريبي</span></b>' +
+        '<div class="info"><b>' + esc(d.name) + ' <span class="badge-demo" id="drvBadge">تجريبي</span></b>' +
         '<small>' + esc(d.car || '—') + (d.plate ? ' · ' + esc(d.plate) : '') + '</small>' +
         '<small>' + esc(ride.fare.classLabel) + ' · <span id="etaText">' + etaText(ride) + '</span></small></div>' +
         '<div class="plate">' + esc(d.plate || '—') + '</div>' +
@@ -793,6 +793,17 @@
           try { window.open('https://wa.me/' + pn + '?text=' + encodeURIComponent(M.sosText(M.state().ride)), '_blank'); } catch (err) {}
           M.toast('اتحفظت جهة الاتصال — كمّل الإرسال من واتساب');
         }
+      });
+    }
+
+    /* توثيق السائق: بيانات كاملة + 3 مشاوير + تقييم 4.5+ */
+    if (ride && ride.remoteId && (ride.status === 'accepted' || ride.status === 'arrived' || ride.status === 'started') && M.remote && M.remote.enabled()) {
+      M.remote.verifyDriverForRide(ride.remoteId).then(function (v) {
+        var b = document.getElementById('drvBadge');
+        if (!b || !v || !v.verified) return;
+        b.className = 'cbadge';
+        b.textContent = 'موثّق ✓';
+        b.title = 'بيانات كاملة · ' + v.stats.trips + ' مشوار · تقييم ' + v.stats.avg;
       });
     }
 

@@ -1,0 +1,111 @@
+/* ==========================================================
+   مشوارك — لوحة التشغيل (شاشة المالك)
+   محمد ماجد، مالك ومطوّر — ENG/ MOHAMED MAGED · OWNER & DEVELOPER
+   ========================================================== */
+(function () {
+  'use strict';
+  var M = window.MSW;
+  var el = M.el, esc = M.esc, money = M.money;
+
+  var ST = {
+    searching: 'بيدوّر على سائق',
+    accepted: 'السائق جاي',
+    arrived: 'السائق وصل',
+    started: 'المشوار شغّال',
+    finished: 'خلص',
+    canceled: 'اتلغى'
+  };
+  var LIVE = ['searching', 'accepted', 'arrived', 'started'];
+
+  function bar() {
+    return '<header class="bar"><div class="mm">MM</div>' +
+      '<div class="grow"><h1>لوحة التشغيل</h1><p class="sub">مشوارك · Mashwarak</p></div>' +
+      '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
+      '</header>';
+  }
+
+  function stat(label, value, hint, cls) {
+    return '<div class="ops-stat ' + (cls || '') + '"><small>' + esc(label) + '</small><b>' + value + '</b>' +
+      (hint ? '<i>' + esc(hint) + '</i>' : '') + '</div>';
+  }
+
+  function viewOps() {
+    var node = el('<div class="screen">' + bar() +
+      '<div class="content" id="opsBody"><div class="card"><div class="empty">بنجيب أرقام التشغيل…</div></div></div>' +
+      '</div>');
+    var body = node.querySelector('#opsBody');
+    var timer = null;
+
+    function paint(snap) {
+      if (!snap) {
+        body.innerHTML = '<div class="card"><div class="empty">اللوحة محتاجة اتصال بالسيرفر.</div></div>';
+        return;
+      }
+      var staleBefore = Date.now() - 10 * 60 * 1000;
+      var live = snap.rides.filter(function (r) {
+        if (LIVE.indexOf(r.status) < 0) return false;
+        /* طلب من غير سائق وعدّى 10 دقايق = راكب قفل التطبيق، مش طلب شغّال */
+        if (r.status === 'searching' && new Date(r.created_at).getTime() < staleBefore) return false;
+        return true;
+      });
+      var done = snap.rides.filter(function (r) { return r.status === 'finished'; });
+      var gross = done.reduce(function (a, r) { return a + Number((r.fare && r.fare.total) || 0); }, 0);
+      var commission = Math.round(gross * 0.15);
+      var fresh = Date.now() - 3 * 60 * 1000;
+      function isOnline(d) { return !!d.online && d.updated_at && new Date(d.updated_at).getTime() > fresh; }
+      var online = snap.drivers.filter(isOnline);
+      var searching = snap.rides.filter(function (r) { return r.status === 'searching'; });
+
+      var html = '<div class="ops-grid">' +
+        stat('طلبات شغّالة دلوقتي', String(live.length), searching.length ? searching.length + ' بيدوّر على سائق' : 'مفيش طلب مستني', live.length ? 'hot' : '') +
+        stat('سائقين متاحين', String(online.length), 'من ' + snap.drivers.length + ' سائق مسجّل') +
+        stat('مشاوير مكتملة (24 ساعة)', String(done.length), 'إجمالي ' + money(gross) + ' ' + M.CURRENCY) +
+        stat('عمولة مشوارك 15%', money(commission) + ' ' + M.CURRENCY, 'صافي السائقين ' + money(gross - commission) + ' ' + M.CURRENCY, 'money') +
+        '</div>';
+
+      html += '<div class="card"><h2>الطلبات الحالية</h2>' +
+        (live.length ? '<div class="ops-list">' + live.map(function (r) {
+          return '<div class="ops-row"><span class="pill ' + (r.status === 'searching' ? 'warn' : 'live') + '">' + esc(ST[r.status] || r.status) + '</span>' +
+            '<div class="grow"><b>' + esc(r.pickup_label) + ' ← ' + esc(r.dropoff_label) + '</b>' +
+            '<small>' + (r.driver_name ? esc(r.driver_name) : 'من غير سائق') + ' · ' + money((r.fare && r.fare.total) || 0) + ' ' + M.CURRENCY + '</small></div></div>';
+        }).join('') + '</div>' : '<div class="empty">مفيش طلبات شغّالة دلوقتي.</div>') +
+        '</div>';
+
+      html += '<div class="card"><h2>السائقين</h2>' +
+        (snap.drivers.length ? '<div class="ops-list">' + snap.drivers.map(function (d) {
+          var st = snap.stats[d.id] || { trips: 0, avg: 0 };
+          var onl = isOnline(d);
+          var complete = !!(d.name && d.car && d.plate);
+          var verified = M.remote.isVerified(st, complete);
+          return '<div class="ops-row"><span class="pill ' + (onl ? 'live' : '') + '">' + (onl ? 'متاح' : 'مش متاح') + '</span>' +
+            '<div class="grow"><b>' + esc(d.name || 'سائق') + (verified ? ' <span class="cbadge">موثّق ✓</span>' : '') + '</b>' +
+            '<small>' + esc(d.car || 'من غير عربية') + (d.plate ? ' · ' + esc(d.plate) : '') + '</small>' +
+            '<small>' + st.trips + ' مشوار · تقييم ' + (st.avg ? st.avg : '—') + '</small></div></div>';
+        }).join('') + '</div>' : '<div class="empty">مفيش سائقين مسجّلين.</div>') +
+        '</div>';
+
+      html += '<div class="card"><h2>قاعدة التوثيق</h2>' +
+        '<p class="tiny">السائق يظهر عليه «موثّق ✓» لما بياناته تكون كاملة (اسم + عربية + لوحة) ويكون خلّص 3 مشاوير على الأقل وتقييمه 4.5 أو أعلى. الأرقام دي بتتحسب من المشاوير نفسها، مش علامة يدوية.</p>' +
+        '</div>' +
+        '<p class="tiny" style="text-align:center;padding:6px 0 18px">الشاشة دي للمالك — لسه من غير تسجيل دخول، وهتتقفل أول ما حسابات المستخدمين تتفعّل.</p>';
+
+      body.innerHTML = html;
+    }
+
+    function pull() {
+      M.remote.opsSnapshot().then(paint).catch(function () { paint(null); });
+    }
+
+    window.__msCleanup = function () { if (timer) { clearInterval(timer); timer = null; } };
+    pull();
+    timer = setInterval(pull, 10000);
+
+    node.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-go]');
+      if (g) { M.go(g.getAttribute('data-go')); return; }
+    });
+    return node;
+  }
+
+  M.views.ops = viewOps;
+})();

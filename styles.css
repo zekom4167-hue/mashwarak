@@ -319,8 +319,8 @@ a{color:var(--accent);text-decoration:none}
 
 /* ---------- منتقي الأماكن ---------- */
 .modal{
-  position:fixed;inset:0;z-index:600;background:rgba(4,8,15,.55);
-  backdrop-filter:blur(3px);display:flex;align-items:flex-end;
+  position:fixed;inset:0;z-index:600;background:rgba(4,8,15,.72);
+  display:flex;align-items:flex-end;
   animation:fade .18s ease both;
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -619,8 +619,7 @@ details.det .lines{margin-top:8px;padding-top:8px}
 .dl-card .btn{width:auto;padding:10px 14px;font-size:12px;border-radius:12px;flex:0 0 auto}
 
 /* مودال تعديل بيانات السائق */
-.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
-  background:rgba(4,9,16,.72);backdrop-filter:blur(3px);animation:fade .18s ease both}
+.modal{justify-content:center}
 .modal .box{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);
   border-radius:22px 22px 0 0;padding:18px 16px 22px;animation:rise .26s cubic-bezier(.2,.8,.3,1) both}
 .modal h2{margin:0 0 12px;font-size:15px}
@@ -712,3 +711,18 @@ details.det .lines{margin-top:8px;padding-top:8px}
 .sos-line.big .name{font-size:13.5px;font-weight:900}
 .owner-foot{text-align:center;padding:14px 12px 24px;color:var(--muted);font-size:10px;line-height:1.8}
 .owner-foot b{display:block;color:#c8d6e8;font-size:11px;margin-bottom:2px}
+
+/* ---- لوحة التشغيل ---- */
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.ops-stat{padding:12px;border-radius:15px;background:var(--panel);border:1px solid var(--line)}
+.ops-stat small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.5}
+.ops-stat b{display:block;font-size:22px;font-weight:900;letter-spacing:-.6px;margin-top:3px}
+.ops-stat i{display:block;font-size:10px;color:var(--muted);font-style:normal;margin-top:3px;line-height:1.5}
+.ops-stat.hot{border-color:#7a4a2a;background:linear-gradient(150deg,#2a1f16,#16202f)}
+.ops-stat.money{border-color:#1f6f5e}
+.ops-stat.money b{color:var(--accent)}
+.ops-list{display:flex;flex-direction:column;gap:7px}
+.ops-row{display:flex;align-items:center;gap:9px;padding:10px;border-radius:13px;background:#0e1a2b;border:1px solid var(--line)}
+.ops-row .grow{min-width:0}
+.ops-row b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-row small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
