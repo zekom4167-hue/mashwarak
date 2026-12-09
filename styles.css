@@ -645,3 +645,14 @@ details.det .lines{margin-top:8px;padding-top:8px}
   background:rgba(126,224,255,.14);color:#7ee0ff}
 .support-row b{display:block;font-size:12.5px}
 .support-row small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;direction:ltr;text-align:right}
+
+/* دفعة 2: إعادة المشوار + أماكن سريعة + مسافة النتائج */
+.item .again{margin-top:6px;background:rgba(34,211,166,.1);border:1px solid #1c4a44;color:var(--accent);
+  font-family:inherit;font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:9px}
+.results button .dist{margin-inline-start:auto;font-size:10.5px;color:var(--accent);font-weight:800;
+  background:rgba(34,211,166,.1);border-radius:8px;padding:3px 7px}
+.results button.qplace .ic{background:rgba(255,209,102,.12);color:var(--amber)}
+.saveas{display:flex;gap:8px;margin:8px 0 4px}
+.saveas button{flex:1;background:#0f1c2e;border:1px solid #24374f;color:#c8d6e8;font-family:inherit;
+  font-size:11px;font-weight:700;padding:9px 8px;border-radius:11px}
+.saveas button:active{transform:scale(.98)}

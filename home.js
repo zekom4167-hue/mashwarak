@@ -112,6 +112,32 @@
     return node;
   }
 
+  /* نفس المشوار تاني */
+  function rideAgain(id) {
+    var s = M.state(), r = null, i;
+    for (i = 0; i < s.history.length; i++) if (s.history[i].id === id) r = s.history[i];
+    if (!r) return;
+    if (s.ride && (s.ride.status === 'finished' || s.ride.status === 'canceled')) s.ride = null;
+    s.draft = {
+      pickup: r.pickup, dropoff: r.dropoff,
+      classKey: (r.fare && r.fare.classKey) || 'normal',
+      distanceM: r.distanceM, durationS: r.durationS,
+      geo: r.geo, source: r.source
+    };
+    M.save();
+    M.go('ride');
+    M.fetchRoute(r.pickup, r.dropoff).then(function (res) {
+      var st = M.state();
+      if (!st.draft || !st.draft.dropoff || st.draft.dropoff.label !== r.dropoff.label) return;
+      st.draft.distanceM = res.distanceM;
+      st.draft.durationS = res.durationS;
+      st.draft.geo = res.geo;
+      st.draft.source = res.source;
+      M.save(true);
+      M.render(true);
+    });
+  }
+
   /* ---------------- رحلاتي ---------------- */
   function viewHistory() {
     var s = M.state();
@@ -121,7 +147,8 @@
         '<div class="item">' +
         '<div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/></svg></div>' +
         '<div class="info"><b>' + esc(r.pickup.label) + ' ← ' + esc(r.dropoff.label) + '</b>' +
-        '<small>' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + esc(M.clock(r.finishedAt || r.createdAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small></div>' +
+        '<small>' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + esc(M.clock(r.finishedAt || r.createdAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small>' +
+        '<button class="again" data-again="' + esc(r.id) + '">نفس المشوار تاني</button></div>' +
         '<div class="amount">' + money(r.fare.total) + '<span style="font-size:10px;font-weight:600;color:var(--muted)"> ' + esc(M.CURRENCY) + '</span></div>' +
         '</div>';
     }).join('') : '<div class="empty">مفيش مشاوير في السجل لسه.<br>أول ما تخلص مشوار، هيظهر هنا.</div>';
@@ -132,6 +159,8 @@
       '<div class="content"><div class="hist">' + body + '</div>' +
       '<p class="foot">السجل محفوظ على الجهاز نفسه، ومش بيتبعت لأي مكان.</p></div></div>');
     node.addEventListener('click', function (e) {
+      var ag = e.target.closest('[data-again]');
+      if (ag) { rideAgain(ag.getAttribute('data-again')); return; }
       var t = e.target.closest('[data-go]');
       if (t) M.go(t.getAttribute('data-go'));
     });

@@ -51,6 +51,12 @@
       return html;
     }
 
+    /* احفظ مكان الوصول كبيت أو شغل بضغطة */
+    var sv = '<div class="saveas">' +
+      '<button data-saveas="home">' + (s.home && s.home.label === d.label ? '✓ البيت' : 'احفظ كـ البيت') + '</button>' +
+      '<button data-saveas="work">' + (s.work && s.work.label === d.label ? '✓ الشغل' : 'احفظ كـ الشغل') + '</button>' +
+      '</div>';
+
     /* اختيار فئة العربية */
     var chips = M.CLASSES.map(function (c) {
       var q = M.quote(draft.distanceM, draft.durationS, { classKey: c.key, coupon: draft.coupon });
@@ -86,6 +92,7 @@
       '</div>' +
       '<button class="linkbtn" id="savePlace" style="margin-top:6px">أضف «' + esc(d.label) + '» لأماكني المحفوظة</button>' +
       '<div class="cta"><button class="btn" id="reqBtn">اطلب المشوار</button></div>';
+    html += sv;
     return html;
   }
 
@@ -283,16 +290,28 @@
     var results = modal.querySelector('#results');
     var input = modal.querySelector('#q');
     function row(place) {
+      var st0 = M.state();
+      var other = which === 'pickup' ? (st0.draft && st0.draft.dropoff) : (st0.draft && st0.draft.pickup);
+      var distTxt = '';
+      if (other && place.lat && place.lng) {
+        var d = M.haversine(other, place);
+        if (d > 40) distTxt = M.kmText(d) + ' كم';
+      }
       return '<button data-lat="' + place.lat + '" data-lng="' + place.lng + '" data-label="' + esc(place.label) + '">' +
         '<span class="ic">' + pinSvg + '</span><span class="name">' + esc(place.label) +
-        (place.area ? '<small>' + esc(place.area) + '</small>' : '') + '</span></button>';
+        (place.area ? '<small>' + esc(place.area) + '</small>' : '') + '</span>' +
+        (distTxt ? '<span class="dist">' + esc(distTxt) + '</span>' : '') + '</button>';
     }
     var st = M.state();
     var saved = st.savedPlaces || [];
     var recents = (st.history || []).slice(-4).reverse().map(function (r) {
       return { label: r.dropoff.label, area: 'من مشوار فات', lat: r.dropoff.lat, lng: r.dropoff.lng };
     });
-    results.innerHTML = '<div class="sec">موقعك الحالي</div>' +
+    var quick = '';
+    if (st.home) quick += '<button class="qplace" data-lat="' + st.home.lat + '" data-lng="' + st.home.lng + '" data-label="' + esc(st.home.label) + '"><span class="ic">🏠</span><span class="name">البيت<small>' + esc(st.home.label) + '</small></span></button>';
+    if (st.work) quick += '<button class="qplace" data-lat="' + st.work.lat + '" data-lng="' + st.work.lng + '" data-label="' + esc(st.work.label) + '"><span class="ic">💼</span><span class="name">الشغل<small>' + esc(st.work.label) + '</small></span></button>';
+    results.innerHTML = (quick ? '<div class="sec">بضغطة واحدة</div>' + quick : '') +
+      '<div class="sec">موقعك الحالي</div>' +
       '<button id="myLoc"><span class="ic">' + navSvg + '</span><span class="name">استخدم موقعي الحالي<small>بيحتاج إذن الموقع من المتصفح</small></span></button>' +
       (saved.length ? '<div class="sec">أماكنك المحفوظة</div>' + saved.map(function (p) { return row({ label: p.label, area: p.area, lat: p.lat, lng: p.lng }); }).join('') : '') +
       (recents.length ? '<div class="sec">آخر وجهات</div>' + recents.map(function (p) { return row({ label: p.label, area: p.area, lat: p.lat, lng: p.lng }); }).join('') : '') +
@@ -353,10 +372,26 @@
   }
 
   /* ---------- الشاشة ---------- */
+  /* الراكب كمان لازم يلاقي المشوار في سجله بعد ما يخلص */
+  function rememberFinished(ride) {
+    if (!ride || ride.status !== 'finished') return;
+    var st = M.state();
+    var exists = (st.history || []).some(function (h) {
+      return (ride.remoteId && h.remoteId === ride.remoteId) || h.id === ride.id;
+    });
+    if (exists) return;
+    var copy = JSON.parse(JSON.stringify(ride));
+    if (!copy.finishedAt) copy.finishedAt = Date.now();
+    if (!copy.invoice) copy.invoice = M.invoiceNo(copy.finishedAt);
+    st.history.push(copy);
+    M.save(true);
+  }
+
   function viewRide() {
     var s = M.state();
     if (s.ride && s.ride.status === 'canceled') { s.ride = null; M.save(true); }
     var ride = s.ride, draft = s.draft;
+    if (ride) rememberFinished(ride);
     if (ride && ride.remoteId && M.remote && M.remote.enabled() && !window.__msUnwatch) {
       window.__msUnwatch = M.remote.watchRide(ride.remoteId, function (row) {
         var s0 = M.state();
@@ -366,6 +401,7 @@
         merged.approachGeo = s0.ride.approachGeo;
         merged.tripGeo = s0.ride.tripGeo;
         s0.ride = merged;
+        rememberFinished(merged);
         M.save(true);
         M.render(true);
       });
@@ -381,6 +417,17 @@
       if (g) { M.go(g.getAttribute('data-go')); return; }
       var pick = e.target.closest('[data-pick]');
       if (pick) { openPicker(pick.getAttribute('data-pick')); return; }
+      var sav = e.target.closest('[data-saveas]');
+      if (sav) {
+        var stS = M.state();
+        if (stS.draft && stS.draft.dropoff) {
+          var key = sav.getAttribute('data-saveas');
+          stS[key] = { label: stS.draft.dropoff.label, lat: stS.draft.dropoff.lat, lng: stS.draft.dropoff.lng };
+          M.save(); M.render(true);
+          M.toast(key === 'home' ? 'اتحفظ كالبيت' : 'اتحفظ كالشغل');
+        }
+        return;
+      }
       var clsBtn = e.target.closest('[data-cls]');
       if (clsBtn) {
         var st0 = M.state(); st0.draft = st0.draft || {};
@@ -504,6 +551,7 @@
         merged.approachGeo = s3.ride.approachGeo;
         merged.tripGeo = s3.ride.tripGeo;
         s3.ride = merged;
+        rememberFinished(merged);
         M.save(true);
         M.render(true);
       });
