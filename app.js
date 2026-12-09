@@ -1,0 +1,373 @@
+/* ==========================================================
+   مشوارك / Mashwarak — تطبيق مشاوير مصري (نسخة تجريبية)
+   تصميم وتطوير: محمد ماجد — ENG/ MOHAMED MAGED · OWNER & DEVELOPER
+   ========================================================== */
+(function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+
+  /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
+  var FARE_DEFAULTS = {
+    base: 15,      // الأجرة الأساسية للمشوار (جنيه)
+    perKm: 7,      // جنيه لكل كيلومتر
+    perMin: 1.25,  // جنيه لكل دقيقة
+    min: 25,       // أقل أجرة للمشوار (جنيه)
+    surge: 1,      // معامل وقت الذروة (1 = بدون زيادة)
+    multNormal: 1,     // معامل فئة «عادي»
+    multAc: 1.3,       // معامل فئة «مكيف»
+    multVan: 1.75      // معامل فئة «فان»
+  };
+
+  /* فئات العربيات — كل فئة بمعامل سعر مختلف */
+  var CLASSES = [
+    { key: 'normal', label: 'عادي', note: 'أرخص فئة', multKey: 'multNormal' },
+    { key: 'ac', label: 'مكيف', note: 'عربية مكيفة', multKey: 'multAc' },
+    { key: 'van', label: 'فان', note: 'لعائلة أو شنط كتير', multKey: 'multVan' }
+  ];
+
+  /* كوبونات خصم جاهزة (تقدر تضيف غيرها من ملف البيانات) */
+  var COUPONS = [
+    { code: 'MASHWARAK10', kind: 'percent', value: 10, note: 'خصم 10%' },
+    { code: 'MASHAWIR25', kind: 'amount', value: 25, note: 'خصم 25 جنيه' },
+    { code: 'WELCOME15', kind: 'percent', value: 15, note: 'خصم 15% لأول مشوار' }
+  ];
+  var CURRENCY = 'جنيه';
+  var CAIRO = { lat: 30.0444, lng: 31.2357 };
+  var KEY = 'mashwarak.v1';
+  var OSRM = 'https://router.project-osrm.org/route/v1/driving/';
+  var NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+
+  /* أماكن جاهزة في القاهرة والجيزة (إحداثيات من OpenStreetMap) */
+  var PLACES = [
+    { label: 'ميدان التحرير', area: 'وسط البلد، القاهرة', lat: 30.0443934, lng: 31.2357457 },
+    { label: 'محطة رمسيس', area: 'الأزبكية، القاهرة', lat: 30.0629785, lng: 31.2460533 },
+    { label: 'مطار القاهرة الدولي', area: 'مطار، القاهرة', lat: 30.1140504, lng: 31.4245461 },
+    { label: 'كورنيش النيل — المعادي', area: 'المعادي، القاهرة', lat: 29.9717563, lng: 31.2357677 },
+    { label: 'مدينة نصر', area: 'مدينة نصر، القاهرة', lat: 30.0521177, lng: 31.3422045 },
+    { label: 'سيتي ستارز مول', area: 'مدينة نصر، القاهرة', lat: 30.0732681, lng: 31.3458693 },
+    { label: 'المهندسين', area: 'الجيزة', lat: 30.05, lng: 31.2 },
+    { label: 'الهرم', area: 'الجيزة', lat: 29.9791647, lng: 31.1342133 }
+  ];
+
+  /* ---------- أدوات صغيرة ---------- */
+  function el(html) {
+    var t = document.createElement('template');
+    t.innerHTML = html.trim();
+    return t.content.firstElementChild;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+  function num(n, d) {
+    var v = Number(n) || 0;
+    return (Math.round(v * 10) / 10).toFixed(d == null ? 1 : d).replace(/\.0$/, '');
+  }
+  function kmText(m) { return num((Number(m) || 0) / 1000, 1); }
+  function minText(s) { return String(Math.max(1, Math.round((Number(s) || 0) / 60))); }
+  function clock(ts) {
+    try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+  function dayText(ts) {
+    try {
+      return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    } catch (e) { return ''; }
+  }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function haversine(a, b) {
+    var R = 6371000, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function toast(msg) {
+    var prev = document.querySelector('.flash');
+    if (prev) prev.remove();
+    var sheet = document.querySelector('#sheet');
+    if (sheet) {
+      var f = el('<div class="flash">' + esc(msg) + '</div>');
+      sheet.insertBefore(f, sheet.firstChild);
+      setTimeout(function () { f.remove(); }, 3200);
+      return;
+    }
+    var old = document.querySelector('.toast');
+    if (old) old.remove();
+    var t = el('<div class="toast"><div>' + esc(msg) + '</div></div>');
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2600);
+  }
+
+  /* ---------- الحالة ---------- */
+  var bus = null;
+  try { bus = new BroadcastChannel('mashwarak'); } catch (e) { bus = null; }
+
+  function defaultState() {
+    return {
+      v: VERSION,
+      fares: Object.assign({}, FARE_DEFAULTS),
+      wallet: { balance: 200, txs: [] },
+      rider: { name: 'راكب مشوارك', payMethod: 'wallet' },
+      driver: {
+        online: false,
+        name: 'سائق مشوارك',
+        car: 'تويوتا كورولا — أبيض',
+        plate: 'أ ب ج 1234',
+        phone: '0100 000 0000',
+        pos: { lat: CAIRO.lat + 0.012, lng: CAIRO.lng + 0.009 },
+        today: { date: todayISO(), total: 0, trips: 0 }
+      },
+      draft: null,
+      ride: null,
+      history: []
+    };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return defaultState();
+      var s = JSON.parse(raw);
+      var d = defaultState();
+      s.fares = Object.assign({}, d.fares, s.fares || {});
+      s.rider = Object.assign({}, d.rider, s.rider || {});
+      s.wallet = Object.assign({ balance: 0, txs: [] }, s.wallet || {});
+      if (!Array.isArray(s.wallet.txs)) s.wallet.txs = [];
+      s.driver = Object.assign({}, d.driver, s.driver || {});
+      s.history = Array.isArray(s.history) ? s.history : [];
+      if (!s.driver.today || s.driver.today.date !== todayISO()) s.driver.today = { date: todayISO(), total: 0, trips: 0 };
+      return s;
+    } catch (e) { return defaultState(); }
+  }
+  var state = load();
+
+  function save(silent) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (!silent && bus) { try { bus.postMessage({ t: 'state', at: Date.now() }); } catch (e) {} }
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY) return;
+    state = load();
+    render(true);
+  });
+  if (bus) {
+    bus.onmessage = function (e) {
+      if (!e.data || e.data.t !== 'state') return;
+      state = load();
+      render(true);
+    };
+  }
+
+  /* ---------- الخرائط ---------- */
+  var map = null;
+  var mapView = null;
+
+  function makeMap(node, center, zoom) {
+    if (!window.L) return null;
+    var m = L.map(node, { zoomControl: false, attributionControl: true }).setView([center.lat, center.lng], zoom || 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; مساهمو OpenStreetMap'
+    }).addTo(m);
+    m.on('moveend', function () {
+      var c = m.getCenter();
+      mapView = { lat: c.lat, lng: c.lng, zoom: m.getZoom() };
+    });
+    return m;
+  }
+  function pinIcon(kind) {
+    var color = kind === 'dest' ? '#ffd166' : '#22d3a6';
+    return L.divIcon({
+      className: 'map-pin',
+      html: '<svg width="26" height="34" viewBox="0 0 26 34"><path d="M13 1C6.9 1 2 5.9 2 12c0 8.1 11 21 11 21s11-12.9 11-21c0-6.1-4.9-11-11-11z" fill="' + color + '" stroke="#08121f" stroke-width="1.6"/><circle cx="13" cy="12" r="4" fill="#08121f"/></svg>',
+      iconSize: [26, 34], iconAnchor: [13, 33]
+    });
+  }
+  function carIcon() {
+    return L.divIcon({
+      className: '',
+      html: '<div class="car-marker"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9A2 2 0 0118.4 8.8L20 13v4H4z"/><circle cx="8" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg></div>',
+      iconSize: [34, 34], iconAnchor: [17, 17]
+    });
+  }
+  function meIcon() {
+    return L.divIcon({
+      className: '',
+      html: '<div style="width:16px;height:16px;border-radius:50%;background:#7ee0ff;border:3px solid #0a1020;box-shadow:0 0 0 4px rgba(126,224,255,.25)"></div>',
+      iconSize: [16, 16], iconAnchor: [8, 8]
+    });
+  }
+
+  /* ---------- المسافات والطرق ---------- */
+  function simplify(coords, maxPts) {
+    if (!coords || coords.length <= maxPts) return coords || [];
+    var step = Math.ceil(coords.length / maxPts), out = [];
+    for (var i = 0; i < coords.length; i += step) out.push([Math.round(coords[i][0] * 1e5) / 1e5, Math.round(coords[i][1] * 1e5) / 1e5]);
+    if (out[out.length - 1].join() !== coords[coords.length - 1].join()) out.push(coords[coords.length - 1]);
+    return out;
+  }
+  function fetchRoute(a, b) {
+    var url = OSRM + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=full&geometries=geojson&alternatives=false&steps=false';
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      var route = j && j.routes && j.routes[0];
+      if (!route) throw new Error('no route');
+      return {
+        distanceM: route.distance,
+        durationS: route.duration,
+        geo: simplify(route.geometry.coordinates, 220),
+        source: 'osrm'
+      };
+    }).catch(function () {
+      var d = haversine(a, b) * 1.28;
+      return { distanceM: d, durationS: d / 7.8, geo: [[a.lng, a.lat], [b.lng, b.lat]], source: 'estimate' };
+    });
+  }
+  function geocode(q) {
+    var url = NOMINATIM + '?format=jsonv2&limit=6&countrycodes=eg&accept-language=ar&q=' + encodeURIComponent(q);
+    return fetch(url, { headers: { 'Accept-Language': 'ar' } }).then(function (r) { return r.json(); }).then(function (list) {
+      return (list || []).map(function (p) {
+        return {
+          label: (p.name || p.display_name || '').split(',')[0],
+          area: (p.display_name || '').split(',').slice(1, 3).join(',').trim(),
+          lat: parseFloat(p.lat),
+          lng: parseFloat(p.lon)
+        };
+      });
+    }).catch(function () { return []; });
+  }
+
+  /* ---------- الأجرة ---------- */
+  function calcFare(distanceM, durationS, fares) {
+    var f = fares || state.fares;
+    var km = (Number(distanceM) || 0) / 1000;
+    var mins = (Number(durationS) || 0) / 60;
+    var base = Number(f.base) || 0;
+    var kmCost = km * (Number(f.perKm) || 0);
+    var minCost = mins * (Number(f.perMin) || 0);
+    var total = Math.max(base + kmCost + minCost, Number(f.min) || 0);
+    return {
+      base: base, km: km, mins: mins,
+      kmCost: Math.round(kmCost * 100) / 100,
+      minCost: Math.round(minCost * 100) / 100,
+      total: Math.round(total)
+    };
+  }
+
+  /* ---------- تسعير المشوار (مسافة + زمن + فئة + ذروة + كوبون) ---------- */
+  function classOf(key) {
+    for (var i = 0; i < CLASSES.length; i++) if (CLASSES[i].key === key) return CLASSES[i];
+    return CLASSES[0];
+  }
+  function quote(distanceM, durationS, opts) {
+    opts = opts || {};
+    var f = Object.assign({}, state.fares, opts.fares || {});
+    var cls = classOf(opts.classKey || 'normal');
+    var classMult = Number(f[cls.multKey]) || 1;
+    var surge = Number(opts.surge != null ? opts.surge : f.surge) || 1;
+    var km = (Number(distanceM) || 0) / 1000;
+    var mins = (Number(durationS) || 0) / 60;
+    var base = Number(f.base) || 0;
+    var kmCost = km * (Number(f.perKm) || 0);
+    var minCost = mins * (Number(f.perMin) || 0);
+    var subtotal = (base + kmCost + minCost) * classMult * surge;
+    var floor = (Number(f.min) || 0) * classMult * surge;
+    subtotal = Math.max(subtotal, floor);
+    var coupon = opts.coupon || null;
+    var discount = 0;
+    if (coupon) {
+      discount = coupon.kind === 'percent' ? subtotal * (Number(coupon.value) || 0) / 100 : (Number(coupon.value) || 0);
+      discount = Math.min(discount, subtotal * 0.9);
+    }
+    var total = Math.max(0, subtotal - discount);
+    return {
+      base: base, km: km, mins: mins,
+      kmCost: Math.round(kmCost * 100) / 100,
+      minCost: Math.round(minCost * 100) / 100,
+      classKey: cls.key, classLabel: cls.label, classMult: classMult,
+      surge: surge,
+      subtotal: Math.round(subtotal * 100) / 100,
+      coupon: coupon ? coupon.code : null,
+      discount: Math.round(discount * 100) / 100,
+      total: Math.round(total)
+    };
+  }
+  function findCoupon(code) {
+    var c = String(code || '').trim().toUpperCase();
+    for (var i = 0; i < COUPONS.length; i++) if (COUPONS[i].code === c) return COUPONS[i];
+    return null;
+  }
+  function invoiceNo(ts) {
+    var d = new Date(ts || Date.now());
+    var n = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    return 'M-' + n + '-' + String(Math.floor(Math.random() * 900) + 100);
+  }
+
+  /* ---------- التوجيه بين الشاشات ---------- */
+  var views = {};
+  function currentRoute() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    return h.split('?')[0] || '';
+  }
+  function go(h) {
+    if (currentRoute() === h) { render(); return; }
+    location.hash = '#/' + h;
+  }
+  var app = null;
+  function render(keepMapView) {
+    app = app || document.getElementById('app');
+    if (window.__msTicker) { clearInterval(window.__msTicker); window.__msTicker = null; }
+    if (map) { try { map.stop(); } catch (e) {} try { map.remove(); } catch (e) {} map = null; }
+    if (!keepMapView) mapView = null;
+    var r = currentRoute();
+    var view = views[r] || views.home;
+    app.innerHTML = '';
+    var node = view();
+    app.appendChild(node);
+    var again = app.querySelector('#map');
+    if (again && views.__afterMap) { var f = views.__afterMap; views.__afterMap = null; f(); }
+  }
+  function mountMap(node, center, zoom) {
+    if (!node || !node.isConnected) return null;
+    map = makeMap(node, mapView || center || CAIRO, (mapView && mapView.zoom) || zoom || 13);
+    return map;
+  }
+  window.addEventListener('hashchange', function () { render(); });
+
+  /* ---------- التصدير المشترك ---------- */
+  window.MSW = {
+    VERSION: VERSION, FARE_DEFAULTS: FARE_DEFAULTS, CURRENCY: CURRENCY, CAIRO: CAIRO, PLACES: PLACES,
+    CLASSES: CLASSES, COUPONS: COUPONS, quote: quote, findCoupon: findCoupon, invoiceNo: invoiceNo,
+    classOf: classOf,
+    views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
+    clock: clock, dayText: dayText, todayISO: todayISO, toast: toast,
+    state: function () { return state; },
+    setState: function (s) { state = s; },
+    reload: function () { state = load(); },
+    save: save, render: render, go: go, currentRoute: currentRoute,
+    mountMap: mountMap, pinIcon: pinIcon, carIcon: carIcon, meIcon: meIcon,
+    fetchRoute: fetchRoute, geocode: geocode, calcFare: calcFare, haversine: haversine,
+    map: function () { return map; }
+  };
+
+  /* ---------- تشغيل ---------- */
+  function boot() {
+    app = document.getElementById('app');
+    var first = false;
+    try {
+      if (!sessionStorage.getItem('mashwarak.splash')) { sessionStorage.setItem('mashwarak.splash', '1'); first = true; }
+    } catch (e) {}
+    if (!currentRoute() && first) { location.hash = '#/splash'; return; }
+    render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

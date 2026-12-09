@@ -1,0 +1,130 @@
+/* مشوارك — المحفظة والفاتورة */
+(function () {
+  'use strict';
+  var M = window.MSW;
+  var el = M.el, esc = M.esc, money = M.money;
+
+  function bar(title, sub, right) {
+    return '<header class="bar"><div class="mm">MM</div>' +
+      '<div class="grow"><h1>' + esc(title) + '</h1><p class="sub">' + esc(sub) + '</p></div>' +
+      (right || '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>') +
+      '</header>';
+  }
+
+  /* ---------------- المحفظة ---------------- */
+  function viewWallet() {
+    var s = M.state();
+    var txs = s.wallet.txs.slice(0, 12);
+    var node = el('<div class="screen">' + bar('المحفظة', 'الرصيد والحركات', null) +
+      '<div class="content">' +
+        '<div class="card wallet-card">' +
+          '<small>رصيدك الحالي</small>' +
+          '<div class="bal"><b>' + money(s.wallet.balance) + '</b><span>' + esc(M.CURRENCY) + '</span></div>' +
+          '<div class="btn-row" style="margin-top:12px">' +
+            '<button class="btn soft" data-top="100">شحن 100</button>' +
+            '<button class="btn soft" data-top="250">شحن 250</button>' +
+          '</div>' +
+          '<p class="tiny" style="margin-top:10px">الرصيد ده تجريبي بيتحفظ على جهازك — مفيش فلوس حقيقية ومفيش دفع أونلاين.</p>' +
+        '</div>' +
+        '<div class="card"><h2>حركات المحفظة</h2>' +
+          (txs.length ? '<div class="hist">' + txs.map(function (t) {
+            return '<div class="item"><div class="ic">' + (t.amount > 0 ? '+' : '−') + '</div>' +
+              '<div class="info"><b>' + esc(t.note) + '</b><small>' + esc(M.dayText(t.at)) + ' · ' + esc(M.clock(t.at)) + '</small></div>' +
+              '<div class="amount" style="color:' + (t.amount > 0 ? 'var(--accent)' : 'var(--text)') + '">' + (t.amount > 0 ? '+' : '') + money(t.amount) + '</div></div>';
+          }).join('') + '</div>' : '<div class="empty">مفيش حركات لسه.</div>') +
+        '</div>' +
+        '<p class="foot">كوبونات متاحة: ' + M.COUPONS.map(function (c) { return esc(c.code) + ' (' + esc(c.note) + ')'; }).join(' · ') + '</p>' +
+      '</div></div>');
+
+    node.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-go]');
+      if (g) { M.go(g.getAttribute('data-go')); return; }
+      var t = e.target.closest('[data-top]');
+      if (t) {
+        var s2 = M.state();
+        var amt = parseFloat(t.getAttribute('data-top'));
+        s2.wallet.balance += amt;
+        s2.wallet.txs.unshift({ at: Date.now(), amount: amt, note: 'شحن تجريبي للمحفظة' });
+        M.save(); M.render(true); M.toast('تم شحن ' + money(amt) + ' ' + M.CURRENCY + ' (تجريبي)');
+      }
+    });
+    return node;
+  }
+
+  /* ---------------- الفاتورة ---------------- */
+  function findRide(id) {
+    var s = M.state();
+    if (s.ride && s.ride.id === id) return s.ride;
+    for (var i = 0; i < s.history.length; i++) if (s.history[i].id === id) return s.history[i];
+    return null;
+  }
+
+  function viewInvoice() {
+    var hash = location.hash || '';
+    var id = (hash.split('id=')[1] || '').split('&')[0];
+    var ride = findRide(decodeURIComponent(id || ''));
+    if (!ride) {
+      return el('<div class="screen">' + bar('الفاتورة', 'مشوارك · Mashwarak', null) +
+        '<div class="content"><div class="empty">الفاتورة مش موجودة على الجهاز ده.</div>' +
+        '<button class="btn ghost" data-go="history">رحلاتي</button></div></div>');
+    }
+    var f = ride.fare;
+    var when = ride.finishedAt || ride.createdAt;
+    var node = el('<div class="screen">' + bar('الفاتورة', 'مشوارك · Mashwarak', null) +
+      '<div class="content">' +
+        '<div class="card invoice">' +
+          '<div class="inv-head">' +
+            '<div class="mark">MM</div>' +
+            '<div><b>مشوارك <span style="color:var(--accent);font-size:11px" dir="ltr">Mashwarak</span></b>' +
+            '<small>فاتورة مشوار</small></div>' +
+            '<div class="inv-no" dir="ltr">' + esc(ride.invoice || '—') + '</div>' +
+          '</div>' +
+          '<div class="kv">' +
+            '<div><span>التاريخ</span><b>' + esc(M.dayText(when)) + ' — ' + esc(M.clock(when)) + '</b></div>' +
+            '<div><span>من</span><b>' + esc(ride.pickup.label) + '</b></div>' +
+            '<div><span>إلى</span><b>' + esc(ride.dropoff.label) + '</b></div>' +
+            '<div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
+            '<div><span>الوقت</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
+            '<div><span>فئة العربية</span><b>' + esc(f.classLabel || 'عادي') + '</b></div>' +
+            '<div><span>السائق</span><b>' + esc(ride.driver.name) + ' · ' + esc(ride.driver.plate) + '</b></div>' +
+            '<div><span>طريقة الدفع</span><b>' + (ride.paid === 'wallet' ? 'محفظة مشوارك' : 'كاش للسائق') + '</b></div>' +
+          '</div>' +
+          '<div class="inv-lines">' +
+            '<div><span>الأجرة الأساسية</span><b>' + money(f.base) + '</b></div>' +
+            '<div><span>المسافة (' + esc(M.kmText(ride.distanceM)) + ' كم × ' + esc(M.state().fares.perKm) + ')</span><b>' + money(f.kmCost) + '</b></div>' +
+            '<div><span>الوقت (' + esc(M.minText(ride.durationS)) + ' دقيقة × ' + esc(M.state().fares.perMin) + ')</span><b>' + money(f.minCost) + '</b></div>' +
+            (f.classMult && f.classMult !== 1 ? '<div><span>معامل فئة ' + esc(f.classLabel) + '</span><b>×' + esc(f.classMult) + '</b></div>' : '') +
+            (f.surge && f.surge !== 1 ? '<div><span>معامل وقت الذروة</span><b>×' + esc(f.surge) + '</b></div>' : '') +
+            (f.discount ? '<div class="disc"><span>خصم كوبون ' + esc(f.coupon) + '</span><b>− ' + money(f.discount) + '</b></div>' : '') +
+            '<div class="tot"><span>الإجمالي</span><b>' + money(f.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+          '</div>' +
+          (ride.rating || ride.riderRating ? '<div class="kv" style="margin-top:12px">' +
+            (ride.rating ? '<div><span>تقييم الراكب للسائق</span><b>' + '★'.repeat(ride.rating) + '</b></div>' : '') +
+            (ride.riderRating ? '<div><span>تقييم السائق للراكب</span><b>' + '★'.repeat(ride.riderRating) + '</b></div>' : '') + '</div>' : '') +
+          '<div class="inv-owner"><b>محمد ماجد، مالك ومطوّر</b><small dir="ltr">ENG/ MOHAMED MAGED &middot; OWNER &amp; DEVELOPER</small></div>' +
+        '</div>' +
+        '<div class="btn-row"><button class="btn ghost" id="printInv">طباعة / حفظ</button><button class="btn" id="shareInv">مشاركة الفاتورة</button></div>' +
+        '<button class="btn ghost" data-go="history">رحلاتي</button>' +
+      '</div></div>');
+
+    node.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-go]');
+      if (g) { M.go(g.getAttribute('data-go')); return; }
+      if (e.target.closest('#printInv')) { window.print(); return; }
+      if (e.target.closest('#shareInv')) {
+        var txt = 'فاتورة مشوار — مشوارك (Mashwarak)\n' + (ride.invoice || '') + '\n' +
+          'من: ' + ride.pickup.label + '\nإلى: ' + ride.dropoff.label + '\n' +
+          'المسافة: ' + M.kmText(ride.distanceM) + ' كم · الوقت: ' + M.minText(ride.durationS) + ' دقيقة\n' +
+          'الإجمالي: ' + money(f.total) + ' ' + M.CURRENCY + '\n' +
+          'محمد ماجد، مالك ومطوّر — ENG/ MOHAMED MAGED · OWNER & DEVELOPER';
+        if (navigator.share) { navigator.share({ title: 'فاتورة مشوارك', text: txt }).catch(function () {}); }
+        else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(function () { M.toast('تم نسخ الفاتورة'); }); }
+        else M.toast('المتصفح مش سامح بالمشاركة');
+      }
+    });
+    return node;
+  }
+
+  M.views.wallet = viewWallet;
+  M.views.invoice = viewInvoice;
+})();

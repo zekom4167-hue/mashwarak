@@ -1,0 +1,256 @@
+/* مشوارك — الشاشات العامة: البداية، الرئيسية، رحلاتي، إعدادات الأجرة، عن التطبيق */
+(function () {
+  'use strict';
+  var M = window.MSW;
+  var el = M.el, esc = M.esc, money = M.money;
+
+  var ENG = 'ENG/ MOHAMED MAGED &middot; OWNER &amp; DEVELOPER';
+  var OWNER_AR = 'محمد ماجد، مالك ومطوّر';
+
+  function bar(title, sub, rightHtml) {
+    return '' +
+      '<header class="bar">' +
+      '<div class="mm">MM</div>' +
+      '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>' +
+      (rightHtml || '') +
+      '</header>';
+  }
+
+  /* ---------------- الشاشة الافتتاحية ---------------- */
+  function viewSplash() {
+    var s = M.state();
+    var node = el('' +
+      '<div class="screen">' +
+      '<div class="splash">' +
+      '<div class="mark">MM</div>' +
+      '<h1 class="title">مشوارك</h1>' +
+      '<p class="en-name" dir="ltr">MASHWARAK</p>' +
+      '<p class="tagline">مشاويرك في مصر — على الخريطة، وبأجرة واضحة قبل ما تتحرك</p>' +
+      '<div class="owner">' + OWNER_AR.replace('، ', '، <span>') + '</span></div>' +
+      '<div class="eng" dir="ltr">' + ENG + '</div>' +
+      '<div class="load"><i></i><i></i><i></i></div>' +
+      '</div>' +
+      '</div>');
+    var done = false;
+    function next() { if (done) return; done = true; M.go('home'); }
+    setTimeout(next, 2400);
+    node.addEventListener('click', next);
+    return node;
+  }
+
+  /* ---------------- الرئيسية ---------------- */
+  function viewHome() {
+    var s = M.state();
+    var ride = s.ride;
+    var active = ride && ride.status !== 'finished' && ride.status !== 'canceled' ? ride : null;
+    var trips = s.history.length;
+    var node = el('' +
+      '<div class="screen">' +
+      bar('مشوارك', 'Mashwarak', '<button class="icon-btn" data-go="about" aria-label="عن التطبيق">' +
+        '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.6"/></svg></button>') +
+      '<div class="content">' +
+        '<div class="hero">' +
+          '<h2>رايح فين النهارده؟</h2>' +
+          '<p>حدد مكانك ومكان وصولك، شوف الأجرة قبل ما تأكد، وتابع السائق على الخريطة خطوة بخطوة.</p>' +
+          '<div class="badges"><span class="pill ok"><span class="dot"></span>نسخة تجريبية</span><span class="pill live">خرائط مفتوحة</span>' +
+          (trips ? '<span class="pill">' + trips + ' مشوار في السجل</span>' : '') + '</div>' +
+        '</div>' +
+        (active ? '<button class="card" data-go="' + (active.status === 'searching' || active.status === 'accepted' || active.status === 'arrived' || active.status === 'started' ? 'ride' : 'ride') + '" style="text-align:right;display:flex;align-items:center;gap:10px">' +
+          '<span class="pill warn"><span class="dot pulse"></span>مشوار شغّال</span>' +
+          '<span class="grow" style="font-size:12px;color:#c8d6e8">' + esc(active.pickup.label) + ' ← ' + esc(active.dropoff.label) + '</span>' +
+          '<span style="color:var(--accent);font-weight:800;font-size:12px">تابع</span></button>' : '') +
+        '<div class="roles">' +
+          '<button class="role" data-go="ride">' +
+            '<span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg></span>' +
+            '<span><b>أنا راكب</b><small>اطلب مشوار وشوف الأجرة قبل ما تأكد</small></span>' +
+            '<span class="arrow">‹</span>' +
+          '</button>' +
+          '<button class="role drv" data-go="drive">' +
+            '<span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/><circle cx="8" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg></span>' +
+            '<span><b>أنا سائق</b><small>' + (s.driver.online ? 'متاح دلوقتي — مستني طلبات' : 'انزل الشغل واستقبل الطلبات') + '</small></span>' +
+            '<span class="arrow">‹</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="tiles">' +
+          '<button class="tile" data-go="history"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></span>رحلاتي</button>' +
+          '<button class="tile" data-go="fare"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16v10H4z"/><circle cx="12" cy="12" r="2.4"/></svg></span>إعدادات الأجرة</button>' +
+          '<button class="tile" data-go="about"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.6"/></svg></span>عن التطبيق</button>' +
+        '</div>' +
+        '<div class="owner-strip"><div class="mm">MM</div><div><b>' + OWNER_AR + '</b><small dir="ltr">' + ENG + '</small></div></div>' +
+        '<p class="foot">مشوارك — نسخة ' + esc(M.VERSION) + ' · نموذج تجريبي يعمل على الجهاز<br>الخرائط © مساهمو OpenStreetMap</p>' +
+      '</div>' +
+      '</div>');
+    node.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-go]');
+      if (t) M.go(t.getAttribute('data-go'));
+    });
+    return node;
+  }
+
+  /* ---------------- رحلاتي ---------------- */
+  function viewHistory() {
+    var s = M.state();
+    var items = s.history.slice().reverse();
+    var body = items.length ? items.map(function (r) {
+      return '' +
+        '<div class="item">' +
+        '<div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/></svg></div>' +
+        '<div class="info"><b>' + esc(r.pickup.label) + ' ← ' + esc(r.dropoff.label) + '</b>' +
+        '<small>' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + esc(M.clock(r.finishedAt || r.createdAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small></div>' +
+        '<div class="amount">' + money(r.fare.total) + '<span style="font-size:10px;font-weight:600;color:var(--muted)"> ' + esc(M.CURRENCY) + '</span></div>' +
+        '</div>';
+    }).join('') : '<div class="empty">مفيش مشاوير في السجل لسه.<br>أول ما تخلص مشوار، هيظهر هنا.</div>';
+
+    var node = el('' +
+      '<div class="screen">' +
+      bar('رحلاتي', 'سجل المشاوير', '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>') +
+      '<div class="content"><div class="hist">' + body + '</div>' +
+      '<p class="foot">السجل محفوظ على الجهاز نفسه، ومش بيتبعت لأي مكان.</p></div></div>');
+    node.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-go]');
+      if (t) M.go(t.getAttribute('data-go'));
+    });
+    return node;
+  }
+
+  /* ---------------- إعدادات الأجرة ---------------- */
+  function viewFare() {
+    var f = M.state().fares;
+    var node = el('' +
+      '<div class="screen">' +
+      bar('إعدادات الأجرة', 'الأرقام اللي بيحسب بيها التطبيق', '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>') +
+      '<div class="content">' +
+        '<div class="card">' +
+          '<h2>معادلة الأجرة</h2>' +
+          '<p class="muted">الأجرة = الأساسي + (الكيلومترات × سعر الكيلو) + (الدقايق × سعر الدقيقة)، وبعدها بتتقارن بالحد الأدنى.</p>' +
+          '<div class="setting"><label>الأجرة الأساسية<small>بتتحسب مع أول ما المشوار يبدأ</small></label><input id="fBase" type="number" min="0" step="0.5" value="' + esc(f.base) + '"></div>' +
+          '<div class="setting"><label>سعر الكيلومتر<small>لكل كيلومتر على الطريق الفعلي</small></label><input id="fKm" type="number" min="0" step="0.25" value="' + esc(f.perKm) + '"></div>' +
+          '<div class="setting"><label>سعر الدقيقة<small>لكل دقيقة زمن متوقع للطريق</small></label><input id="fMin" type="number" min="0" step="0.25" value="' + esc(f.perMin) + '"></div>' +
+          '<div class="setting"><label>الحد الأدنى للمشوار<small>مهما كان المشوار قصير</small></label><input id="fFloor" type="number" min="0" step="1" value="' + esc(f.min) + '"></div>' +
+          '<div class="setting"><label>معامل وقت الذروة<small>1 = بدون زيادة، 1.3 = زيادة 30%</small></label><input id="fSurge" type="number" min="1" step="0.05" value="' + esc(f.surge) + '"></div>' +
+        '</div>' +
+        '<div class="card" style="margin-top:12px">' +
+          '<h2>معامل فئة العربية</h2>' +
+          '<p class="muted">كل فئة بتضرب الأجرة الأساسية في المعامل بتاعها.</p>' +
+          '<div class="setting"><label>عادي ×</label><input id="mNormal" type="number" min="1" step="0.05" value="' + esc(f.multNormal) + '"></div>' +
+          '<div class="setting"><label>مكيف ×</label><input id="mAc" type="number" min="1" step="0.05" value="' + esc(f.multAc) + '"></div>' +
+          '<div class="setting"><label>فان ×</label><input id="mVan" type="number" min="1" step="0.05" value="' + esc(f.multVan) + '"></div>' +
+        '</div>' +
+        '<div class="card"><h2>مثال محسوب</h2><div class="fare" id="fPreview"></div></div>' +
+        '<div class="btn-row"><button class="btn ghost" id="fReset">الأرقام الافتراضية</button><button class="btn" id="fSave">حفظ</button></div>' +
+        '<p class="foot">الأرقام اللي جاية افتراضية للمعاينة، عدّلها على أسعارك الحقيقية.<br>الأجرة بتتحسب على مسافة الطريق من خدمة المسارات المجانية (OSRM)، ولو الخدمة مش متاحة بيستخدم تقدير بالمسافة المباشرة.</p>' +
+      '</div></div>');
+
+    function preview() {
+      var d = 6400, s = 900;
+      var fares = {
+        base: parseFloat(node.querySelector('#fBase').value) || 0,
+        perKm: parseFloat(node.querySelector('#fKm').value) || 0,
+        perMin: parseFloat(node.querySelector('#fMin').value) || 0,
+        min: parseFloat(node.querySelector('#fFloor').value) || 0,
+        surge: parseFloat(node.querySelector('#fSurge').value) || 1
+      };
+      var c = M.quote(d, s, { fares: fares, classKey: 'normal' });
+      node.querySelector('#fPreview').innerHTML =
+        '<div class="total"><span>مشوار 6.4 كم في 15 دقيقة</span><b>' + money(c.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div class="lines"><div><span>الأساسي</span><b>' + money(c.base) + '</b></div>' +
+        '<div><span>المسافة (6.4 كم × ' + esc(fares.perKm) + ')</span><b>' + money(c.kmCost) + '</b></div>' +
+        '<div><span>الوقت (15 دقيقة × ' + esc(fares.perMin) + ')</span><b>' + money(c.minCost) + '</b></div></div>';
+    }
+    preview();
+    node.addEventListener('input', preview);
+    node.querySelector('#fSave').addEventListener('click', function () {
+      var s = M.state();
+      s.fares = {
+        base: parseFloat(node.querySelector('#fBase').value) || 0,
+        perKm: parseFloat(node.querySelector('#fKm').value) || 0,
+        perMin: parseFloat(node.querySelector('#fMin').value) || 0,
+        min: parseFloat(node.querySelector('#fFloor').value) || 0,
+        surge: parseFloat(node.querySelector('#fSurge').value) || 1,
+        multNormal: parseFloat(node.querySelector('#mNormal').value) || 1,
+        multAc: parseFloat(node.querySelector('#mAc').value) || 1,
+        multVan: parseFloat(node.querySelector('#mVan').value) || 1
+      };
+      M.save();
+      M.toast('تم حفظ أرقام الأجرة');
+      M.go('home');
+    });
+    node.querySelector('#fReset').addEventListener('click', function () {
+      var d = M.FARE_DEFAULTS;
+      node.querySelector('#fBase').value = d.base;
+      node.querySelector('#fKm').value = d.perKm;
+      node.querySelector('#fMin').value = d.perMin;
+      node.querySelector('#fFloor').value = d.min;
+      node.querySelector('#fSurge').value = d.surge;
+      node.querySelector('#mNormal').value = d.multNormal;
+      node.querySelector('#mAc').value = d.multAc;
+      node.querySelector('#mVan').value = d.multVan;
+      preview();
+    });
+    node.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-go]');
+      if (t) M.go(t.getAttribute('data-go'));
+    });
+    return node;
+  }
+
+  /* ---------------- عن التطبيق ---------------- */
+  function viewAbout() {
+    var node = el('' +
+      '<div class="screen">' +
+      bar('عن التطبيق', 'Mashwarak', '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>') +
+      '<div class="content">' +
+        '<div class="card">' +
+          '<div class="about-id">' +
+            '<div class="mark">MM</div>' +
+            '<div><b>مشوارك <span style="color:var(--accent);font-size:12px" dir="ltr">Mashwarak</span></b>' +
+            '<small>' + OWNER_AR + '</small>' +
+            '<div class="eng" dir="ltr">' + ENG + '</div></div>' +
+          '</div>' +
+          '<div class="kv">' +
+            '<div><span>الإصدار</span><b>' + esc(M.VERSION) + '</b></div>' +
+            '<div><span>النوع</span><b>نموذج تجريبي على الجهاز</b></div>' +
+            '<div><span>الخرائط</span><b>OpenStreetMap</b></div>' +
+            '<div><span>المسارات</span><b>OSRM</b></div>' +
+            '<div><span>حقوق الملكية</span><b>محمد ماجد</b></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h2>اللي شغّال فعلاً</h2>' +
+          '<p class="muted">' +
+            '• خريطة حقيقية بنقط الركوب والوصول.<br>' +
+            '• مسافة وزمن من خدمة مسارات مجانية، والأجرة بتتحسب عليهم.<br>' +
+            '• تبديل بين شاشة الراكب وشاشة السائق في نفس التطبيق.<br>' +
+            '• طلب المشوار، القبول، السائق جاي، بدء المشوار، إنهاء المشوار.<br>' +
+            '• سجل مشاوير وأرباح اليوم للسائق، محفوظين على الجهاز.' +
+          '</p>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h2>اللي تجريبي ومش حقيقي</h2>' +
+          '<p class="muted">' +
+            '• مفيش سيرفر ومفيش حسابات: الطلبات بتتخزن على الجهاز، والسائق اللي بيظهر هو السائق التجريبي في التطبيق.<br>' +
+            '• الشاشتين بيتزامنوا على نفس الجهاز أو نفس المتصفح (تبويبين)، مش بين موبايلين مختلفين.<br>' +
+            '• مفيش دفع فلوس ولا محفظة ولا تحويل للسائق.<br>' +
+            '• مفيش تتبع حقيقي لسائق على الأرض ولا حساب اشتراك.' +
+          '</p>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h2>تثبيت التطبيق على الموبايل</h2>' +
+          '<p class="muted">افتح الرابط من متصفح كروم على الأندرويد، من القائمة اختار «إضافة إلى الشاشة الرئيسية»، وهيفتح زي التطبيق.</p>' +
+        '</div>' +
+        '<div class="owner-strip"><div class="mm">MM</div><div><b>' + OWNER_AR + '</b><small dir="ltr">' + ENG + '</small></div></div>' +
+        '<p class="foot">© 2026 محمد ماجد — جميع الحقوق محفوظة.<br>خرائط وبيانات: © مساهمو OpenStreetMap</p>' +
+      '</div></div>');
+    node.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-go]');
+      if (t) M.go(t.getAttribute('data-go'));
+    });
+    return node;
+  }
+
+  M.views.splash = viewSplash;
+  M.views.home = viewHome;
+  M.views.history = viewHistory;
+  M.views.fare = viewFare;
+  M.views.about = viewAbout;
+})();
