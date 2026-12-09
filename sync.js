@@ -65,6 +65,14 @@
     out.fare = row.fare || out.fare || {};
     out.payMethod = row.pay_method || out.payMethod || 'cash';
     out.rider = { name: row.rider_name };
+    if (row.driver_name || row.driver_car || row.driver_plate) {
+      out.driver = {
+        name: row.driver_name || 'سائق مشوارك',
+        car: row.driver_car || '',
+        plate: row.driver_plate || '',
+        phone: (out.driver && out.driver.phone) || ''
+      };
+    }
     out.driver = out.driver || { name: 'سائق مشوارك', car: '', plate: '' };
     out.acceptedAt = row.accepted_at ? new Date(row.accepted_at).getTime() : out.acceptedAt;
     out.startedAt = row.started_at ? new Date(row.started_at).getTime() : out.startedAt;
@@ -123,14 +131,38 @@
       lat: d.pos ? d.pos.lat : null,
       lng: d.pos ? d.pos.lng : null,
       updated_at: new Date().toISOString()
-    }, { onConflict: 'device_key' }).then(function (res) { return res.error ? null : res.data; });
+    }, { onConflict: 'device_key' }).select().single().then(function (res) {
+      if (res.error || !res.data) return null;
+      try {
+        var st = M.state();
+        st.driver.serverId = res.data.id;
+        M.save(true);
+      } catch (e) {}
+      return res.data;
+    });
   }
 
-  function onlineDrivers() {
+  /* عدد السائقين المتاحين دلوقتي على السيرفر */
+  function onlineCount() {
+    if (!enabled) return Promise.resolve(0);
+    return client.from('drivers').select('id', { count: 'exact', head: true }).eq('online', true)
+      .then(function (res) { return res.error ? 0 : (res.count || 0); });
+  }
+
+  /* مشاوير الراكب من السيرفر (بتفضل موجودة لو غيّر جهازه) */
+  function myRides() {
     if (!enabled) return Promise.resolve([]);
-    return client.from('drivers').select('*').eq('online', true).limit(20).then(function (res) {
-      return res.error ? [] : (res.data || []);
-    });
+    return client.from('rides').select('*').eq('rider_key', deviceKey())
+      .order('created_at', { ascending: false }).limit(40)
+      .then(function (res) { return res.error ? [] : (res.data || []); });
+  }
+
+  /* مشاوير السائق من السيرفر (لأرباحه) */
+  function driverRides(driverId) {
+    if (!enabled || !driverId) return Promise.resolve([]);
+    return client.from('rides').select('*').eq('driver_id', driverId)
+      .order('created_at', { ascending: false }).limit(60)
+      .then(function (res) { return res.error ? [] : (res.data || []); });
   }
 
   /* ---------- تحديثات الحالة ---------- */
@@ -143,13 +175,28 @@
   }
 
   function acceptRide(remoteId, driver) {
+    var st = M.state();
     return patchRide(remoteId, {
       status: 'accepted',
-      driver_id: null,
+      driver_id: st.driver.serverId || null,
+      driver_key: deviceKey(),
+      driver_name: st.driver.name || null,
+      driver_car: st.driver.car || null,
+      driver_plate: st.driver.plate || null,
       accepted_at: new Date().toISOString(),
       driver_lat: driver && driver.pos ? driver.pos.lat : null,
       driver_lng: driver && driver.pos ? driver.pos.lng : null
     });
+  }
+
+  /* تقييم الراكب للسائق */
+  function rateDriver(remoteId, stars) {
+    return patchRide(remoteId, { rating: Math.max(1, Math.min(5, Number(stars) || 0)) });
+  }
+
+  /* تقييم السائق للراكب */
+  function rateRider(remoteId, stars) {
+    return patchRide(remoteId, { rider_rating: Math.max(1, Math.min(5, Number(stars) || 0)) });
   }
 
   function pingLocation(remoteId, pos) {
@@ -169,7 +216,11 @@
     watchOpenRides: watchOpenRides,
     rideFromRow: rideFromRow,
     setDriver: setDriver,
-    onlineDrivers: onlineDrivers,
+    onlineCount: onlineCount,
+    myRides: myRides,
+    driverRides: driverRides,
+    rateDriver: rateDriver,
+    rateRider: rateRider,
     patchRide: patchRide,
     acceptRide: acceptRide,
     pingLocation: pingLocation,

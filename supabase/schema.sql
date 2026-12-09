@@ -41,6 +41,10 @@ create table if not exists public.rides (
   pay_method text not null default 'cash',
   driver_lat double precision,               -- آخر موقع معلن للسائق أثناء المشوار
   driver_lng double precision,
+  driver_key text,                           -- مفتاح جهاز السائق اللي قبل المشوار
+  driver_name text,                          -- اسم السائق وقت القبول (بيظهر للراكب)
+  driver_car text,
+  driver_plate text,
   rating int,
   rider_rating int,
   invoice text,

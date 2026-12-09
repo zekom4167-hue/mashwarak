@@ -71,10 +71,19 @@
             '<span class="arrow">‹</span>' +
           '</button>' +
         '</div>' +
+        '<a class="dl-card" href="download/Mashwarak-latest.apk" download style="text-decoration:none;color:inherit">' +
+          '<span class="dl-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg></span>' +
+          '<span style="flex:1;min-width:0"><b>حمّل تطبيق مشوارك للأندرويد</b><small>APK مجاني — نفس التطبيق اللي على الموقع، وبيتحدّث مع كل نسخة</small></span>' +
+          '<span class="btn">تحميل</span>' +
+        '</a>' +
         '<div class="card home-stats">' +
           '<div class="hs"><small>رصيد المحفظة</small><b>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</b></div>' +
           '<div class="hs"><small>آخر مشوار</small><b>' + (s.history.length ? money(s.history[s.history.length - 1].fare.total) + ' ' + esc(M.CURRENCY) : '—') + '</b></div>' +
           '<div class="hs"><small>عدد المشاوير</small><b>' + s.history.length + '</b></div>' +
+        '</div>' +
+        '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 14px">' +
+          '<span class="pill ok"><span class="dot pulse"></span>الشبكة</span>' +
+          '<span class="grow" style="font-size:11.5px;color:#b6c6da">سائقين متاحين دلوقتي: <b id="liveDrivers">—</b></span>' +
         '</div>' +
         '<div class="tiles">' +
           '<button class="tile" data-go="history"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></span>رحلاتي</button>' +
@@ -82,13 +91,19 @@
           '<button class="tile" data-go="about"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.6"/></svg></span>عن التطبيق</button>' +
         '</div>' +
         '<div class="owner-strip"><div class="mm">MM</div><div><b>' + OWNER_AR + '</b><small dir="ltr">' + ENG + '</small></div></div>' +
-        '<p class="foot">مشوارك — نسخة ' + esc(M.VERSION) + ' · نموذج تجريبي يعمل على الجهاز<br>الخرائط © مساهمو OpenStreetMap</p>' +
+        '<p class="foot">مشوارك — نسخة ' + esc(M.VERSION) + ' · مزامنة حقيقية بين الأجهزة عبر Supabase<br>الخرائط © مساهمو OpenStreetMap</p>' +
       '</div>' +
       '</div>');
     node.addEventListener('click', function (e) {
       var t = e.target.closest('[data-go]');
       if (t) M.go(t.getAttribute('data-go'));
     });
+    if (M.remote && M.remote.enabled()) {
+      M.remote.onlineCount().then(function (n) {
+        var b = node.querySelector('#liveDrivers');
+        if (b) b.textContent = n > 0 ? (n + ' سائق') : 'مفيش حد مسجّل دلوقتي';
+      });
+    }
     return node;
   }
 

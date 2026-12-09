@@ -564,3 +564,68 @@ details.det .lines{margin-top:8px;padding-top:8px}
 .home-stats .hs{text-align:center}
 .home-stats .hs small{display:block;font-size:9.5px;color:var(--muted);font-weight:700;margin-bottom:4px}
 .home-stats .hs b{font-size:14px;font-weight:900;letter-spacing:-.3px}
+
+/* ============ 1.1 — عناصر الشاشات الحيّة ============ */
+
+/* رادار البحث عن سائق */
+.radar-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;
+  background:linear-gradient(150deg,#142a2b,#101d2c);border:1px solid #1f4a44}
+.radar{position:relative;width:74px;height:74px;flex:0 0 74px;display:grid;place-items:center}
+.radar i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(34,211,166,.55);
+  animation:radar 2.4s cubic-bezier(.2,.7,.3,1) infinite;transform:scale(.35);opacity:0}
+.radar i:nth-child(2){animation-delay:.8s}
+.radar i:nth-child(3){animation-delay:1.6s}
+.radar .core{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(34,211,166,.16);color:var(--accent);box-shadow:0 0 0 6px rgba(34,211,166,.07)}
+@keyframes radar{0%{transform:scale(.3);opacity:.9}70%{opacity:.12}100%{transform:scale(1);opacity:0}}
+.radar-txt{flex:1;min-width:0}
+.radar-txt b{display:block;font-size:13.5px;margin-bottom:4px}
+.radar-txt small{display:block;font-size:11px;color:var(--muted);line-height:1.75}
+
+/* أرقام حيّة: مسافة ووقت وأجرة */
+.live-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.live-box{padding:10px 8px;border-radius:14px;background:#0f1c2e;border:1px solid #24374f;text-align:center}
+.live-box small{display:block;font-size:9.5px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.live-box b{font-size:13.5px;font-weight:900;letter-spacing:-.3px;color:#eaf2fb}
+
+/* عدّاد قبول الطلب عند السائق */
+.req-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.req-head-txt{flex:1;min-width:0}
+.req-head-txt b{display:block;font-size:13.5px}
+.req-head-txt small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.ring{position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--accent) calc(var(--p,100) * 1%), #22364b 0);
+  transition:background .25s linear}
+.ring::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#101d2c}
+.ring b{position:relative;font-size:14px;font-weight:900;color:var(--accent)}
+.net-line{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#9fb4cc;
+  padding:8px 10px;border-radius:11px;background:rgba(34,211,166,.08);border:1px dashed #24564d;margin-top:4px}
+.net-line b{color:var(--accent);font-size:12.5px}
+
+/* بيانات السائق نفسه */
+.driver-self{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;
+  padding:11px 13px;border-radius:15px;background:#0f1c2e;border:1px solid #24374f}
+.driver-self .ds-info b{display:block;font-size:12.5px}
+.driver-self .ds-info small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.driver-self .btn.sm{width:auto;padding:9px 12px;font-size:11.5px;border-radius:11px}
+
+/* بطاقة تحميل التطبيق */
+.dl-card{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;
+  background:linear-gradient(150deg,#15303a,#101d2c);border:1px solid #1f4a44;margin-top:10px}
+.dl-card .dl-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 40px;
+  background:rgba(34,211,166,.15);color:var(--accent)}
+.dl-card b{display:block;font-size:13px}
+.dl-card small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+.dl-card .btn{width:auto;padding:10px 14px;font-size:12px;border-radius:12px;flex:0 0 auto}
+
+/* مودال تعديل بيانات السائق */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(4,9,16,.72);backdrop-filter:blur(3px);animation:fade .18s ease both}
+.modal .box{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);
+  border-radius:22px 22px 0 0;padding:18px 16px 22px;animation:rise .26s cubic-bezier(.2,.8,.3,1) both}
+.modal h2{margin:0 0 12px;font-size:15px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* دخول اللوحة بنعومة */
+.sheet{animation:sheetIn .28s cubic-bezier(.2,.8,.3,1) both}
+@keyframes sheetIn{from{transform:translateY(14px);opacity:.6}to{transform:translateY(0);opacity:1}}

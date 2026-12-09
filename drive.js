@@ -28,6 +28,7 @@
       '</div>' +
       '<div class="lines" style="margin-top:10px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>متوسط المشوار</span><b>' + money(avg) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>أرباح مسجّلة على السيرفر</span><b id="srvEarn">—</b></div>' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>حالة المحفظة</span><b>' + (s.driver.online ? 'شغّال' : 'واقف') + '</b></div>' +
       '</div>' +
       (list.length ? '<div class="hist" style="margin-top:12px">' + list.slice().reverse().slice(0, 4).map(function (r) {
@@ -74,17 +75,26 @@
     }
 
     if (ride && ride.status === 'searching' && s.driver.online) {
+      var pos0 = s.driver.pos;
+      var distM = pos0 ? M.haversine(pos0, ride.pickup) : 0;
+      var net = Math.round((ride.fare.total || 0) * 0.85);
       return html +
         '<div class="req">' +
-          '<div class="top"><b>طلب مشوار جديد' + (ride.code ? ' <span class="code-inline" dir="ltr">' + esc(ride.code) + '</span>' : '') + '</b><span class="pill warn"><span class="dot pulse"></span>مستني ردك</span></div>' +
+          '<div class="req-head">' +
+            '<div class="ring" id="reqRing" style="--p:100"><b id="ringTxt">25</b></div>' +
+            '<div class="req-head-txt"><b>طلب مشوار جديد</b>' +
+              '<small>' + (distM ? 'يبعد عنك ' + esc(M.kmText(distM)) + ' كم' : 'طلب من راكب على الشبكة') +
+              (ride.code ? ' · كود <span dir="ltr">' + esc(ride.code) + '</span>' : '') + '</small></div>' +
+          '</div>' +
           '<div class="route-line">' +
             '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div><div class="txt"><small>الركوب</small><b>' + esc(ride.pickup.label) + '</b></div></div>' +
             '<div class="row"><div class="rail"><span class="dotmark dest"></span></div><div class="txt"><small>الوصول</small><b>' + esc(ride.dropoff.label) + '</b></div></div>' +
           '</div>' +
-          '<div class="lines" style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da;margin-bottom:10px">' +
+          '<div class="lines" style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da;margin-bottom:6px">' +
             '<span>' + esc(M.kmText(ride.distanceM)) + ' كم · ' + esc(M.minText(ride.durationS)) + ' دقيقة · ' + esc(ride.fare.classLabel) + '</span>' +
             '<b style="color:var(--accent)">' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
-          '<div class="btn-row"><button class="btn danger" id="rejectBtn">رفض</button><button class="btn" id="acceptBtn">قبول المشوار</button></div>' +
+          '<div class="net-line"><span>صافي بعد عمولة ١٥٪</span><b>' + money(net) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+          '<div class="btn-row" style="margin-top:10px"><button class="btn danger" id="rejectBtn">رفض</button><button class="btn" id="acceptBtn">قبول المشوار</button></div>' +
         '</div>';
     }
 
@@ -92,12 +102,16 @@
     return html +
       '<div class="online-row">' +
         '<div><b>' + (s.driver.online ? 'انت متاح دلوقتي' : 'انزل الشغل') + '</b>' +
-        '<small>' + (s.driver.online ? 'الطلبات هتوصلك هنا على طول' : 'شغّل الاستقبال عشان توصلك الطلبات') + '</small></div>' +
+        '<small>' + (s.driver.online ? 'الطلبات اللي جاية من راكبين على الشبكة هتظهرلك هنا' : 'شغّل الاستقبال عشان توصلك الطلبات') + '</small></div>' +
         '<button class="switch ' + (s.driver.online ? 'on' : '') + '" id="onlineSwitch" aria-label="تبديل الاتاحة"><i></i></button>' +
+      '</div>' +
+      '<div class="driver-self">' +
+        '<div class="ds-info"><b>' + esc(s.driver.name) + '</b><small>' + esc(s.driver.car || 'من غير عربية مسجّلة') + ' · ' + esc(s.driver.plate || '—') + '</small></div>' +
+        '<button class="btn ghost sm" id="editDriver">تعديل بياناتي</button>' +
       '</div>' +
       (s.openRides && s.openRides.length ? '<div class="pill ok" style="margin-top:8px"><span class="dot pulse"></span>' + s.openRides.length + ' طلب متاح دلوقتي على السيرفر</div>' : '') +
       '<p class="tiny" style="margin-top:10px">' + (s.driver.online
-        ? 'مستني طلب من راكب على نفس الجهاز… اطلب مشوار من شاشة الراكب وهتلاقيه هنا.'
+        ? 'مستني طلب من راكب على الشبكة… الطلب بيظهر هنا لحظة ما يتعمل، وبيقفل تلقائيًا لو عدّى وقته.'
         : (ride && ride.status === 'searching'
           ? 'فيه طلب راكب مستني دلوقتي — فعّل «متاح» عشان يظهرلك.'
           : 'فعّل «متاح» الأول، وبعدها طلبات الركاب هتظهر لك.')) + '</p>';
@@ -140,21 +154,18 @@
     if (ride.status === 'accepted' || ride.status === 'started' || ride.status === 'arrived') {
       var tick = function () { try {
         if (!M.map()) return;
-        var now = Date.now(), f = 0;
-        if (ride.status === 'accepted') f = Math.min(1, (now - ride.acceptedAt) / (ride.approachDur || 120000));
-        else if (ride.status === 'arrived') f = 1;
-        else if (ride.status === 'started') f = Math.min(1, (now - ride.startedAt) / (ride.tripDur || 120000));
-        var g = ride.status === 'started' ? ride.tripGeo : ride.approachGeo;
-        if (g && g.length) {
-          var pt = g[Math.min(g.length - 1, Math.floor(f * (g.length - 1)))];
-          me.setLatLng([pt[1], pt[0]]);
-        }
+        var st = M.state();
+        var pos = st.driver.pos;
+        if (pos) M.glide(me, pos.lat, pos.lng, 950);
+        var target = ride.status === 'started' ? ride.dropoff : ride.pickup;
+        var dM = M.haversine(pos, target);
         var e = node.querySelector('#dEta');
-        if (e && ride.status === 'accepted') e.textContent = 'باقي ' + Math.max(1, Math.round(((ride.approachDur || 120000) * (1 - f)) / 60000)) + ' دقيقة للركوب';
-        if (e && ride.status === 'started') e.textContent = 'باقي ' + Math.max(1, Math.round(((ride.tripDur || 120000) * (1 - f)) / 60000)) + ' دقيقة للوصول';
-      } catch (e) {} };
+        var mins = Math.max(1, Math.round(M.etaSec(dM) / 60));
+        if (e && ride.status === 'accepted') e.textContent = 'باقي ' + M.kmText(dM) + ' كم لنقطة الركوب · ' + mins + ' دقيقة';
+        if (e && ride.status === 'started') e.textContent = 'باقي ' + M.kmText(dM) + ' كم للوصول · ' + mins + ' دقيقة';
+      } catch (err) {} };
       tick();
-      window.__msTicker = setInterval(tick, 900);
+      window.__msTicker = setInterval(tick, 1000);
     }
   }
 
@@ -310,9 +321,17 @@
       var rs = e.target.closest('[data-rstar]');
       if (rs) {
         var st9 = M.state();
-        if (st9.ride) { st9.ride.riderRating = parseInt(rs.getAttribute('data-rstar'), 10); M.save(); M.render(true); }
+        var n9 = parseInt(rs.getAttribute('data-rstar'), 10);
+        if (st9.ride) {
+          st9.ride.riderRating = n9;
+          M.save();
+          if (st9.ride.remoteId && M.remote && M.remote.enabled()) M.remote.rateRider(st9.ride.remoteId, n9);
+          M.render(true);
+          M.toast('تم تقييم الراكب');
+        }
         return;
       }
+      if (e.target.closest('#editDriver')) { editDriver(); return; }
       var inv = e.target.closest('[data-invoice]');
       if (inv) { M.go('invoice?id=' + inv.getAttribute('data-invoice')); return; }
     });
@@ -331,11 +350,88 @@
           if (M.currentRoute() === 'drive') M.render(true);
         });
       }
-      M.remote.setDriver({ online: s.driver.online, name: s.driver.name, car: s.driver.car, plate: s.driver.plate, pos: s.driver.pos });
+      M.remote.setDriver({ online: s.driver.online, name: s.driver.name, car: s.driver.car, plate: s.driver.plate, pos: s.driver.pos })
+        .then(function () { paintServerEarnings(); });
     }
+
+    if (ride && ride.status === 'searching' && s.driver.online && ride.remoteId) startRequestTimer(ride.remoteId);
+    paintServerEarnings();
 
     M.views.__afterMap = function () { setupMap(node, ride); };
     return node;
+  }
+
+  /* أرباح مسجّلة فعليًا على السيرفر (من صفوف المشاوير اللي عليها اسمه) */
+  function paintServerEarnings() {
+    var st = M.state();
+    if (!M.remote || !M.remote.enabled() || !st.driver.serverId) return;
+    M.remote.driverRides(st.driver.serverId).then(function (rows) {
+      var today = new Date().toDateString(), sum = 0, n = 0;
+      (rows || []).forEach(function (r) {
+        if (r.status !== 'finished') return;
+        var at = r.finished_at ? new Date(r.finished_at) : new Date(r.created_at);
+        if (at.toDateString() !== today) return;
+        sum += (r.fare && r.fare.total) || 0;
+        n++;
+      });
+      var b = document.getElementById('srvEarn');
+      if (b) b.textContent = money(sum) + ' ' + M.CURRENCY + ' · ' + n + ' مشوار';
+    });
+  }
+
+  /* عدّاد قبول الطلب: لو عدّى وقته الطلب بيختفي من عنده */
+  function startRequestTimer(id) {
+    if (window.__msReqTimer) { clearInterval(window.__msReqTimer); window.__msReqTimer = null; }
+    var t0 = Date.now(), LIMIT = 25000;
+    function tick() {
+      var ring = document.getElementById('reqRing');
+      if (!ring) { clearInterval(window.__msReqTimer); window.__msReqTimer = null; return; }
+      var left = Math.max(0, LIMIT - (Date.now() - t0));
+      ring.style.setProperty('--p', Math.round(left / LIMIT * 100));
+      var txt = document.getElementById('ringTxt');
+      if (txt) txt.textContent = Math.ceil(left / 1000);
+      if (left <= 0) {
+        clearInterval(window.__msReqTimer); window.__msReqTimer = null;
+        var st = M.state();
+        st.openRides = (st.openRides || []).filter(function (r) { return r.id !== id; });
+        M.save(true);
+        if (M.currentRoute() === 'drive') M.render(true);
+      }
+    }
+    tick();
+    window.__msReqTimer = setInterval(tick, 250);
+  }
+
+  /* تعديل بيانات السائق (بتظهر للراكب من السيرفر) */
+  function editDriver() {
+    var st = M.state();
+    var inp = 'width:100%;padding:11px 13px;border-radius:12px;background:#0b1626;border:1px solid #24374f;color:#eaf2fb;font-family:inherit;font-size:13px';
+    var lbl = 'display:block;font-size:11px;color:#8fa6bf;margin-bottom:6px';
+    var modal = M.el('<div class="modal"><div class="box">' +
+      '<h2>بياناتك كسائق</h2>' +
+      '<div style="margin-bottom:10px"><small style="' + lbl + '">الاسم</small><input id="edName" style="' + inp + '" value="' + esc(st.driver.name) + '"></div>' +
+      '<div style="margin-bottom:10px"><small style="' + lbl + '">العربية</small><input id="edCar" style="' + inp + '" value="' + esc(st.driver.car || '') + '"></div>' +
+      '<div style="margin-bottom:10px"><small style="' + lbl + '">اللوحة</small><input id="edPlate" style="' + inp + '" value="' + esc(st.driver.plate || '') + '"></div>' +
+      '<div class="btn-row" style="margin-top:14px"><button class="btn ghost" id="edCancel">إلغاء</button><button class="btn" id="edSave">حفظ</button></div>' +
+      '<p class="tiny" style="margin-top:10px">البيانات دي بتظهر للراكب في شاشة المشوار، وبتتخزن على السيرفر.</p>' +
+      '</div></div>');
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('#edCancel')) { modal.remove(); return; }
+      if (e.target.closest('#edSave')) {
+        var s2 = M.state();
+        s2.driver.name = (modal.querySelector('#edName').value || '').trim() || 'سائق مشوارك';
+        s2.driver.car = (modal.querySelector('#edCar').value || '').trim();
+        s2.driver.plate = (modal.querySelector('#edPlate').value || '').trim();
+        M.save();
+        if (M.remote && M.remote.enabled()) {
+          M.remote.setDriver({ online: s2.driver.online, name: s2.driver.name, car: s2.driver.car, plate: s2.driver.plate, pos: s2.driver.pos });
+        }
+        modal.remove();
+        M.render(true);
+        M.toast('اتحفظت بياناتك');
+      }
+    });
+    document.body.appendChild(modal);
   }
 
   /* صوت تنبيه بسيط من غير أي ملفات */

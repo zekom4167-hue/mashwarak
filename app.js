@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -88,6 +88,56 @@
       Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
   }
+  /* سرعة متوسطة تقديرية جوه القاهرة (متر/ثانية) لحساب الوقت المتبقي من موقع حقيقي */
+  var CITY_SPEED = 7.6;
+  function etaSec(meters) {
+    var m = Number(meters) || 0;
+    return Math.max(0, m / CITY_SPEED);
+  }
+  /* إسقاط نقطة على خط سير: بيرجع نسبة التقدم والمسافة الباقية */
+  function projectT(a, b, p) {
+    var kx = Math.cos(a.lat * Math.PI / 180);
+    var ax = a.lng * kx, ay = a.lat, bx = b.lng * kx, by = b.lat, px = p.lng * kx, py = p.lat;
+    var dx = bx - ax, dy = by - ay;
+    var len2 = dx * dx + dy * dy;
+    if (!len2) return 0;
+    var t = ((px - ax) * dx + (py - ay) * dy) / len2;
+    return Math.max(0, Math.min(1, t));
+  }
+  function routeProgress(geo, pos) {
+    if (!geo || geo.length < 2 || !pos) return null;
+    var total = 0, i;
+    for (i = 0; i < geo.length - 1; i++) {
+      total += haversine({ lat: geo[i][1], lng: geo[i][0] }, { lat: geo[i + 1][1], lng: geo[i + 1][0] });
+    }
+    if (!total) return null;
+    var best = { d: Infinity, at: 0 }, acc = 0;
+    for (i = 0; i < geo.length - 1; i++) {
+      var a = { lat: geo[i][1], lng: geo[i][0] }, b = { lat: geo[i + 1][1], lng: geo[i + 1][0] };
+      var segLen = haversine(a, b);
+      var t = projectT(a, b, pos);
+      var proj = { lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t };
+      var d = haversine(proj, pos);
+      if (d < best.d) best = { d: d, at: acc + segLen * t };
+      acc += segLen;
+    }
+    return { frac: Math.min(1, best.at / total), remainM: Math.max(0, total - best.at), offM: best.d };
+  }
+  /* حركة ناعمة للعلامة على الخريطة بدل ما تنط */
+  function glide(marker, lat, lng, ms) {
+    if (!marker || !marker.getLatLng) return;
+    var from = marker.getLatLng();
+    if (Math.abs(from.lat - lat) < 1e-6 && Math.abs(from.lng - lng) < 1e-6) return;
+    var t0 = Date.now(), dur = ms || 950;
+    function step() {
+      var k = Math.min(1, (Date.now() - t0) / dur);
+      var e = k < .5 ? 2 * k * k : -1 + (4 - 2 * k) * k;
+      try { marker.setLatLng([from.lat + (lat - from.lat) * e, from.lng + (lng - from.lng) * e]); } catch (err) { return; }
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   function connBadge() {
     var on = !!(window.MSW && M_remoteEnabled());
     return on
@@ -366,6 +416,7 @@
     save: save, render: render, go: go, currentRoute: currentRoute,
     mountMap: mountMap, pinIcon: pinIcon, carIcon: carIcon, meIcon: meIcon,
     fetchRoute: fetchRoute, geocode: geocode, calcFare: calcFare, haversine: haversine,
+    etaSec: etaSec, routeProgress: routeProgress, glide: glide,
     map: function () { return map; }
   };
 

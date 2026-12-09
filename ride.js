@@ -103,12 +103,18 @@
 
     if (ride.status === 'searching') {
       return html +
-        '<div class="status-card"><div class="spin"></div><div><b>' + STATUS_AR.searching + '</b>' +
-        '<small>الطلب ظاهر دلوقتي في شاشة السائق على نفس الجهاز — حوّل لشاشة السائق واقبله.</small></div></div>' +
+        '<div class="radar-card">' +
+          '<div class="radar"><i></i><i></i><i></i><span class="core">' +
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/><circle cx="8" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg>' +
+          '</span></div>' +
+          '<div class="radar-txt"><b>بندور على أقرب سائق ليك</b>' +
+          '<small id="nearbyTxt">بنتأكد من السائقين المتاحين على الشبكة…</small></div>' +
+        '</div>' +
         '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="lines"><div><span>فئة</span><b>' + esc(ride.fare.classLabel) + '</b></div>' +
         '<div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
-        '<div><span>الوقت المتوقع</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div></div></div>' +
+        '<div><span>الوقت المتوقع</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
+        '<div><span>كود المشوار</span><b dir="ltr">' + esc(ride.code || '—') + '</b></div></div></div>' +
         '<div class="btn-row" style="margin-top:10px"><button class="btn danger" id="cancelBtn">إلغاء الطلب</button>' +
         '<button class="btn soft" data-go="drive">شاشة السائق</button></div>';
     }
@@ -138,8 +144,14 @@
       '<div class="driver-card">' +
         '<div class="avatar">' + esc((d.name || 'س').trim().charAt(0)) + '</div>' +
         '<div class="info"><b>' + esc(d.name) + ' <span class="badge-demo">تجريبي</span></b>' +
-        '<small>' + esc(d.car) + ' · ' + esc(ride.fare.classLabel) + '</small><small id="etaText">' + etaText(ride) + '</small></div>' +
-        '<div class="plate">' + esc(d.plate) + '</div>' +
+        '<small>' + esc(d.car || '—') + (d.plate ? ' · ' + esc(d.plate) : '') + '</small>' +
+        '<small>' + esc(ride.fare.classLabel) + ' · <span id="etaText">' + etaText(ride) + '</span></small></div>' +
+        '<div class="plate">' + esc(d.plate || '—') + '</div>' +
+      '</div>' +
+      '<div class="live-row">' +
+        '<div class="live-box"><small>المسافة الباقية</small><b id="liveDist">—</b></div>' +
+        '<div class="live-box"><small>الوقت المتوقع</small><b id="liveEta">—</b></div>' +
+        '<div class="live-box"><small>الأجرة</small><b>' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '</div>' +
       '<div class="icon-actions">' +
         '<button class="ia" id="shareBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></svg>شارك الرحلة</button>' +
@@ -158,6 +170,32 @@
     if (ride.status === 'arrived') return 'مستنيك في نقطة الركوب';
     if (ride.status === 'started') return 'في الطريق لمكان الوصول';
     return 'واصل خلال ' + Math.max(1, Math.round((ride.approachDur || 120000) / 60000)) + ' دقيقة تقريبًا';
+  }
+
+  /* أرقام حقيقية من موقع السائق اللي جاي من السيرفر */
+  function paintLive(ride) {
+    var pos = ride.driverPos;
+    if (!pos) return;
+    var target = ride.status === 'started' ? ride.dropoff : ride.pickup;
+    if (!target) return;
+    var dM = M.haversine(pos, target);
+    var prog = null;
+    if (ride.status === 'started' && ride.tripGeo && ride.tripGeo.length > 1) {
+      prog = M.routeProgress(ride.tripGeo, pos);
+      if (prog) dM = prog.remainM;
+    }
+    var dEl = document.getElementById('liveDist');
+    var eEl = document.getElementById('liveEta');
+    var tEl = document.getElementById('etaText');
+    var fill = document.getElementById('pbarFill');
+    if (dEl) dEl.textContent = M.kmText(dM) + ' كم';
+    if (eEl) eEl.textContent = (dM < 120 ? 'قريب جدًا' : Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة');
+    if (fill && prog) fill.style.width = Math.round(prog.frac * 100) + '%';
+    if (tEl) {
+      if (ride.status === 'arrived') tEl.textContent = 'مستنيك في نقطة الركوب';
+      else if (ride.status === 'started') tEl.textContent = 'باقي ' + M.kmText(dM) + ' كم للوصول';
+      else tEl.textContent = 'واصل خلال ' + Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة · باقي ' + M.kmText(dM) + ' كم';
+    }
   }
 
   /* ---------- الخريطة والتتبع ---------- */
@@ -201,30 +239,31 @@
       if (realPos) car.setLatLng([realPos.lat, realPos.lng]);
       var tick = function () { try {
         if (!M.map()) return;
-        var live = M.state().ride && M.state().ride.driverPos;
+        var st = M.state().ride;
+        if (!st) return;
+        var live = st.driverPos;
         if (live) {
-          car.setLatLng([live.lat, live.lng]);
-          var e0 = node.querySelector('#etaText');
-          if (e0 && ride.status === 'accepted') e0.textContent = 'السائق بيتحرك ناحيتك — تابع على الخريطة';
+          M.glide(car, live.lat, live.lng, 950);
+          paintLive(st);
           return;
         }
         var now = Date.now(), f = 0;
-        if (ride.status === 'accepted') f = Math.min(1, (now - ride.acceptedAt) / (ride.approachDur || 120000));
-        else if (ride.status === 'arrived') f = 1;
-        else if (ride.status === 'started') f = Math.min(1, (now - ride.startedAt) / (ride.tripDur || 120000));
-        var g = ride.status === 'started' ? (ride.tripGeo || []) : (ride.approachGeo || []);
+        if (st.status === 'accepted') f = Math.min(1, (now - st.acceptedAt) / (st.approachDur || 120000));
+        else if (st.status === 'arrived') f = 1;
+        else if (st.status === 'started') f = Math.min(1, (now - st.startedAt) / (st.tripDur || 120000));
+        var g = st.status === 'started' ? (st.tripGeo || []) : (st.approachGeo || []);
         if (g.length) {
           var pt = g[Math.min(g.length - 1, Math.floor(f * (g.length - 1)))];
-          car.setLatLng([pt[1], pt[0]]);
+          M.glide(car, pt[1], pt[0], 950);
         }
         var eta = node.querySelector('#etaText');
-        if (eta && ride.status === 'accepted') eta.textContent = 'واصل خلال ' + Math.max(1, Math.round(((ride.approachDur || 120000) * (1 - f)) / 60000)) + ' دقيقة تقريبًا';
-        if (eta && ride.status === 'started') eta.textContent = 'باقي ' + Math.max(1, Math.round(((ride.tripDur || 120000) * (1 - f)) / 60000)) + ' دقيقة للوصول';
+        if (eta && st.status === 'accepted') eta.textContent = 'واصل خلال ' + Math.max(1, Math.round(((st.approachDur || 120000) * (1 - f)) / 60000)) + ' دقيقة تقريبًا';
+        if (eta && st.status === 'started') eta.textContent = 'باقي ' + Math.max(1, Math.round(((st.tripDur || 120000) * (1 - f)) / 60000)) + ' دقيقة للوصول';
         var fill = node.querySelector('#pbarFill');
         if (fill) fill.style.width = Math.round(f * 100) + '%';
       } catch (e) {} };
       tick();
-      window.__msTicker = setInterval(tick, 900);
+      window.__msTicker = setInterval(tick, 1000);
     }
   }
 
@@ -367,7 +406,14 @@
       var star = e.target.closest('[data-star]');
       if (star) {
         var s4 = M.state();
-        if (s4.ride) { s4.ride.rating = parseInt(star.getAttribute('data-star'), 10); M.save(); M.render(true); }
+        var n4 = parseInt(star.getAttribute('data-star'), 10);
+        if (s4.ride) {
+          s4.ride.rating = n4;
+          M.save();
+          if (s4.ride.remoteId && M.remote && M.remote.enabled()) M.remote.rateDriver(s4.ride.remoteId, n4);
+          M.render(true);
+          M.toast('شكرًا لتقييمك');
+        }
         return;
       }
       if (e.target.closest('#shareBtn')) { shareRide(); return; }
@@ -489,6 +535,28 @@
         if (e.target === modal || e.target.closest('#closeSos')) { modal.remove(); return; }
         if (e.target.closest('#shareNow')) { modal.remove(); shareRide(); }
       });
+    }
+
+    /* عدد السائقين المتاحين فعليًا على الشبكة */
+    if (ride && ride.status === 'searching' && M.remote && M.remote.enabled()) {
+      M.remote.onlineCount().then(function (n) {
+        var t = document.getElementById('nearbyTxt');
+        if (!t) return;
+        t.textContent = n > 1 ? ('فيه ' + n + ' سائق متاح دلوقتي على الشبكة — أول واحد يقبل، المشوار يبدأ')
+          : (n === 1 ? 'فيه سائق واحد متاح دلوقتي — مستنيين ردّه'
+            : 'مفيش سائق مسجّل متاح دلوقتي — افتح «أنا سائق» على الموبايل التاني وفعّل «متاح»');
+      });
+      if (!window.__msNearbyTimer) {
+        window.__msNearbyTimer = setInterval(function () {
+          var st = M.state();
+          if (!st.ride || st.ride.status !== 'searching') { clearInterval(window.__msNearbyTimer); window.__msNearbyTimer = null; return; }
+          if (!M.remote || !M.remote.enabled()) return;
+          M.remote.onlineCount().then(function (n) {
+            var t = document.getElementById('nearbyTxt');
+            if (t && n > 0) t.textContent = 'فيه ' + n + ' سائق متاح دلوقتي على الشبكة — أول واحد يقبل، المشوار يبدأ';
+          });
+        }, 8000);
+      }
     }
 
     M.views.__afterMap = function () { setupMap(node, ride, draft); };
