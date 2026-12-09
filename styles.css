@@ -537,3 +537,9 @@ details.det .lines{margin-top:8px;padding-top:8px}
 .sheet .fare .total b{font-size:25px}
 .pay{padding:9px 11px}
 .coupon-row input{padding:9px 11px}
+
+/* مساحة أكبر للوحة على الشاشات القصيرة */
+@media (max-height:900px){
+  .sheet{max-height:74vh}
+  .mapwrap{min-height:150px}
+}
