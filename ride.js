@@ -24,6 +24,36 @@
   }
 
   /* ---------- لوحة اختيار المشوار ---------- */
+  /* شاشة تفصيل الأجرة — أرقام مكشوفة مش رقم واحد */
+  function openFareSheet(q, draft) {
+    var fares = M.state().fares;
+    function row(k, v, cls) {
+      return '<div class="frow ' + (cls || '') + '"><span>' + k + '</span><b>' + v + '</b></div>';
+    }
+    var rows = '';
+    rows += row('الأجرة الأساسية', money(q.base) + ' ' + esc(M.CURRENCY));
+    rows += row('المسافة ' + esc(M.kmText(draft.distanceM)) + ' كم × ' + esc(fares.perKm), money(q.kmCost) + ' ' + esc(M.CURRENCY));
+    rows += row('الوقت ' + esc(M.minText(draft.durationS)) + ' دقيقة × ' + esc(fares.perMin), money(q.minCost) + ' ' + esc(M.CURRENCY));
+    if (q.classMult !== 1) rows += row('فئة ' + esc(q.classLabel) + ' ×' + esc(q.classMult), '+ ' + money(q.subtotal - (q.base + q.kmCost + q.minCost)) + ' ' + esc(M.CURRENCY));
+    if (q.surge !== 1) rows += row('وقت الذروة ×' + esc(q.surge), 'مطبّق');
+    if (q.discount) rows += row('خصم كوبون ' + esc(q.coupon || ''), '− ' + money(q.discount) + ' ' + esc(M.CURRENCY), 'disc');
+    var modal = M.el('<div class="modal"><div class="box">' +
+      '<h2>تفاصيل الأجرة</h2>' +
+      '<div class="fsheet">' + rows +
+        '<div class="frow tot"><span>الإجمالي</span><b>' + money(q.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+      '</div>' +
+      '<p class="src" style="margin-top:10px">' + (draft.source === 'osrm'
+        ? 'المسافة والوقت محسوبين على الطريق الفعلي من خدمة المسارات (OSRM).'
+        : 'خدمة المسارات مش متاحة دلوقتي، فالمسافة تقديرية بالخط المباشر.') +
+      ' الأجرة بتتحسب قبل المشوار ومابتتغيرش بعد كده إلا لو الراكب غيّر الطريق.</p>' +
+      '<button class="btn" id="fareOk" style="margin-top:12px">تمام</button>' +
+      '</div></div>');
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('#fareOk')) modal.remove();
+    });
+    document.getElementById('app').appendChild(modal);
+  }
+
   function sheetIdle(draft) {
     draft = draft || {};
     var s = M.state();
@@ -72,29 +102,36 @@
       '<button data-saveas="work">' + (s.work && s.work.label === d.label ? '✓ الشغل' : 'احفظ كـ الشغل') + '</button>' +
       '</div>';
 
-    /* اختيار فئة العربية */
-    var chips = M.CLASSES.map(function (c) {
-      var q = M.quote(draft.distanceM, draft.durationS, { classKey: c.key, coupon: draft.coupon });
-      return '<button class="cls ' + (c.key === cls ? 'on' : '') + '" data-cls="' + c.key + '">' +
-        '<span class="cname">' + esc(c.label) + '</span>' +
-        '<span class="cprice">' + money(q.total) + '</span>' +
-        '<span class="cnote">' + esc(c.note) + '</span></button>';
+    /* مقارنة الفئات ككروت */
+    var quotes = M.CLASSES.map(function (c) {
+      return { c: c, q: M.quote(draft.distanceM, draft.durationS, { classKey: c.key, coupon: draft.coupon }) };
+    });
+    var cheapest = Math.min.apply(null, quotes.map(function (x) { return x.q.total; }));
+    var iconCar = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/></svg>';
+    var iconAc = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>';
+    var iconVan = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h18M4.5 16v2M19.5 16v2M3 12.5l1.4-4A2 2 0 016.3 7h8.4a2 2 0 011.8 1.2l1.5 3.3H3z"/><path d="M9 7v5"/></svg>';
+    var cards = quotes.map(function (x) {
+      var badge = x.q.total === cheapest ? '<span class="cbadge">الأرخص</span>'
+        : (x.c.key === 'van' ? '<span class="cbadge alt">الأوسع</span>' : '');
+      var ic = x.c.key === 'van' ? iconVan : (x.c.key === 'ac' ? iconAc : iconCar);
+      return '<button class="ccard ' + (x.c.key === cls ? 'on' : '') + '" data-cls="' + x.c.key + '">' +
+        '<span class="cic">' + ic + '</span>' +
+        '<span class="cbody"><b>' + esc(x.c.label) + badge + '</b>' +
+        '<small>' + x.c.seats + ' أفراد · ' + x.c.bags + ' شنطة · ' + esc(M.minText(draft.durationS)) + ' دقيقة</small></span>' +
+        '<span class="cprice">' + money(x.q.total) + '<small>' + esc(M.CURRENCY) + '</small></span>' +
+      '</button>';
     }).join('');
 
     var q = M.quote(draft.distanceM, draft.durationS, { classKey: cls, coupon: draft.coupon });
     var surgeLine = q.surge !== 1 ? '<div><span>وقت ذروة (×' + esc(q.surge) + ')</span><b>+ ' + money(q.subtotal - (q.base + q.kmCost + q.minCost) * q.classMult) + '</b></div>' : '';
     var discLine = q.discount ? '<div style="color:var(--accent)"><span>خصم كوبون ' + esc(q.coupon) + '</span><b style="color:var(--accent)">- ' + money(q.discount) + '</b></div>' : '';
 
-    html += '<div class="chips">' + chips + '</div>' +
+    html += '<div class="ccards">' + cards + '</div>' +
       '<div class="fare" style="margin-top:10px">' +
         '<div class="total"><span>الأجرة المتوقعة · ' + esc(q.classLabel) + '</span><b>' + money(q.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="quick"><span>' + esc(M.kmText(draft.distanceM)) + ' كم على الطريق</span><span>·</span><span>' + esc(M.minText(draft.durationS)) + ' دقيقة</span>' +
         (q.discount ? '<span class="ok">· وفّرت ' + money(q.discount) + '</span>' : '') + '</div>' +
-        '<details class="det"><summary>تفاصيل الحساب</summary><div class="lines">' +
-          '<div><span>الأساسي + الكيلو + الدقيقة</span><b>' + money(q.base) + ' + ' + money(q.kmCost) + ' + ' + money(q.minCost) + '</b></div>' +
-          (q.classMult !== 1 ? '<div><span>فئة ' + esc(q.classLabel) + ' (×' + esc(q.classMult) + ')</span><b>' + money(q.subtotal - (q.base + q.kmCost + q.minCost)) + '</b></div>' : '') +
-          surgeLine + discLine +
-        '</div><p class="src">' + (draft.source === 'osrm' ? 'المسافة محسوبة على الطريق الفعلي من خدمة المسارات.' : 'خدمة المسارات مش متاحة دلوقتي، فالمسافة تقديرية بالخط المباشر.') + '</p></details>' +
+        '<button class="linkbtn" id="fareDetails" style="margin-top:8px">تفاصيل الأجرة — من الأساسي للكيلو للدقيقة</button>' +
       '</div>' +
       '<div class="coupon-row">' +
         (draft.coupon
@@ -184,6 +221,7 @@
       (ride.status === 'started' ? '<div class="pbar"><i id="pbarFill"></i></div>' : '') +
       '<ul class="steps">' + stepsHtml + '</ul></div>' +
       '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+      '<button class="linkbtn" id="fareDetailsTrip" style="margin-top:6px">تفاصيل الأجرة</button>' +
       '<div class="lines"><div><span>من</span><b>' + esc(ride.pickup.label) + '</b></div><div><span>إلى</span><b>' + esc(ride.dropoff.label) + '</b></div>' +
       (ride.fare.discount ? '<div style="color:var(--accent)"><span>خصم كوبون</span><b style="color:var(--accent)">- ' + money(ride.fare.discount) + '</b></div>' : '') + '</div></div>' +
       '<button class="btn danger" id="cancelBtn" style="margin-top:10px">إلغاء المشوار</button>';
@@ -512,6 +550,19 @@
           M.save(); M.render(true);
           M.toast(key === 'home' ? 'اتحفظ كالبيت' : 'اتحفظ كالشغل');
         }
+        return;
+      }
+      if (e.target.closest('#fareDetails')) {
+        var stF = M.state();
+        if (stF.draft) {
+          var qF = M.quote(stF.draft.distanceM, stF.draft.durationS, { classKey: stF.draft.classKey || 'normal', coupon: stF.draft.coupon });
+          openFareSheet(qF, stF.draft);
+        }
+        return;
+      }
+      if (e.target.closest('#fareDetailsTrip')) {
+        var stT = M.state();
+        if (stT.ride) openFareSheet(stT.ride.fare, stT.ride);
         return;
       }
       var clsBtn = e.target.closest('[data-cls]');

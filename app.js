@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -21,9 +21,9 @@
 
   /* فئات العربيات — كل فئة بمعامل سعر مختلف */
   var CLASSES = [
-    { key: 'normal', label: 'عادي', note: 'أرخص فئة', multKey: 'multNormal' },
-    { key: 'ac', label: 'مكيف', note: 'عربية مكيفة', multKey: 'multAc' },
-    { key: 'van', label: 'فان', note: 'لعائلة أو شنط كتير', multKey: 'multVan' }
+    { key: 'normal', label: 'عادي', note: 'أرخص فئة', multKey: 'multNormal', seats: 4, bags: 2 },
+    { key: 'ac', label: 'مكيف', note: 'عربية مكيفة', multKey: 'multAc', seats: 4, bags: 2 },
+    { key: 'van', label: 'فان', note: 'لعائلة أو شنط كتير', multKey: 'multVan', seats: 6, bags: 5 }
   ];
 
   /* كوبونات خصم جاهزة (تقدر تضيف غيرها من ملف البيانات) */
