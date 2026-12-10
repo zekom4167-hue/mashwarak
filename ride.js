@@ -142,12 +142,12 @@
         '<div class="total"><span>الأجرة المتوقعة · ' + esc(q.classLabel) + '</span><b>' + money(q.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="quick"><span>' + esc(M.kmText(draft.distanceM)) + ' كم على الطريق</span><span>·</span><span>' + esc(M.minText(draft.durationS)) + ' دقيقة</span>' +
         ((draft.stops && draft.stops.length) ? '<span class="ok">· شامل ' + draft.stops.length + ' محطة في الطريق</span>' : '') +
-        (q.discount ? '<span class="ok">· وفّرت ' + money(q.discount) + '</span>' : '') + '</div>' +
+        (q.discount ? '<span class="ok">' + esc(M.i18n.t('· وفّرت {n}').replace('{n}', money(q.discount))) + '</span>' : '') + '</div>' +
         '<button class="linkbtn" id="fareDetails" style="margin-top:8px">تفاصيل الأجرة — من الأساسي للكيلو للدقيقة</button>' +
       '</div>' +
       '<div class="coupon-row">' +
         (draft.coupon
-          ? '<span class="pill ok">' + esc(M.i18n.t('كود تجريبي {c} — {n}، والأجرة اللي تحت محسوبة بعد الخصم').replace('{c}', draft.coupon.code).replace('{n}', M.i18n.t(draft.coupon.note))) + '</span><button class="linkbtn" data-clear-coupon>شيل</button>'
+          ? '<span class="pill ok">' + esc(M.i18n.t('كود تجريبي {c} — {n}، والأجرة اللي تحت محسوبة بعد الخصم').replace('{c}', draft.coupon.code).replace('{n}', M.i18n.t(draft.coupon.note))) + '</span><button class="linkbtn" data-clear-coupon>' + esc(M.i18n.t('شيل')) + '</button>'
           : '<input id="couponInput" placeholder="كود خصم تجريبي (اختياري)" autocomplete="off"><button class="btn ghost sm" id="couponBtn">تطبيق</button>') +
       '</div>' +
       '<div class="pay-row">' +
