@@ -218,6 +218,8 @@
         : '<button class="btn" id="finishBtn">إنهاء المشوار</button>';
       return html +
         '<div class="status-card"><div class="spin"></div><div><b>' + label + '</b><small id="dEta">' + eta(ride) + '</small></div></div>' +
+        (ride.cancelUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>الاعتذار ما وصلش للسيرفر</b><small>الراكب لسه شايفك على المشوار. جرّب الاعتذار تاني.</small></div></div>' +
+          '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryDriverCancelBtn">جرّب الاعتذار تاني</button></div>' : '') +
         (ride.finishUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>المشوار لسه مفتوح على السيرفر</b><small>السيرفر ما أكدش إن المشوار خلص، والراكب لسه شايفه شغّال. اضغط «إنهاء المشوار» تاني لما الشبكة ترجع.</small></div></div>' : '') +
         (ride.arriveUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>الوصول ما وصلش للسيرفر</b><small>الراكب لسه شايفك في الطريق. اضغط «وصلت لنقطة الركوب» تاني لما الشبكة ترجع.</small></div></div>' : '') +
         '<div class="req" style="margin-top:10px;border-color:#2b4257;background:linear-gradient(155deg,#16263b,#111c2d)">' +
@@ -705,6 +707,11 @@
         applyOnline(!st.driver.online, !st.driver.online ? 'انت متاح دلوقتي' : 'قفلت الاستقبال');
         return;
       }
+      if (e.target.closest('#retryDriverCancelBtn')) {
+        var sdc = M.state();
+        doDriverCancel(sdc.ride, sdc.ride && sdc.ride.cancelReason);
+        return;
+      }
       if (e.target.closest('#retryProfileBtn')) {
         pushDriverProfile();
         return;
@@ -1085,19 +1092,35 @@
   function doDriverCancel(ride, reason) {
     var st = M.state();
     var rid = (ride && ride.remoteId) || (st.ride && st.ride.remoteId) || null;
-    st.driver.stats = st.driver.stats || { offers: 0, accepted: 0, rejected: 0, canceled: 0 };
-    st.driver.stats.canceled = (st.driver.stats.canceled || 0) + 1;
-    st.ride = null;
-    M.save();
-    M.render(true);
-    if (rid && M.remote && M.remote.enabled()) {
-      M.remote.driverCancelRide(rid, reason).then(function (res) {
-        if (res && res.ok) M.toast(res.back === 'searching' ? 'اعتذرت — الطلب رجع للسيرفر' : 'اتلغى المشوار — الراكب اتنبه');
-        else M.toast('مش عارف أبلّغ السيرفر — جرّب تاني');
-      });
-    } else {
-      M.toast('اعتذرت عن المشوار');
+    function bumpStat() {
+      var s = M.state();
+      s.driver.stats = s.driver.stats || { offers: 0, accepted: 0, rejected: 0, canceled: 0 };
+      s.driver.stats.canceled = (s.driver.stats.canceled || 0) + 1;
     }
+    if (!rid || !M.remote || !M.remote.enabled()) {
+      bumpStat();
+      st.ride = null;
+      M.save();
+      M.render(true);
+      M.toast('اعتذرت عن المشوار');
+      return;
+    }
+    /* المشوار بيفضل على الشاشة لحد ما السيرفر يأكد — الراكب لسه شايف السواق لحد اللحظة دي */
+    M.remote.driverCancelRide(rid, reason).then(function (res) {
+      var s2 = M.state();
+      if (res && res.ok) {
+        bumpStat();
+        s2.ride = null;
+        M.save();
+        M.render(true);
+        M.toast(res.back === 'searching' ? 'اعتذرت — الطلب رجع للسيرفر' : 'اتلغى المشوار — الراكب اتنبه');
+        return;
+      }
+      if (s2.ride) { s2.ride.cancelUnsynced = true; s2.ride.cancelReason = reason || null; }
+      M.save(true);
+      M.render(true);
+      M.toast('السيرفر ما أكدش الاعتذار — المشوار لسه عليك، جرّب تاني');
+    });
   }
 
   /* عدّاد قبول الطلب: لو عدّى وقته الطلب بيختفي من عنده */

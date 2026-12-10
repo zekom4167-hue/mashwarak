@@ -10,6 +10,11 @@
 /* 2.9.78: الإلغاء والوصول لما ما يوصلوش للسيرفر */
 /* 2.9.79: البقشيش لما ما يوصلش للسيرفر */
 /* 2.9.80: وضع السائق على الشبكة */
+/* 2.9.84: اعتذار السائق لما ما يوصلش للسيرفر */
+"الاعتذار ما وصلش للسيرفر": "The cancellation did not reach the server",
+"الراكب لسه شايفك على المشوار. جرّب الاعتذار تاني.": "The rider still sees you on this trip. Try the cancellation again.",
+"جرّب الاعتذار تاني": "Try the cancellation again",
+"السيرفر ما أكدش الاعتذار — المشوار لسه عليك، جرّب تاني": "The server did not confirm the cancellation — the trip is still yours, try again",
 /* 2.9.82: بيانات السائق لما ما توصلش للسيرفر */
 "بياناتك ما وصلتش للسيرفر": "Your details did not reach the server",
 "الراكب لسه شايف البيانات القديمة. جرّب تحفظ تاني.": "The rider still sees your old details. Try saving again.",
