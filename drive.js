@@ -246,6 +246,9 @@
           '<div class="nav-ic" id="navIc">↑</div>' +
           '<div class="grow"><b id="navTxt">بنجهّز خطوات الطريق…</b><small id="navDist"></small></div>' +
         '</div>' +
+        (ride.stopUnsynced
+          ? '<div class="nav-card" style="border-color:#7a3a3a"><div class="nav-ic">!</div><div class="grow"><b>وصلت المحطة بس متسجلتش</b><small>الراكب لسه شايفها جاية</small></div><button class="btn sm" id="stopRetryBtn" style="width:auto;padding:8px 12px">أعد المحاولة</button></div>'
+          : '') +
         (ride.status === 'started' && stopsLeft(ride).length
           ? '<div class="nav-card" id="stopCard" style="border-color:#3a5a7a">' +
               '<div class="nav-ic">◆</div>' +
@@ -899,18 +902,48 @@
         var stS = M.state();
         var rs0 = stS.ride;
         if (!rs0) return;
-        rs0.stopIdx = (rs0.stopIdx || 0) + 1;
+        var wantIdx = (rs0.stopIdx || 0) + 1;
+        var rideKey0 = rs0.id, rideRemote0 = rs0.remoteId;
+        rs0.stopIdx = wantIdx;
         M.save();
         var fromPt = stS.driver.pos || null;
         buildTripRoute(rs0, fromPt).then(function (t) {
           var stS2 = M.state();
-          if (!stS2.ride || stS2.ride.id !== rs0.id) return;
+          if (!stS2.ride || stS2.ride.id !== rideKey0) return;
           if (t) { stS2.ride.tripGeo = t.geo; stS2.ride.tripDur = Math.min(180000, Math.max(90000, t.durationS * 1000)); }
           M.save(true);
           M.render(true);
         });
         M.render(true);
-        M.toast('تمام، وصلت المحطة — بنكمل');
+        /* السيرفر هو المرجع: لو الطلب ماتكتبش، الراكب مش شايف المحطة خلصت، فمنقولش إنها خلصت */
+        if (rideRemote0 && M.sync && M.sync.setStopIdx) {
+          M.sync.setStopIdx(rideRemote0, wantIdx).then(function (r) {
+            var stS3 = M.state();
+            if (!stS3.ride || stS3.ride.id !== rideKey0) return;
+            if (r && r.ok) {
+              stS3.ride.stopUnsynced = false;
+              M.save(true); M.render(true);
+              M.toast('تمام، وصلت المحطة — بنكمل');
+            } else {
+              stS3.ride.stopUnsynced = true;
+              M.save(true); M.render(true);
+              M.toast('المحطة متسجلتش على السيرفر — اضغط "أعد المحاولة"');
+            }
+          });
+        } else {
+          M.toast('تمام، وصلت المحطة — بنكمل');
+        }
+        return;
+      }
+      if (e.target.closest('#stopRetryBtn')) {
+        var stR0 = M.state().ride;
+        if (!stR0 || !stR0.remoteId) return;
+        M.sync.setStopIdx(stR0.remoteId, stR0.stopIdx || 0).then(function (r) {
+          var stR1 = M.state();
+          if (!stR1.ride || stR1.ride.id !== stR0.id) return;
+          if (r && r.ok) { stR1.ride.stopUnsynced = false; M.save(true); M.render(true); M.toast('اتسجلت على السيرفر'); }
+          else { M.toast('لسه مش راضية تتسجل — جرّب تاني'); }
+        });
         return;
       }
       if (e.target.closest('#finishBtn')) {

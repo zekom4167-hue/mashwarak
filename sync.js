@@ -136,6 +136,7 @@
     out.pickup = { label: row.pickup_label, lat: row.pickup_lat, lng: row.pickup_lng };
     out.dropoff = { label: row.dropoff_label, lat: row.dropoff_lat, lng: row.dropoff_lng };
     out.stops = row.stops || out.stops || [];
+    out.stopIdx = (typeof row.stop_idx === 'number') ? row.stop_idx : (out.stopIdx || 0);
     out.scheduledAt = row.scheduled_at ? new Date(row.scheduled_at).getTime() : out.scheduledAt;
     out.distanceM = row.distance_m;
     out.durationS = row.duration_s;
@@ -513,6 +514,11 @@
     return rpcGuard('set_ride_extras', { p_ride: remoteId, p_extras: list || [] }, null);
   }
 
+  /* الراكب بيسجّل وصول السواق للمحطة على السيرفر — مش على الجهاز بس */
+  function setStopIdx(remoteId, idx) {
+    return rpcGuard('set_stop_idx', { p_ride: remoteId, p_idx: idx }, null);
+  }
+
   function driverCancelRide(remoteId, reason) {
     return rpcGuard('driver_cancel_ride', { p_ride: remoteId, p_reason: reason || null }, null);
   }
@@ -545,6 +551,7 @@
     startRide: startRide,
     driverCancelRide: driverCancelRide,
     setRideExtras: setRideExtras,
+    setStopIdx: setStopIdx,
     pingLocation: pingLocation,
     cancelRide: cancelRide,
     getRide: getRide,
@@ -577,6 +584,7 @@
     finishRide: gate(finishRide, { ok: false, reason: 'auth' }),
     driverCancelRide: gate(driverCancelRide, { ok: false, reason: 'auth' }),
     setRideExtras: gate(setRideExtras, { ok: false, reason: 'auth' }),
+    setStopIdx: gate(setStopIdx, { ok: false, reason: 'auth' }),
     pingLocation: gate(pingLocation, { ok: false, reason: 'auth' }),
     cancelRide: gate(cancelRide, null),
     getRide: gate(getRide, null),

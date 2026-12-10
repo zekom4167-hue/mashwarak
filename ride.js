@@ -269,6 +269,13 @@
       '</div>' +
       '<div class="card" style="margin-top:10px"><h2>' + (ride.status === 'started' ? 'المشوار شغّال' : 'السائق في الطريق') + '</h2>' +
       (ride.status === 'started' ? '<div class="pbar"><i id="pbarFill"></i></div>' : '') +
+      ((ride.status === 'started' && (ride.stops || []).length)
+        ? '<div class="row" id="stopsProg" style="margin-top:6px"><small>' + esc(
+            (ride.stopIdx || 0) >= ride.stops.length
+              ? 'وصلت كل المحطات (' + ride.stops.length + ')'
+              : 'المحطة ' + ((ride.stopIdx || 0) + 1) + ' من ' + ride.stops.length + ': ' + ((ride.stops[ride.stopIdx || 0] || {}).label || '')
+          ) + '</small></div>'
+        : '') +
       '<ul class="steps">' + stepsHtml + '</ul></div>' +
       '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '<button class="linkbtn" id="fareDetailsTrip" style="margin-top:6px">تفاصيل الأجرة</button>' +
