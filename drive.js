@@ -74,6 +74,26 @@
     '</div>';
   }
 
+  /* أدائي: نسبة القبول والإلغاء على الجهاز ده */
+  function perfCard(s) {
+    var st = s.driver.stats || {};
+    var offers = st.offers || 0, acc = st.accepted || 0, rej = st.rejected || 0;
+    var rate = offers ? Math.round((acc / offers) * 100) : 0;
+    var known = acc + rej > 0;
+    return '<div class="card" style="margin-top:10px">' +
+      '<h2>أدائي على الجهاز ده</h2>' +
+      '<div class="earn">' +
+        '<div class="box"><b>' + (known ? rate + '%' : '—') + '</b><small>نسبة القبول</small></div>' +
+        '<div class="box"><b>' + offers + '</b><small>طلبات وصلتلك</small></div>' +
+      '</div>' +
+      '<div class="lines" style="margin-top:10px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>قبلتها</span><b>' + acc + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>رفضتها</span><b>' + rej + '</b></div>' +
+      '</div>' +
+      '<p class="tiny" style="margin-top:8px">الأرقام دي من الطلبات اللي وصلت للتطبيق على الجهاز ده. لما الحسابات تتفعّل هتتجمع على السيرفر لكل السائقين.</p>' +
+    '</div>';
+  }
+
   function earnings(s) {
     var today = s.driver.today;
     var list = s.history.filter(function (r) {
@@ -97,6 +117,7 @@
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent)"><span>صافي اللي يفضل معاك (85%)</span><b>' + money(Math.round(today.total * 0.85)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '</div>' +
       '<p class="tiny" style="margin-top:8px">الأرقام دي حساب توضيحي للأرباح. في النسخة التجريبية مفيش فلوس بتتحول ولا عمولة بتتخصم فعليًا — الدفع كاش بينك وبين الراكب.</p>' +
+      perfCard(s) +
       weeklyCard(s) +
       ratingsCard(s) +
       (list.length ? '<div class="hist" style="margin-top:12px">' + list.slice().reverse().slice(0, 4).map(function (r) {
@@ -480,6 +501,20 @@
       '<section class="sheet" id="sheet">' + sheet(s, ride) + earnings(s) + '</section></div>');
     if (M.i18n && M.i18n.apply) { try { M.i18n.apply(node); } catch (e) {} }
 
+    /* عدّاد الطلبات اللي وصلت للجهاز: بنحسب كل طلب مرة واحدة */
+    if (remoteReq && remoteReq.id) {
+      var sSt = M.state();
+      sSt.driver.stats = sSt.driver.stats || { offers: 0, accepted: 0, rejected: 0, canceled: 0, seen: {} };
+      sSt.driver.stats.seen = sSt.driver.stats.seen || {};
+      if (!sSt.driver.stats.seen[remoteReq.id]) {
+        sSt.driver.stats.seen[remoteReq.id] = Date.now();
+        sSt.driver.stats.offers = (sSt.driver.stats.offers || 0) + 1;
+        var ks = Object.keys(sSt.driver.stats.seen);
+        if (ks.length > 200) { delete sSt.driver.stats.seen[ks[0]]; }
+        M.save();
+      }
+    }
+
     startNav(node, ride);
     if (remoteReq && remoteReq.riderKey && M.remote && M.remote.enabled()) {
       M.remote.riderStats(remoteReq.riderKey).then(function (st) {
@@ -538,6 +573,8 @@
       if (e.target.closest('#reportBtn')) { M.openReport('driver', M.state().ride); return; }
       if (e.target.closest('#acceptBtn')) {
         var st1 = M.state();
+        st1.driver.stats = st1.driver.stats || { offers: 0, accepted: 0, rejected: 0, canceled: 0 };
+        st1.driver.stats.accepted = (st1.driver.stats.accepted || 0) + 1;
         if (!st1.ride && remoteReq) {
           var rr = remoteReq;
           rr.status = 'accepted';
@@ -589,6 +626,8 @@
       }
       if (e.target.closest('#rejectBtn')) {
         var st3 = M.state();
+        st3.driver.stats = st3.driver.stats || { offers: 0, accepted: 0, rejected: 0, canceled: 0 };
+        st3.driver.stats.rejected = (st3.driver.stats.rejected || 0) + 1;
         if (st3.ride) { st3.ride = null; M.save(); M.render(true); M.toast('رفضت الطلب'); }
         return;
       }

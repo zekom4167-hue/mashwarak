@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.8.9';
+  var VERSION = '2.9.0';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -232,7 +232,8 @@
         plate: demoPlate(),
         phone: '0100 000 0000',
         pos: { lat: CAIRO.lat + 0.012, lng: CAIRO.lng + 0.009 },
-        today: { date: todayISO(), total: 0, trips: 0 }
+        today: { date: todayISO(), total: 0, trips: 0 },
+        stats: { offers: 0, accepted: 0, rejected: 0, canceled: 0, seen: {} }
       },
       draft: null,
       ride: null,
