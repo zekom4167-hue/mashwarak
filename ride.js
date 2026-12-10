@@ -69,7 +69,15 @@
       '<div class="status-card" style="border-color:#2f5a4e"><div class="okmark">✓</div><div><b>المشوار اتلغى</b>' +
       '<small>من غير أي رسوم. كود المشوار <b dir="ltr" style="display:inline-block">' + esc(lc.code) + '</b> اتقفل، والسائق مش هيشوفه تاني.</small></div>' +
       '<button class="btn soft sm" id="dismissCancel" style="margin-top:8px">تم</button></div>' : '';
-    var html = '<div class="handle"></div>' + cancelCard +
+    var ge = s.geoError;
+    var geoCard = (ge && (Date.now() - ge.at) < 120000) ?
+      '<div class="status-card" style="border-color:#5a4a2f"><div><b>' +
+        (ge.kind === 'denied' ? 'المتصفح رافض إذن الموقع' : 'مش قادرين نحدد موقعك') + '</b><small>' +
+        (ge.kind === 'denied' ? 'اسمح للموقع من إعدادات المتصفح وزوّد الصفحة تاني، أو اختار مكانك من الخريطة — الاتنين شغالين.'
+                              : 'الإشارة ضعيفة أو الموقع مقفول. جرّب تاني، أو اختار مكانك من الخريطة.') + '</small></div>' +
+      '<div class="btn-row" style="margin-top:8px"><button class="btn soft sm" id="geoRetry">جرّب تاني</button>' +
+      '<button class="btn ghost sm" data-pick="pickup">اختار من الخريطة</button></div></div>' : '';
+    var html = '<div class="handle"></div>' + cancelCard + geoCard +
       (offLine ? '<div class="status-card" style="border-color:#5a4a2f"><div><b>مفيش نت دلوقتي</b>' +
         '<small>مش هينفع نبعت الطلب من غير اتصال. أول ما النت يرجع كل حاجة هتشتغل عادي، والأجرة اللي شايفها لسه محفوظة.</small></div></div>' : '') +
       '<button class="field" data-pick="pickup">' +
@@ -768,6 +776,7 @@
       if (e.target.closest('#shareBtn')) { shareRide(); return; }
       if (e.target.closest('#sosBtn')) { openSOS(); return; }
       if (e.target.closest('#locBtn')) { pickMyLocation(); return; }
+      if (e.target.closest('#geoRetry')) { pickMyLocation(); return; }
     });
 
     function savePlace() {
@@ -793,11 +802,22 @@
       M.render(true);
       M.toast(M.i18n.t('اتحسب {n} على الجهاز — الأجرة اللي تحت بعد الخصم').replace('{n}', M.i18n.t(c.note)));
     }
+    function geoProblem(kind) {
+      var s = M.state();
+      s.geoError = { kind: kind, at: Date.now() };
+      M.save(); M.render(true);
+    }
     function pickMyLocation() {
-      if (!navigator.geolocation) { M.toast('المتصفح مش بيدعم تحديد الموقع'); return; }
+      var st0 = M.state();
+      if (st0.geoError) { st0.geoError = null; M.save(); }
+      if (!navigator.geolocation) { geoProblem('unsupported'); return; }
       navigator.geolocation.getCurrentPosition(function (pos) {
+        var st1 = M.state();
+        st1.geoError = null; M.save();
         setPoint('pickup', { lat: pos.coords.latitude, lng: pos.coords.longitude, label: 'موقعي الحالي' });
-      }, function () { M.toast('مقدرناش نجيب موقعك — اختار من الخريطة'); }, { timeout: 8000 });
+      }, function (err) {
+        geoProblem((err && err.code === 1) ? 'denied' : 'failed');
+      }, { timeout: 8000 });
     }
     function requestRide() {
       var st = M.state(), dr = st.draft;
