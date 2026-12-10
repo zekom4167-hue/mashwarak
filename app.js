@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.126';
+  var VERSION = '2.9.127';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -229,8 +229,8 @@
     if (on && sess === 'failed') return '<span class="pill warn"><span class="dot"></span>مش قادر أسجّل الدخول للسيرفر — الطلبات هتتحفظ على الجهاز</span>';
     if (on && sess === 'pending') return '<span class="pill"><span class="dot pulse"></span>بنتأكد من الاتصال بالسيرفر…</span>';
     return on
-      ? '<span class="pill ok"><span class="dot pulse"></span>متصل بالسيرفر — جهازين</span>'
-      : '<span class="pill warn"><span class="dot"></span>وضع تجريبي — جهاز واحد</span>';
+      ? '<span class="pill ok"><span class="dot pulse"></span>الخدمة شغالة · متزامن لحظيًا</span>'
+      : '<span class="pill warn"><span class="dot"></span>وضع محلي — مش متصل بالخدمة</span>';
   }
   function M_remoteEnabled() {
     try { return !!(window.MSW && window.MSW.remote && window.MSW.remote.enabled()); } catch (e) { return false; }
