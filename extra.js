@@ -163,7 +163,7 @@
         (r.remoteId ? 'رقم المشوار: ' + r.remoteId + '\n' : '') +
         (r.pickup ? 'المسار: ' + r.pickup.label + ' ← ' + r.dropoff.label + '\n' : '') +
         (r.driver && r.driver.name ? 'السائق: ' + r.driver.name + '\n' : '') +
-        'الوقت: ' + new Date().toLocaleString('ar-EG');
+        'الوقت: ' + new Date().toLocaleString('ar-EG-u-nu-latn');
     }
     function save() {
       var s2 = M.state();

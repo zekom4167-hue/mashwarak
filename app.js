@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.54';
+  var VERSION = '2.9.55';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -90,7 +90,8 @@
   function kmText(m) { return num((Number(m) || 0) / 1000, 1); }
   function minText(s) { return String(Math.max(1, Math.round((Number(s) || 0) / 60))); }
   function loc() {
-    try { return (window.MSW && MSW.i18n && MSW.i18n.lang() === 'en') ? 'en-GB' : 'ar-EG'; } catch (e) { return 'ar-EG'; }
+    /* أرقام لاتينية مع أسماء الشهور العربية — أوضح على الشاشات الصغيرة */
+    try { return (window.MSW && MSW.i18n && MSW.i18n.lang() === 'en') ? 'en-GB' : 'ar-EG-u-nu-latn'; } catch (e) { return 'ar-EG-u-nu-latn'; }
   }
   function clock(ts) {
     try { return new Date(ts).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); }
