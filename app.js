@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.22';
+  var VERSION = '2.9.23';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -182,8 +182,9 @@
   }
 
   /* السيرفر ساعات بيقع والنت شغّال — البار ده بيقولها بصراحة */
-  var srvTimer = null;
+  var srvTimer = null, srvDown = false;
   function srvBar(show) {
+    if (show !== srvDown) { srvDown = show; try { render(true); } catch (e) {} }
     var bar = document.getElementById('srvbar');
     if (!show) { if (bar) bar.remove(); return; }
     if (!bar) {
@@ -209,6 +210,7 @@
 
   function connBadge() {
     var on = !!(window.MSW && M_remoteEnabled());
+    if (on && srvDown) return '<span class="pill warn"><span class="dot"></span>السيرفر مش بيرد — بنحاول</span>';
     return on
       ? '<span class="pill ok"><span class="dot pulse"></span>متصل بالسيرفر — جهازين</span>'
       : '<span class="pill warn"><span class="dot"></span>وضع تجريبي — جهاز واحد</span>';
