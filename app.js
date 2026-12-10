@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.75';
+  var VERSION = '2.9.76';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -219,7 +219,11 @@
 
   function connBadge() {
     var on = !!(window.MSW && M_remoteEnabled());
+    var sess = 'ok';
+    try { sess = (window.MSW.remote.session ? window.MSW.remote.session() : 'ok'); } catch (e) {}
     if (on && srvDown) return '<span class="pill warn"><span class="dot"></span>السيرفر مش بيرد — بنحاول</span>';
+    if (on && sess === 'failed') return '<span class="pill warn"><span class="dot"></span>مش قادر أسجّل الدخول للسيرفر — الطلبات هتتحفظ على الجهاز</span>';
+    if (on && sess === 'pending') return '<span class="pill"><span class="dot pulse"></span>بنتأكد من الاتصال بالسيرفر…</span>';
     return on
       ? '<span class="pill ok"><span class="dot pulse"></span>متصل بالسيرفر — جهازين</span>'
       : '<span class="pill warn"><span class="dot"></span>وضع تجريبي — جهاز واحد</span>';
@@ -773,6 +777,7 @@
     render();
   }
   watchNet();
+  window.addEventListener('mashwarak:session', function () { try { render(true); } catch (e) {} });
   registerSW();
   applyUI();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

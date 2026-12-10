@@ -177,6 +177,8 @@
 
     if (ride.status === 'searching') {
       return html +
+        (ride.unsynced ? '<div class="status-card" style="border-color:#7a4a2f"><div><b>الطلب لسه ما وصلش للسيرفر</b><small>مفيش نت أو الحساب مش متاح، والسائق مش هيشوف الطلب لحد ما يوصل. جرّب تبعته تاني.</small></div></div>' +
+          '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="resendBtn">ابعت الطلب تاني</button></div>' : '') +
         '<div class="radar-card">' +
           '<div class="radar"><i></i><i></i><i></i><span class="core">' +
             '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/><circle cx="8" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg>' +
@@ -652,6 +654,7 @@
       if (e.target.closest('#receiptBtn')) { var rr = M.state().ride; if (rr) location.href = 'receipt.html?' + (rr.remoteId ? 't=' + encodeURIComponent(rr.remoteId) : 'id=' + encodeURIComponent(rr.id)) + (String(localStorage.getItem('mashwarak.lang.v1')||'ar')==='en' ? '&lang=en' : ''); return; }
       if (e.target.closest('#reqBtn')) { requestRide(); return; }
       if (e.target.closest('#cancelBtn')) { openCancelSheet(); return; }
+      if (e.target.closest('#resendBtn')) { if (window.__msResend) window.__msResend(); return; }
       if (e.target.closest('#doneBtn')) { var s3 = M.state(); s3.ride = null; s3.draft = null; M.save(); M.go('home'); return; }
       var inv = e.target.closest('[data-invoice]');
       if (inv) { M.go('invoice?id=' + inv.getAttribute('data-invoice')); return; }
@@ -777,18 +780,43 @@
       M.save();
       M.render(true);
       if (M.remote && M.remote.enabled()) {
-        M.remote.createRide(st.ride).then(function (row) {
-          window.__msCreating = false;
-          if (!row) { M.toast('مش قادر أوصل للسيرفر دلوقتي — الطلب محفوظ على الجهاز'); return; }
-          var s2 = M.state();
-          if (!s2.ride) return;
-          s2.ride.remoteId = row.id;
-          s2.ride.code = row.code;
-          M.save(true);
-          attachRemote(s2.ride.remoteId);
-          M.render(true);
-        });
+        publishRide(st.ride);
       } else { window.__msCreating = false; }
+    }
+    /* الطلب اللي ما وصلش للسيرفر مايفضلش شكله "بندور على سائق" من غير ما حد يقول للراكب */
+    function publishRide(ride) {
+      M.remote.createRide(ride).then(function (row) {
+        window.__msCreating = false;
+        var s2 = M.state();
+        if (!s2.ride || s2.ride.remoteId) return;
+        if (!row) {
+          s2.ride.unsynced = true;
+          M.save(true);
+          M.render(true);
+          M.toast('مش قادر أوصل للسيرفر دلوقتي — الطلب محفوظ على الجهاز');
+          return;
+        }
+        s2.ride.unsynced = false;
+        s2.ride.remoteId = row.id;
+        s2.ride.code = row.code;
+        M.save(true);
+        attachRemote(s2.ride.remoteId);
+        M.render(true);
+      });
+    }
+    function resendRide() {
+      var s = M.state();
+      if (!s.ride || s.ride.remoteId || s.ride.status !== 'searching') return;
+      M.toast('بنبعت الطلب للسيرفر…');
+      publishRide(s.ride);
+    }
+    window.__msResend = resendRide;
+    if (!window.__msResendBound) {
+      window.__msResendBound = true;
+      window.addEventListener('mashwarak:session', function (e) {
+        if (!e || !e.detail || e.detail !== 'ok') return;
+        try { if (window.__msResend) window.__msResend(); } catch (err) {}
+      });
     }
     function attachRemote(remoteId) {
       if (!M.remote || !M.remote.enabled() || !remoteId) return;

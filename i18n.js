@@ -5,6 +5,13 @@
   var DICT = {
 /* نصوص كانت ناقصة من القاموس فكانت بتظهر عربي في الوضع الإنجليزي */
 /* 2.9.75: عناوين ظهرت عربي في الوضع الإنجليزي لأنها نصوص مستقلة مش جوه جملة */
+/* 2.9.76: حالة الجلسة والطلب اللي ما وصلش للسيرفر */
+"مش قادر أسجّل الدخول للسيرفر — الطلبات هتتحفظ على الجهاز": "Can't sign in to the server — requests will be saved on this device",
+"بنتأكد من الاتصال بالسيرفر…": "Checking the server connection…",
+"الطلب لسه ما وصلش للسيرفر": "Your request has not reached the server yet",
+"مفيش نت أو الحساب مش متاح، والسائق مش هيشوف الطلب لحد ما يوصل. جرّب تبعته تاني.": "No connection, or the account is unavailable. No driver will see the request until it reaches the server. Try sending it again.",
+"ابعت الطلب تاني": "Send the request again",
+"بنبعت الطلب للسيرفر…": "Sending the request to the server…",
 "الدعم:": "Support:",
 "كوبونات متاحة:": "Coupons:",
 "الاتصال بالإنترنت اتقطع — بنحاول نرجع": "You went offline — reconnecting",

@@ -14,6 +14,13 @@
   /* معاينة الحسابات: جلسة مجهولة (anonymous) قبل أي كتابة، والسيرفر بيعرف صاحب الصف من auth.uid() */
   var ready = Promise.resolve(false);
   var uidCache = null;
+  /* حالة الجلسة: pending (بنسجّل الدخول) — ok (الكتابة والقراءة شغّالة) — failed (مفيش جلسة) */
+  var session = 'pending';
+  var retryN = 0;
+  function announce() {
+    try { window.dispatchEvent(new CustomEvent('mashwarak:session', { detail: session })); } catch (e) {}
+  }
+  function setSession(v) { if (session !== v) { session = v; announce(); } }
   function uid() { return uidCache; }
   function gate(fn, fallback) {
     return function () {
@@ -42,15 +49,45 @@
         realtime: { params: { eventsPerSecond: 5 } }
       });
       enabled = true;
+      function signIn() {
+        return client.auth.signInAnonymously().then(function (r) {
+          if (!r || r.error || !r.data || !r.data.user) {
+            console.warn('anon sign-in', r && r.error && r.error.message);
+            return false;
+          }
+          uidCache = r.data.user.id;
+          return !!uidCache;
+        }).catch(function (e) { console.warn('anon sign-in', e && e.message); return false; });
+      }
+      /* مفيش جلسة = مفيش كتابة على السيرفر. بنحاول تاني لوحدنا بدل ما الشاشة تقول متصل وهي مش متصلة */
+      function retryLater() {
+        var wait = Math.min(120000, 15000 * Math.pow(2, Math.min(retryN, 3)));
+        retryN++;
+        setTimeout(function () {
+          if (session !== 'failed') return;
+          signIn().then(function (ok) {
+            if (!ok) { retryLater(); return; }
+            retryN = 0;
+            ready = Promise.resolve(true);
+            setSession('ok');
+          });
+        }, wait);
+      }
       ready = client.auth.getSession().then(function (res) {
         var s = res && res.data && res.data.session;
-        if (s && s.user) { uidCache = s.user.id; return true; }
-        return client.auth.signInAnonymously().then(function (r) {
-          if (!r || r.error) { console.warn('anon sign-in', r && r.error && r.error.message); return false; }
-          uidCache = (r.data && r.data.user && r.data.user.id) || null;
-          return !!uidCache;
+        if (s && s.user) { uidCache = s.user.id; setSession('ok'); return true; }
+        return signIn().then(function (ok) {
+          if (ok) { setSession('ok'); return true; }
+          setSession('failed');
+          retryLater();
+          return false;
         });
-      }).catch(function (e) { console.warn('auth ready', e && e.message); return false; });
+      }).catch(function (e) {
+        console.warn('auth ready', e && e.message);
+        setSession('failed');
+        retryLater();
+        return false;
+      });
     } catch (e) { enabled = false; }
   }
 
@@ -466,6 +503,7 @@
 
   M.remote = {
     enabled: function () { return enabled; },
+    session: function () { return enabled ? session : 'off'; },
     deviceKey: deviceKey,
     client: function () { return client; },
     createRide: createRide,
