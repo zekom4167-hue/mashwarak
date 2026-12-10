@@ -62,7 +62,11 @@
     var s = M.state();
     var p = draft.pickup, d = draft.dropoff;
     var cls = draft.classKey || 'normal';
+    var offLine = false;
+    try { offLine = (navigator.onLine === false); } catch (e) {}
     var html = '<div class="handle"></div>' +
+      (offLine ? '<div class="status-card" style="border-color:#5a4a2f"><div><b>مفيش نت دلوقتي</b>' +
+        '<small>مش هينفع نبعت الطلب من غير اتصال. أول ما النت يرجع كل حاجة هتشتغل عادي، والأجرة اللي شايفها لسه محفوظة.</small></div></div>' : '') +
       '<button class="field" data-pick="pickup">' +
         '<span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="5"/></svg></span>' +
         '<span class="txt"><span class="lbl">نقطة الركوب</span><span class="val ' + (p ? '' : 'empty') + '">' + (p ? esc(p.label) : 'اختار مكانك') + '</span></span>' +
@@ -155,8 +159,8 @@
         '<button class="pay ' + (s.rider.payMethod === 'cash' ? 'on' : '') + '" data-pay="cash"><b>كاش</b><small>للسائق</small></button>' +
       '</div>' +
       '<button class="linkbtn" id="savePlace" style="margin-top:6px">أضف «' + esc(d.label) + '» لأماكني المحفوظة</button>' +
-      '<div class="cta"><button class="btn" id="reqBtn"' + (draft.loading ? ' disabled' : '') + '>' +
-        (draft.loading ? 'بنجهّز السعر…' : 'اطلب المشوار') + '</button></div>';
+      '<div class="cta"><button class="btn" id="reqBtn"' + ((draft.loading || offLine) ? ' disabled' : '') + '>' +
+        (offLine ? 'محتاج نت عشان تطلب' : (draft.loading ? 'بنجهّز السعر…' : 'اطلب المشوار')) + '</button></div>';
     html += stopsHtml + addStop + whenHtml + sv;
     /* اختصار: نفس آخر مشوار من غير كتابة عناوين */
     html += lastTripBtn();
