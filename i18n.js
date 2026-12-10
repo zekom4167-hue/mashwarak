@@ -1,0 +1,357 @@
+/* مشوارك — اللغة: عربي / إنجليزي (Arabic / English) */
+(function () {
+  'use strict';
+  var M = window.MSW;
+  var DICT = {
+"1 = بدون زيادة، 1.3 = زيادة 30%": "1 = no increase, 1.3 = 30% more",
+"200 جنيه": "EGP 200",
+"79 جنيه": "EGP 79",
+"APK مجاني — نفس التطبيق اللي على الموقع، وبيتحدّث مع كل نسخة": "Free APK — the same app as the site, updated with every release",
+"© 2026 محمد ماجد — جميع الحقوق محفوظة.": "© 2026 Mohamed Maged — all rights reserved.",
+"© مساهمو OpenStreetMap": "© OpenStreetMap contributors",
+"آخر مشوار": "Last trip",
+"أحمد سيد": "Ahmed Sayed",
+"أرباح مسجّلة على السيرفر": "Earnings recorded on the server",
+"أرقام الطوارئ في مصر": "Emergency numbers in Egypt",
+"أنا راكب": "I'm riding",
+"أنا سائق": "I'm driving",
+"أول ما تخلص مشوار، هيظهر هنا.": "Your first finished trip will show up here.",
+"إعدادات الأجرة": "Fare settings",
+"ابعتلهم لينك مشوارك": "Send them your Mashwarak link",
+"اتصل": "Call",
+"اختار": "Choose",
+"اختار مكانك": "Choose your place",
+"اختار مكانك على الخريطة": "Choose your place on the map",
+"اختار نقطة الركوب ومكان الوصول، وهنحسب لك الأجرة قبل ما تأكد.": "Choose a pickup point and a destination, and we'll calculate the fare before you confirm.",
+"استرجاع من ملف": "Restore from file",
+"اطلب مشوار وشوف الأجرة قبل ما تأكد": "Order a ride and see the fare before you confirm",
+"اعزم": "Invite",
+"اعزم صاحبك": "Invite a friend",
+"افتح الرابط من متصفح كروم على الأندرويد، من القائمة اختار «إضافة إلى الشاشة الرئيسية»، وهيفتح زي التطبيق.": "Open the link in Chrome on Android, choose \"Add to Home screen\" from the menu, and it opens like an app.",
+"اقفل الطلبات مؤقتًا": "Pause requests for a while",
+"الأجرة = الأساسي + (الكيلومترات × سعر الكيلو) + (الدقايق × سعر الدقيقة)، وبعدها بتتقارن بالحد الأدنى.": "Fare = base + (km × price per km) + (minutes × price per minute), then compared with the minimum.",
+"الأجرة الأساسية": "Base fare",
+"الأجرة بتتحسب على مسافة الطريق من خدمة المسارات المجانية (OSRM)، ولو الخدمة مش متاحة بيستخدم تقدير بالمسافة المباشرة.": "The fare uses the route distance from the free routing service (OSRM); if that service is unavailable the app falls back to straight-line distance.",
+"الأرباح دي محسوبة من المشاوير اللي خلصتها في التطبيق على الجهاز ده.": "These earnings come from the trips you finished in the app on this device.",
+"الأرقام الافتراضية": "Default numbers",
+"الأرقام اللي بيحسب بيها التطبيق": "The numbers the app calculates with",
+"الأرقام اللي جاية افتراضية للمعاينة، عدّلها على أسعارك الحقيقية.": "These numbers are defaults for the preview; change them to your real prices.",
+"الأزبكية، القاهرة": "Al Azbakeya, Cairo",
+"الأساسي": "Base",
+"الأمان": "Safety",
+"الأمان والطوارئ": "Safety and emergency",
+"الإسعاف — 123": "Ambulance — 123",
+"الإصدار": "Version",
+"الاسم": "Name",
+"الجيزة": "Giza",
+"الحد الأدنى للمشوار": "Minimum trip fare",
+"الخرائط": "Maps",
+"الخرائط © مساهمو OpenStreetMap": "Maps © OpenStreetMap contributors",
+"الدعم": "Support",
+"الدعم والمكالمات": "Support and calls",
+"السائق جاي": "Driver on the way",
+"السائق يظهر عليه «موثّق ✓» لما بياناته تكون كاملة (اسم + عربية + لوحة) ويكون خلّص 3 مشاوير على الأقل وتقييمه 4.5 أو أعلى. الأرقام دي بتتحسب من المشاوير نفسها، مش علامة يدوية.": "A driver shows \"Verified ✓\" when their details are complete (name + car + plate), they have finished at least 3 trips and their rating is 4.5 or higher. These numbers come from the trips themselves, not a manual badge.",
+"السائقين": "Drivers",
+"السجل": "History",
+"السجل محفوظ على الجهاز نفسه، ومش بيتبعت لأي مكان.": "History is stored on this device and is not sent anywhere.",
+"الشاشة دي للمالك — لسه من غير تسجيل دخول، وهتتقفل أول ما حسابات المستخدمين تتفعّل.": "This screen is for the owner. It has no sign-in yet and will be locked once user accounts go live.",
+"الشبكة": "Network",
+"الشرطة — 122": "Police — 122",
+"الشهر ده": "This month",
+"الطلبات الحالية": "Current requests",
+"الطلبات من فئة مقفولة مش هتظهرلك": "Requests in a class you turned off won't reach you",
+"العرض والوصول": "Display and access",
+"الفئات اللي بتقبلها": "Classes you accept",
+"القاهرة": "Cairo",
+"اللي تجريبي ومش حقيقي": "What is simulated, not real",
+"اللي شغّال فعلاً": "What really works",
+"اللي هيظهرلك في زرار الطوارئ": "The name shown on the emergency button",
+"المحفظة": "Wallet",
+"المسارات": "Routing",
+"المسافة (6.4 كم × 7)": "Distance (6.4 km × 7)",
+"المطافئ — 180": "Fire — 180",
+"المعادي": "Maadi",
+"المعادي، القاهرة": "Maadi, Cairo",
+"المهندسين": "Mohandessin",
+"النوع": "Type",
+"الهرم": "Haram",
+"الوقت (15 دقيقة × 1.25)": "Time (15 min × 1.25)",
+"انزل الشغل": "Go online",
+"انزل الشغل واستقبل الطلبات": "Go online and take requests",
+"بتتحسب مع أول ما المشوار يبدأ": "Charged as soon as the trip starts",
+"بياناتك (المشاوير، الأماكن المحفوظة، جهة اتصال الطوارئ، البلاغات) محفوظة على الجهاز ده. نزّل نسخة تحتفظ بيها، أو رجّعها على موبايل تاني.": "Your data (trips, saved places, emergency contact, reports) is stored on this device. Download a copy to keep, or restore it on another phone.",
+"تباين أعلى — مقفول": "High contrast — off",
+"تبديل الاتاحة": "Toggle availability",
+"تثبيت": "Install",
+"تثبيت التطبيق على الموبايل": "Installing the app on your phone",
+"تحميل": "Download",
+"تعديل بياناتي": "Edit my details",
+"تويوتا كورولا — أبيض": "Toyota Corolla — white",
+"تويوتا كورولا — أبيض · أ ب ج 1234": "Toyota Corolla — white · ABC 1234",
+"ثبّت مشوارك على شاشتك": "Install Mashwarak on your home screen",
+"جهة اتصال الطوارئ": "Emergency contact",
+"جهة الاتصال وزر الطوارئ": "Emergency contact and button",
+"حالة المحفظة": "Wallet status",
+"حدد مكان الوصول": "Set the destination",
+"حدد مكانك ومكان وصولك، شوف الأجرة قبل ما تأكد، وتابع السائق على الخريطة خطوة بخطوة.": "Set your pickup and destination, see the fare before you confirm, and follow the driver on the map step by step.",
+"حفظ": "Save",
+"حفظ جهة الاتصال": "Save contact",
+"حقوق الملكية": "Copyright",
+"حمّل تطبيق مشوارك للأندرويد": "Download the Mashwarak Android app",
+"خرائط مفتوحة": "Open maps",
+"خرائط وبيانات: © مساهمو OpenStreetMap": "Maps and data: © OpenStreetMap contributors",
+"خط أكبر": "Largest",
+"خط عادي": "Normal",
+"خط كبير": "Large",
+"رايح فين النهارده؟": "Where are you headed today?",
+"رايح فين؟": "Where to?",
+"رجوع": "Back",
+"رحلاتي": "My trips",
+"رصيد المحفظة": "Wallet balance",
+"رقم الموبايل": "Mobile number",
+"سائق مشوارك": "Mashwarak driver",
+"سائقين متاحين": "Drivers available",
+"سائقين متاحين دلوقتي:": "Drivers available now:",
+"ساعة": "1h",
+"سجل المشاوير": "Trip history",
+"سعر الدقيقة": "Price per minute",
+"سعر الكيلومتر": "Price per kilometre",
+"سكودا أوكتافيا — رمادي": "Skoda Octavia — grey",
+"سكودا أوكتافيا — رمادي · س ن ص 4821": "Skoda Octavia — grey · SNN 4821",
+"سيتي ستارز مول": "City Stars Mall",
+"شغّل الاستقبال عشان توصلك الطلبات": "Turn on receiving to get requests",
+"طلبات شغّالة دلوقتي": "Requests in progress",
+"عادي": "Standard",
+"عادي ×": "Standard ×",
+"عدد المشاوير": "Trips",
+"عمولة مشوارك 15%": "Mashwarak commission 15%",
+"عن التطبيق": "About",
+"فان": "Van",
+"فان ×": "Van ×",
+"فعّل «متاح» الأول، وبعدها طلبات الركاب هتظهر لك.": "Turn on \"Available\" first, then rider requests will show up here.",
+"قاعدة التوثيق": "Verification rule",
+"كبر الخط لو بتقرأ من بعيد، أو شغّل تباين أعلى لو الشاشة بتتعب عينك في الشمس.": "Make the text bigger if you read from a distance, or turn on high contrast if the screen strains your eyes in sunlight.",
+"كسبت النهارده (جنيه)": "Earned today (EGP)",
+"كل فئة بتضرب الأجرة الأساسية في المعامل بتاعها.": "Each class multiplies the base fare by its own factor.",
+"كورنيش النيل — المعادي": "Nile Corniche — Maadi",
+"لسه مفيش مشاوير مكتملة النهارده.": "No finished trips today yet.",
+"لكل دقيقة زمن متوقع للطريق": "Per minute of expected travel time",
+"لكل كيلومتر على الطريق الفعلي": "Per kilometre on the actual route",
+"لما تدوس «طوارئ» وانت في مشوار، التطبيق بيجهّز رسالة فيها لينك متابعة مشوارك ويفتحها على واتساب أو الرسايل للرقم ده. التطبيق مش بيبعت حاجة لوحده.": "When you tap \"Emergency\" during a trip, the app prepares a message with your live trip link and opens WhatsApp or Messages to send it to this number. The app never sends anything on its own.",
+"لوحة أرباح النهارده": "Today's earnings",
+"لوحة التشغيل": "Operations panel",
+"مالك ومطوّر": "owner and developer",
+"متصل بالسيرفر — جهازين": "Connected to the server — two devices",
+"متوسط المشوار": "Average trip",
+"مثال محسوب": "Worked example",
+"مثلاً: ماما": "e.g. Mom",
+"محتاج بريك؟": "Need a break?",
+"محطة رمسيس": "Ramses Station",
+"محمد ماجد": "Mohamed Maged",
+"محمد ماجد — الدعم": "Mohamed Maged — support",
+"محمد ماجد،": "Mohamed Maged,",
+"محمد ماجد، مالك ومطوّر": "Mohamed Maged, owner and developer",
+"محمود عبد الله": "Mahmoud Abdallah",
+"مدينة نصر": "Nasr City",
+"مدينة نصر، القاهرة": "Nasr City, Cairo",
+"مزامنة حقيقية بين الأجهزة عبر Supabase": "real cross-device sync over Supabase",
+"مسافة": "Distance",
+"مش متاح": "Offline",
+"مش متاح دلوقتي": "Offline right now",
+"مشاوير": "Trips",
+"مشاوير مكتملة (24 ساعة)": "Completed trips (24h)",
+"مشاويرك في مصر — على الخريطة، وبأجرة واضحة قبل ما تتحرك": "Your rides in Egypt — on the map, with a clear fare before you move",
+"مشوار 6.4 كم في 15 دقيقة": "A 6.4 km trip in 15 minutes",
+"مشوارك": "Mashwarak",
+"مشوارك · Mashwarak": "Mashwarak · مشوارك",
+"مشوارك — مشاويرك في مصر": "Mashwarak — your rides in Egypt",
+"مشوارك — نسخة 2.1.0 · مزامنة حقيقية بين الأجهزة عبر Supabase": "Mashwarak — version 2.1.0 · real cross-device sync over Supabase",
+"مصر": "Egypt",
+"مصروف": "Spent",
+"مصري أو دولي — بيتظبط لوحده": "Egyptian or international — normalised automatically",
+"مطار القاهرة الدولي": "Cairo International Airport",
+"مطار، القاهرة": "Airport, Cairo",
+"معادلة الأجرة": "Fare formula",
+"معامل فئة العربية": "Vehicle class multiplier",
+"معامل وقت الذروة": "Peak-hour multiplier",
+"مفيش حد مسجّل دلوقتي": "Nobody is signed in right now",
+"مفيش مشاوير في السجل لسه.": "No trips in your history yet.",
+"مكيف": "A/C",
+"مكيف ×": "A/C ×",
+"من سجل الجهاز": "from this device's history",
+"مهما كان المشوار قصير": "However short the trip",
+"موقعي": "My location",
+"ميدان التحرير": "Tahrir Square",
+"نزّل نسخة": "Download a copy",
+"نسخة احتياطية": "Backup",
+"نقطة الركوب": "Pickup point",
+"نموذج تجريبي على الجهاز": "On-device demo build",
+"واقف": "Idle",
+"وسط البلد، القاهرة": "Downtown Cairo",
+"يفتح زي التطبيق، ويشتغل من غير نت في الحاجات الأساسية": "Opens like an app and works offline for the basics",
+"• الشاشتين بيتزامنوا بين الأجهزة عبر Supabase، وعلى نفس الجهاز في تبويبين كمان.": "• The two screens sync across devices through Supabase, and on the same device across two tabs.",
+"• تبديل بين شاشة الراكب وشاشة السائق في نفس التطبيق.": "• Switch between the rider and driver screens in the same app.",
+"• خريطة حقيقية بنقط الركوب والوصول.": "• A real map with pickup and destination points.",
+"• سجل مشاوير وأرباح اليوم للسائق، محفوظين على الجهاز.": "• Trip history and the driver's daily earnings, stored on the device.",
+"• طلب المشوار، القبول، السائق جاي، بدء المشوار، إنهاء المشوار.": "• Request, accept, driver on the way, trip started, trip finished.",
+"• مسافة وزمن من خدمة مسارات مجانية، والأجرة بتتحسب عليهم.": "• Distance and time from a free routing service, with the fare calculated from them.",
+"• مفيش تتبع حقيقي لسائق على الأرض ولا حساب اشتراك.": "• No real driver on the ground and no subscription account.",
+"• مفيش دفع فلوس ولا محفظة ولا تحويل للسائق.": "• No real payments: no wallet and no transfer to the driver.",
+"• مفيش سيرفر ومفيش حسابات: الطلبات بتتخزن على الجهاز، والسائق اللي بيظهر هو السائق التجريبي في التطبيق.": "• No accounts yet: requests are stored on the device, and the driver you see is the app's demo driver."
+};
+  var KEY = 'mashwarak.lang.v1';
+  var AR = /[\u0600-\u06FF]/;
+
+  /* أنماط فيها أرقام أو أسماء بتتغيّر — مش بتتحفظ في القاموس */
+  var RULES = [
+    [/^([\d,]+) مشوار · تقييم (—|[\d.]+)$/, function (m, n, r) { return (n === '1' ? '1 trip' : n + ' trips') + ' · rating ' + r; }],
+    [/^([\d,]+) مشوار$/, function (m, n) { return n === '1' ? '1 trip' : n + ' trips'; }],
+    [/^([\d,]+) جنيه · ([\d,]+) مشوار$/, function (m, c, n) { return 'EGP ' + c + ' · ' + (n === '1' ? '1 trip' : n + ' trips'); }],
+    [/^إجمالي ([\d,]+) جنيه$/, 'EGP $1 total'],
+    [/^صافي السائقين ([\d,]+) جنيه$/, 'Drivers net EGP $1'],
+    [/^([\d,]+) جنيه$/, 'EGP $1'],
+    [/^من ([\d,]+) سائق مسجّل$/, 'out of $1 registered drivers'],
+    [/^([\d,]+) بيدوّر على سائق$/, '$1 looking for a driver'],
+    [/^([\d.,]+) كم · ([\d,]+) دقيقة$/, '$1 km · $2 min'],
+    [/^([\d.,]+) كم$/, '$1 km'],
+    [/^([\d,]+) دقيقة$/, '$1 min'],
+    [/^([\d,]+) دقايق$/, '$1 min'],
+    [/^([\d,]+) د$/, '$1m'],
+    [/^بعد ([\d,]+) دقيقة$/, 'in $1 min'],
+    [/^بعد ([\d,]+) دقايق$/, 'in $1 min'],
+    [/^مشوارك — نسخة ([\d.]+) · مزامنة حقيقية بين الأجهزة عبر Supabase$/, 'Mashwarak — version $1 · real cross-device sync over Supabase'],
+    [/^([\u0600-\u06FF])\s+([\u0600-\u06FF])\s+([\u0600-\u06FF])\s+([\d]+)$/, function (m, a, b, c, n) {
+      var map = { 'أ': 'A', 'ب': 'B', 'ج': 'G', 'د': 'D', 'ر': 'R', 'س': 'S', 'ص': 'S', 'ط': 'T', 'ع': 'A', 'ق': 'Q', 'ك': 'K', 'ل': 'L', 'م': 'M', 'ن': 'N', 'ه': 'H', 'و': 'W', 'ى': 'Y' };
+      return (map[a] || a) + (map[b] || b) + (map[c] || c) + ' ' + n;
+    }]
+  ];
+
+  var SEP = /(\s[·•∙⋅]\s|\s[—–]\s|←)/;
+
+  function lang() {
+    try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
+  }
+  function digits(s) {
+    return s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+  }
+  function lookup(core) {
+    if (Object.prototype.hasOwnProperty.call(DICT, core)) return DICT[core];
+    for (var i = 0; i < RULES.length; i++) {
+      if (RULES[i][0].test(core)) {
+        var r = RULES[i][1];
+        if (typeof r === 'function') return core.replace(RULES[i][0], r);
+        return core.replace(RULES[i][0], r);
+      }
+    }
+    return null;
+  }
+  function deep(core, depth) {
+    var l = lookup(core);
+    if (l != null) {
+      if (depth < 2 && AR.test(l)) { var again = deep(l, depth + 1); if (again != null) return again; }
+      return l;
+    }
+    if (depth < 2 && SEP.test(core)) {
+      var parts = core.split(SEP), changed = false;
+      for (var i = 0; i < parts.length; i += 2) {
+        var w = /^(\s*)([\s\S]*?)(\s*)$/.exec(parts[i]);
+        var sub = w[2] ? deep(w[2], depth + 1) : null;
+        if (sub != null) { parts[i] = w[1] + sub + w[3]; changed = true; }
+      }
+      if (changed) return parts.join('');
+    }
+    return null;
+  }
+  function tr(s) {
+    if (!s || !AR.test(s)) return s;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+    var core = m[2];
+    if (!core) return s;
+    var out = deep(digits(core), 0);
+    return out == null ? s : m[1] + out + m[3];
+  }
+
+  var ATTRS = ['placeholder', 'aria-label', 'title'];
+
+  function apply(root) {
+    if (lang() !== 'en' || !root) return;
+    var host = root.nodeType === 1 ? root : (root.parentElement || document.body);
+    if (!host) return;
+    var nodes = [], it = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = it.nextNode())) {
+      if (AR.test(n.nodeValue)) nodes.push(n);
+      else if (n.nodeValue === 'Mashwarak' && n.parentElement && String(n.parentElement.className).indexOf('sub') > -1) {
+        n.nodeValue = 'مشوارك';
+      }
+    }
+    for (var i = 0; i < nodes.length; i++) {
+      var t = tr(nodes[i].nodeValue);
+      if (t !== nodes[i].nodeValue) nodes[i].nodeValue = t;
+    }
+    var els = host.querySelectorAll ? host.querySelectorAll('[placeholder],[aria-label],[title]') : [];
+    for (var j = 0; j < els.length; j++) {
+      for (var k = 0; k < ATTRS.length; k++) {
+        var v = els[j].getAttribute(ATTRS[k]);
+        if (v && AR.test(v)) {
+          var tv = tr(v);
+          if (tv !== v) els[j].setAttribute(ATTRS[k], tv);
+        }
+      }
+    }
+  }
+
+  function chrome() {
+    var en = lang() === 'en';
+    document.documentElement.setAttribute('lang', en ? 'en' : 'ar');
+    document.documentElement.setAttribute('dir', en ? 'ltr' : 'rtl');
+    if (document.body) document.body.classList.toggle('lang-en', en);
+    document.title = en ? 'Mashwarak — your rides in Egypt' : 'مشوارك — مشاويرك في مصر';
+  }
+
+  var pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () {
+      pending = false;
+      apply(document.getElementById('app') || document.body);
+    });
+  }
+
+  function refresh() {
+    chrome();
+    if (M && M.render) { try { M.render(); } catch (e) {} }
+    apply(document.getElementById('app') || document.body);
+  }
+
+  function set(l) {
+    try { localStorage.setItem(KEY, l === 'en' ? 'en' : 'ar'); } catch (e) {}
+    refresh();
+    if (M && M.toast) M.toast(l === 'en' ? 'Language: English' : 'اللغة: العربية');
+  }
+  function toggle() { set(lang() === 'en' ? 'ar' : 'en'); }
+  function label() { return lang() === 'en' ? 'عربي' : 'EN'; }
+
+  function boot() {
+    chrome();
+    apply(document.getElementById('app') || document.body);
+    if (window.MutationObserver) {
+      new MutationObserver(schedule).observe(document.getElementById('app') || document.body, {
+        childList: true, subtree: true, characterData: true,
+        attributes: true, attributeFilter: ATTRS
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#langBtn') : null;
+      if (b) { e.preventDefault(); toggle(); }
+    }, true);
+    window.addEventListener('hashchange', function () {
+      setTimeout(function () { apply(document.getElementById('app') || document.body); }, 30);
+    });
+  }
+
+  M.i18n = { lang: lang, set: set, toggle: toggle, tr: tr, apply: apply, label: label, refresh: refresh };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

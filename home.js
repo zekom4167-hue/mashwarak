@@ -5,6 +5,27 @@
   var el = M.el, esc = M.esc, money = M.money;
 
   var ENG = 'ENG/ MOHAMED MAGED &middot; OWNER &amp; DEVELOPER';
+
+  function refCode() {
+    try {
+      var k = localStorage.getItem('mashwarak.refcode');
+      if (!k) { k = 'MW' + Math.random().toString(36).slice(2, 7).toUpperCase(); localStorage.setItem('mashwarak.refcode', k); }
+      return k;
+    } catch (e) { return 'MASHWARAK'; }
+  }
+
+  function inviteHref() {
+    var name = '';
+    try {
+      var st = JSON.parse(localStorage.getItem('mashwarak.v1') || '{}');
+      name = (st.rider && st.rider.name) || '';
+    } catch (e) {}
+    return 'invite.html?ref=' + encodeURIComponent(refCode()) + '&name=' + encodeURIComponent(name);
+  }
+
+  function langLabel() {
+    try { return M.i18n ? M.i18n.label() : 'EN'; } catch (e) { return 'EN'; }
+  }
   var OWNER_AR = 'محمد ماجد، مالك ومطوّر';
 
   function bar(title, sub, rightHtml) {
@@ -13,6 +34,7 @@
       '<div class="mm">MM</div>' +
       '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>' +
       (rightHtml || '') +
+      '<button class="lang-btn" id="langBtn" type="button" aria-label="Language">' + langLabel() + '</button>' +
       '</header>';
   }
 
@@ -95,11 +117,30 @@
           '<span style="flex:1;min-width:0"><b>الدعم والمكالمات</b><small>+20 100 338 1110</small></span>' +
           '<span class="pill">اتصل</span>' +
         '</a>' +
+        '<button class="support-row" id="inviteBtn" type="button">' +
+          '<span class="si"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M17 8.5v5M14.5 11h5"/></svg></span>' +
+          '<span style="flex:1;min-width:0"><b>اعزم صاحبك</b><small>ابعتلهم لينك مشوارك</small></span>' +
+          '<span class="pill">اعزم</span>' +
+        '</button>' +
         '<div class="card home-stats">' +
           '<div class="hs"><small>رصيد المحفظة</small><b>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</b></div>' +
           '<div class="hs"><small>آخر مشوار</small><b>' + (s.history.length ? money(s.history[s.history.length - 1].fare.total) + ' ' + esc(M.CURRENCY) : '—') + '</b></div>' +
           '<div class="hs"><small>عدد المشاوير</small><b>' + s.history.length + '</b></div>' +
         '</div>' +
+        (function () {
+          var start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0);
+          var month = s.history.filter(function (t) { return Number(t.at || 0) >= start.getTime(); });
+          var spent = month.reduce(function (a, t) { return a + Number((t.fare && t.fare.total) || 0); }, 0);
+          var km = month.reduce(function (a, t) { return a + Number(t.dist || 0); }, 0) / 1000;
+          return '<div class="card month-card">' +
+            '<div class="mc-h"><b>الشهر ده</b><small>من سجل الجهاز</small></div>' +
+            '<div class="mc-row">' +
+              '<div class="hs"><small>مشاوير</small><b>' + month.length + '</b></div>' +
+              '<div class="hs"><small>مسافة</small><b>' + (km ? km.toFixed(1) : '0') + ' كم</b></div>' +
+              '<div class="hs"><small>مصروف</small><b>' + money(spent) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+            '</div>' +
+          '</div>';
+        })() +
         '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 14px">' +
           '<span class="pill ok"><span class="dot pulse"></span>الشبكة</span>' +
           '<span class="grow" style="font-size:11.5px;color:#b6c6da">سائقين متاحين دلوقتي: <b id="liveDrivers">—</b></span>' +
@@ -116,6 +157,7 @@
       '</div>' +
       '</div>');
     node.addEventListener('click', function (e) {
+      if (e.target.closest('#inviteBtn')) { location.href = inviteHref(); return; }
       if (e.target.closest('#installBtn')) {
         M.installApp().then(function (ok) { if (ok) M.toast('تمام — مشوارك بقى على شاشتك'); });
         return;
@@ -303,7 +345,7 @@
           '<h2>اللي تجريبي ومش حقيقي</h2>' +
           '<p class="muted">' +
             '• مفيش سيرفر ومفيش حسابات: الطلبات بتتخزن على الجهاز، والسائق اللي بيظهر هو السائق التجريبي في التطبيق.<br>' +
-            '• الشاشتين بيتزامنوا على نفس الجهاز أو نفس المتصفح (تبويبين)، مش بين موبايلين مختلفين.<br>' +
+            '• الشاشتين بيتزامنوا بين الأجهزة عبر Supabase، وعلى نفس الجهاز في تبويبين كمان.<br>' +
             '• مفيش دفع فلوس ولا محفظة ولا تحويل للسائق.<br>' +
             '• مفيش تتبع حقيقي لسائق على الأرض ولا حساب اشتراك.' +
           '</p>' +

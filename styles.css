@@ -776,3 +776,36 @@ body.hc{
 }
 body.hc .hero,body.hc .card{border-color:#3c5578}
 body.hc .tiny{color:#c9d8e8}
+
+/* ===== دفعة 2.2.0: زرار اللغة + الوضع الإنجليزي (LTR) ===== */
+.lang-btn{flex:none;padding:8px 12px;border-radius:12px;background:#132437;border:1px solid #26405a;
+  color:#8fd0f0;font-family:inherit;font-size:11.5px;font-weight:900;line-height:1;cursor:pointer}
+.lang-btn:active{transform:scale(.95)}
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] .bar,html[dir="ltr"] .bar .grow,html[dir="ltr"] .role,html[dir="ltr"] .field,
+html[dir="ltr"] .results button,html[dir="ltr"] .pay,html[dir="ltr"] .sos-line,html[dir="ltr"] .ccard,
+html[dir="ltr"] .install-row,html[dir="ltr"] .support-row small,html[dir="ltr"] input,
+html[dir="ltr"] textarea{text-align:left}
+html[dir="ltr"] .kv b{text-align:right}
+
+/* ===== دفعة 2.2.0: كارت الشهر + شكل الشرائح (chips) + صفحة الدعوة ===== */
+.chip{padding:8px 13px;border-radius:12px;background:#122132;border:1px solid #26405a;color:var(--text);
+  font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.chip:active{transform:scale(.96)}
+.chip.on,.chip[aria-pressed="true"]{border-color:#1f6f5e;background:linear-gradient(150deg,#12302f,#0f1c2e);color:var(--accent)}
+.month-card{margin-top:8px}
+.mc-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.mc-h b{font-size:13px}
+.mc-h small{font-size:10.5px;color:var(--muted)}
+.mc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.mc-row .hs small{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+.mc-row .hs b{font-size:15px;font-weight:900}
+.inv-wrap{max-width:520px;margin:0 auto;padding:16px}
+.inv-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 16px}
+.inv-badge{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-weight:900;font-size:19px;
+  background:linear-gradient(150deg,#12302f,#0f1c2e);border:1px solid #1f6f5e;color:var(--accent)}
+.inv-hero h2{margin:2px 0 0;font-size:19px;font-weight:900}
+.inv-hero p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.9}
+.inv-msg{margin:10px 0;padding:13px 14px;border-radius:14px;background:#0e1a2b;border:1px dashed #2b4257;
+  font-size:12.5px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+.inv-code{font-family:ui-monospace,monospace;font-weight:900;color:var(--accent);letter-spacing:1px}
