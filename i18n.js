@@ -774,13 +774,69 @@
 "• مفيش تتبع حقيقي لسائق على الأرض ولا حساب اشتراك.": "• No real driver on the ground and no subscription account.",
 "• مفيش دفع فلوس ولا محفظة ولا تحويل للسائق.": "• No real payments: no wallet and no transfer to the driver.",
 "• مفيش سيرفر ومفيش حسابات: الطلبات بتتخزن على الجهاز، والسائق اللي بيظهر هو السائق التجريبي في التطبيق.": "• No accounts yet: requests are stored on the device, and the driver you see is the app's demo driver.",
-"✓ في السائقين المفضلين": "✓ In favourite drivers"
+"✓ في السائقين المفضلين": "✓ In favourite drivers",
+/* 2.9.128: نصوص النسخ الخمسة عشر الجديدة كانت بتظهر عربي في الوضع الإنجليزي */
+"الخدمة شغالة · متزامن لحظيًا": "Service is live · synced in real time",
+"وضع محلي — مش متصل بالخدمة": "Local mode — not connected to the service",
+"لسه مفيش مشاوير": "No rides yet",
+"أول مشوار تخلصه هيظهر هنا بالأجرة والوقت، ومعاه إيصال تقدر تشيره.": "Your first finished ride shows up here with its fare and time, plus a receipt you can share.",
+"اطلب أول مشوار": "Request your first ride",
+"مفيش إلغاءات أو بلاغات": "No cancellations or reports",
+"لو حصلت مشكلة في مشوار، ابلّغ عنها من شاشة المشوار وهتظهر هنا.": "If something goes wrong on a ride, report it from the ride screen and it shows up here.",
+"لسه مفيش مشاوير مكتملة النهارده": "No completed rides today yet",
+"أول مشوار تكمله هيظهر هنا بأجره ومسافته.": "Your first completed ride shows up here with its fare and distance.",
+"مكتمل": "Completed",
+"المشوار اتلغى": "Ride cancelled",
+"من غير أي رسوم. كود المشوار": "No charge at all. Trip code",
+"اتقفل، والسائق مش هيشوفه تاني.": "is closed and the driver will not see it again.",
+"تم": "Done",
+"لوحة": "plate",
+"المتصفح رافض إذن الموقع": "The browser is blocking location access",
+"مش قادرين نحدد موقعك": "We could not get your location",
+"اسمح للموقع من إعدادات المتصفح وزوّد الصفحة تاني، أو اختار مكانك من الخريطة — الاتنين شغالين.": "Allow location in the browser settings and reload the page, or pick your place on the map — both work.",
+"الإشارة ضعيفة أو الموقع مقفول. جرّب تاني، أو اختار مكانك من الخريطة.": "The signal is weak or location is off. Try again, or pick your place on the map.",
+"جرّب تاني": "Try again",
+"اختار من الخريطة": "Pick on the map",
+"مفيش نت دلوقتي": "No connection right now",
+"مش هينفع نبعت الطلب من غير اتصال. أول ما النت يرجع كل حاجة هتشتغل عادي، والأجرة اللي شايفها لسه محفوظة.": "The request cannot be sent without a connection. Everything works again as soon as the signal is back, and the fare you see is kept.",
+"المحفظة · تجريبي": "Wallet · demo",
+"الدفع الفعلي كاش مع السائق": "You pay the driver in cash",
+"محتاج نت عشان تطلب": "Needs a connection to request",
+"بنتأكد من السائقين المتاحين على الشبكة…": "Checking which drivers are online…",
+"التنبيهات مقفولة من المتصفح — سيب الشاشة مفتوحة عشان تشوف لما السائق يقبل": "Notifications are blocked by the browser — keep the screen open to see when a driver accepts",
+"كود المشوار — اضغط للنسخ": "Trip code — tap to copy",
+"السائق وصل ومستنيك": "Your driver has arrived and is waiting",
+"كود المشوار — قوله للسائق قبل ما يبدأ": "Trip code — tell the driver before he starts",
+"عربية السائق": "the driver's car",
+"مش قادر أوصل لخدمة البحث": "Cannot reach the search service",
+"النت شكله ضعيف. جرّب تاني، أو اختار مكان من الأماكن المشهورة تحت.": "The connection looks weak. Try again, or pick a place from the popular ones below.",
+"أماكن مشهورة": "Popular places",
+"نتائج البحث": "Search results",
+"جرّب اسم تاني، أو دوس على الخريطة واختار المكان بإيدك.": "Try another name, or tap the map and pick the place yourself.",
+"مفيش سائق رد لحد دلوقتي": "No driver has answered yet",
+"طلبك لسه شغّال وبيوصل لكل السواقين القريبين. تقدر تستنى، أو تلغي من غير أي رسوم من زرار «إلغاء الطلب» تحت.": "Your request is still open and reaching nearby drivers. You can wait, or cancel at no charge from the cancel button below.",
+"سيب الطلب شغّال": "Keep the request open",
+"مفيش سائق متاح دلوقتي — طلبك شغّال وواصل للسواقين، وأول ما سائق يبقى متاح هيوصلك": "No driver is available right now — your request is live and reaches drivers, and you will be told as soon as one is free",
 };
   var KEY = 'mashwarak.lang.v1';
   var AR = /[\u0600-\u06FF]/;
 
   /* أنماط فيها أرقام أو أسماء بتتغيّر — مش بتتحفظ في القاموس */
   var RULES = [
+    /* 2.9.128: عدّاد البحث، ونتايج البحث، وكود المشوار اللي بيتنسخ */
+    [/^بندوّر بقالنا (\d+):(\d+)$/, 'Searching for $1:$2'],
+    [/^بندوّر على «(.*)»…$/, 'Searching for "$1"…'],
+    [/^مفيش نتايج لـ«(.*)»$/, 'No results for "$1"'],
+    [/^كود المشوار اتنسخ — (.*)$/, 'Trip code copied — $1'],
+    [/^مقدرناش ننسخ — كود المشوار (.*)$/, 'Could not copy — the trip code is $1'],
+    [/^([\d,]+) محطة$/, '$1 stops'],
+    [/^لوحة (.+)$/, 'plate $1'],
+    /* سطر حساب الأجرة: لازم يتترجم كله مرة واحدة عشان الأرقام والمعاملات تفضل في مكانها */
+    [/^(.*(أساسي|مسافة|وقت|فئة|ذروة|كوبون).*)$/, function (m) {
+      return m.replace(/أساسي/g, 'base').replace(/مسافة/g, 'distance').replace(/وقت/g, 'time')
+        .replace(/فئة/g, 'class').replace(/ذروة/g, 'surge').replace(/كوبون/g, 'coupon')
+        .replace(/جنيه/g, 'EGP');
+    }],
     [/^باقي ([\d.,]+) كم للوصول · ([\d]+) دقيقة$/, '$1 km to go · $2 min'],
     [/^باقي ([\d.,]+) كم للوصول$/, '$1 km to go'],
     [/^باقي ([\d.,]+) كم لنقطة الركوب · ([\d]+) دقيقة$/, '$1 km to the pickup · $2 min'],
