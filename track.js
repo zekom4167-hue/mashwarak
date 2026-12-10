@@ -51,7 +51,7 @@
 
   function bar(title, sub) {
     return '<header class="bar"><div class="mm">MM</div>' +
-      '<div class="grow"><h1>' + esc(title) + '</h1><p class="sub">' + esc(sub) + '</p></div>' +
+      '<div class="grow"><h1>' + esc(title) + '</h1><p class="sub"' + (sub === M.i18n.brandSub() ? ' data-notr' : '') + '>' + esc(sub) + '</p></div>' +
       '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
       '</header>';
   }

@@ -34,7 +34,7 @@
     return '' +
       '<header class="bar">' +
       '<div class="mm">MM</div>' +
-      '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>' +
+      '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<p class="sub" data-notr>' + sub + '</p>' : '') + '</div>' +
       (rightHtml || '') +
       '<button class="lang-btn" id="langBtn" type="button" aria-label="Language">' + langLabel() + '</button>' +
       '</header>';

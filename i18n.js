@@ -645,6 +645,7 @@
     if (!host) return;
     var nodes = [], it = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null), n;
     while ((n = it.nextNode())) {
+      if (n.parentElement && n.parentElement.hasAttribute && n.parentElement.hasAttribute('data-notr')) continue;
       if (AR.test(n.nodeValue)) nodes.push(n);
     }
     for (var i = 0; i < nodes.length; i++) {
