@@ -3,6 +3,7 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"كود": "code",
 "إلغاءات وبلاغات": "Cancels and reports",
 "مفيش إلغاءات أو بلاغات مسجّلة.": "No cancels or reports recorded.",
 "سبب الإلغاء بيوصل للسائق ولوحة التشغيل. البلاغات بتتحفظ على الجهاز، وبتتبعت لصاحب التطبيق على واتساب لما تختار تبعت.": "A cancel reason reaches the driver and the ops panel. Reports stay on the device and go to the app owner on WhatsApp when you choose to send them.",
@@ -531,6 +532,7 @@
     [/^([\d,]+) جنيه · ([\d,]+) مشوار$/, function (m, c, n) { return 'EGP ' + c + ' · ' + (n === '1' ? '1 trip' : n + ' trips'); }],
     [/^إجمالي ([\d,]+) جنيه$/, 'EGP $1 total'],
     [/^منها ([\d,]+) مصاريف$/, 'EGP $1 of it in extras'],
+    [/^كود ([\dA-Za-z]+)$/, 'code $1'],
     [/^السبب: (.+)$/, function (m, r) { var t = lookup(r); return 'Reason: ' + (t || r); }],
     [/^آخر سبب: (.+)$/, function (m, r) { var t = lookup(r); return 'Last reason: ' + (t || r); }],
     [/^صافي السائقين ([\d,]+) جنيه$/, 'Drivers net EGP $1'],
