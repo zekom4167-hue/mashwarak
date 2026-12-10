@@ -66,7 +66,7 @@
       var riderCancels = snap.rides.filter(function (r) { return r.status === 'canceled' && !r.driver_cancel_reason; });
 
       var html = '<div class="ops-grid">' +
-        stat('طلبات شغّالة دلوقتي', String(live.length), searching.length ? searching.length + ' بيدوّر على سائق' : 'مفيش طلب مستني', live.length ? 'hot' : '') +
+        stat('طلبات شغّالة دلوقتي', String(live.length), searching.length ? searching.length + ' بيدوّر على سائق' : (live.length ? 'كلهم مع سائق' : 'مفيش طلب مستني'), live.length ? 'hot' : '') +
         stat('سائقين متاحين', String(online.length), 'من ' + snap.drivers.length + ' سائق مسجّل') +
         stat('مشاوير مكتملة (24 ساعة)', String(done.length), 'إجمالي ' + money(gross) + ' ' + M.CURRENCY + (extrasGross ? ' · منها ' + money(extrasGross) + ' مصاريف' : '')) +
         stat('عمولة مشوارك 15%', money(commission) + ' ' + M.CURRENCY, 'صافي السائقين ' + money(gross - commission) + ' ' + M.CURRENCY, 'money') +
