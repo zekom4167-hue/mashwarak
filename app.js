@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.51';
+  var VERSION = '2.9.53';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -665,6 +665,7 @@
     var note = document.createElement('div');
     note.id = 'rideNotice';
     note.className = 'ridenotice';
+    try { if (M.i18n && M.i18n.lang() === 'en') msg = M.i18n.tr(msg); } catch (e) {}
     note.textContent = msg;
     document.body.appendChild(note);
     setTimeout(function () { if (note.parentNode) note.remove(); }, 4200);
