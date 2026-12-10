@@ -468,6 +468,7 @@
         finished: 'خلصت المشوار'
       }[ride.status] || 'مشوار شغّال') : (s.driver.online ? 'متاح لاستقبال الطلبات' : 'مش متاح')) + '</div></div>' +
       '<section class="sheet" id="sheet">' + sheet(s, ride) + earnings(s) + '</section></div>');
+    if (M.i18n && M.i18n.apply) { try { M.i18n.apply(node); } catch (e) {} }
 
     startNav(node, ride);
     if (remoteReq && remoteReq.riderKey && M.remote && M.remote.enabled()) {

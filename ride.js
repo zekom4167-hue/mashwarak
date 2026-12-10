@@ -325,6 +325,7 @@
 
     var flag = node.querySelector('#flag');
     if (flag) flag.innerHTML = '<span class="dot ' + (ride ? 'pulse' : '') + '"></span>' + esc(ride ? (STATUS_AR[ride.status] || '') : 'اختار مكانك على الخريطة');
+    if (flag && M.i18n && M.i18n.apply) { try { M.i18n.apply(flag); } catch (e) {} }
 
     var car = null;
     if (ride && (ride.status === 'accepted' || ride.status === 'arrived' || ride.status === 'started')) {
