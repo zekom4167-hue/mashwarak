@@ -269,6 +269,7 @@
       '</div>' +
       '<div class="card" style="margin-top:10px"><h2>' + (ride.status === 'started' ? 'المشوار شغّال' : 'السائق في الطريق') + '</h2>' +
       (ride.status === 'started' ? '<div class="pbar"><i id="pbarFill"></i></div>' : '') +
+      ((ride.status === 'started' && ride.stopNotice && ride.stopNotice.label) ? '<div class="status-card" id="stopNotice" style="border-color:#7a6a2f;margin-top:8px"><div><b>' + esc(M.i18n.t('السائق ضاف محطة على الطريق')) + '</b><small>' + esc(ride.stopNotice.label) + '</small></div><button class="icon-btn" id="dismissStopNotice" aria-label="إغلاق">✕</button></div>' : '') +
       ((ride.status === 'started' && (ride.stops || []).length)
         ? '<div class="row" id="stopsProg" style="margin-top:6px"><small>' + esc(
             (ride.stopIdx || 0) >= ride.stops.length
@@ -731,6 +732,7 @@
         }
         return;
       }
+      if (e.target.closest('#dismissStopNotice')) { var sd = M.state().ride; if (sd) { sd.stopNotice = null; M.save(true); M.render(true); } return; }
       if (e.target.closest('#reportBtn')) { M.openReport('rider', M.state().ride); return; }
       if (e.target.closest('#shareBtn')) { shareRide(); return; }
       if (e.target.closest('#sosBtn')) { openSOS(); return; }
@@ -862,11 +864,19 @@
         var prevDriver = (s3.ride.driver || {}).name;
         var prevStop = s3.ride.stopIdx || 0;
         var prevStops = (s3.ride.stops || []).length;
+        /* السائق ضاف محطة وهو ماشي: الراكب لازم يتقاله، مش بس يشوفها ظهرت */
+        var addedStop = null;
+        if ((merged.stops || []).length > prevStops && merged.status === 'started') {
+          var list = merged.stops || [];
+          addedStop = list[list.length - 1] || {};
+          merged.stopNotice = { label: addedStop.label || '', at: Date.now() };
+        }
         s3.ride = merged;
         rememberFinished(merged);
         M.save(true);
         /* لو اللي وصل موقع السائق بس، الخريطة بتتحدّث من التيكر — مفيش داعي نرندر الشاشة كلها */
         if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name || prevStop !== (merged.stopIdx || 0) || prevStops !== (merged.stops || []).length) M.render(true);
+        if (addedStop) M.toast('السائق ضاف محطة على الطريق — شوف تفاصيل المشوار');
         if (merged.status === 'searching' && merged.driverCancelReason && prevStatus && prevStatus !== 'searching') {
           M.toast('السائق اعتذر عن المشوار — بندوّر على سائق تاني');
         } else {

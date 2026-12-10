@@ -126,6 +126,7 @@
 "فاتورة مشوارك": "Your ride invoice",
 "سائق مسجّل": "Registered driver",
 "صافي السائقين": "Net to drivers",
+"السائق ضاف محطة على الطريق": "Your driver added a stop on the way",
 "من غير عربية": "No car",
 "مشوار إلى": "Ride to",
 "متابعة المشوار": "Ride tracking",
