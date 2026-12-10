@@ -218,7 +218,9 @@
           '</span></div>' +
           '<div class="radar-txt"><b>بندور على أقرب سائق ليك</b>' +
           '<small id="nearbyTxt">بنتأكد من السائقين المتاحين على الشبكة…</small>' +
-          '<small class="search-elapsed" id="searchElapsed"></small></div>' +
+          '<small class="search-elapsed" id="searchElapsed"></small>' +
+          (function () { try { return (window.Notification && Notification.permission === 'denied') ? '<small class="search-elapsed" style="color:var(--amber)">التنبيهات مقفولة من المتصفح — سيب الشاشة مفتوحة عشان تشوف لما السائق يقبل</small>' : ''; } catch (er) { return ''; } })() +
+          '</div>' +
         '</div>' +
         '<div id="searchHintBox"></div>') +
         '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
@@ -749,7 +751,11 @@
         return;
       }
       if (e.target.closest('#receiptBtn')) { var rr = M.state().ride; if (rr) location.href = 'receipt.html?' + (rr.remoteId ? 't=' + encodeURIComponent(rr.remoteId) : 'id=' + encodeURIComponent(rr.id)) + (String(localStorage.getItem('mashwarak.lang.v1')||'ar')==='en' ? '&lang=en' : ''); return; }
-      if (e.target.closest('#reqBtn')) { requestRide(); return; }
+      if (e.target.closest('#reqBtn')) {
+        /* التنبيه بالسائق بيوصل بس لو الإذن متاخد — بنطلبه وقت الطلب نفسه */
+        try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (er) {}
+        requestRide(); return;
+      }
       if (e.target.closest('#cancelBtn')) { openCancelSheet(); return; }
       if (e.target.closest('#keepWait')) { var rw = M.state().ride; if (rw) { rw.searchHintDismissed = true; M.save(true); M.render(true); } return; }
       if (e.target.closest('#dismissCancel')) { var s9 = M.state(); s9.lastCancel = null; M.save(); M.render(); return; }
