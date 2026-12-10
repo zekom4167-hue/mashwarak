@@ -291,6 +291,8 @@
         '<small>' + (s.driver.online ? 'الطلبات اللي جاية من راكبين على الشبكة هتظهرلك هنا' : 'شغّل الاستقبال عشان توصلك الطلبات') + '</small></div>' +
         '<button class="switch ' + (s.driver.online ? 'on' : '') + '" id="onlineSwitch" aria-label="تبديل الاتاحة"><i></i></button>' +
       '</div>' +
+      (s.driver.onlineUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>الوضع على الشبكة ما اتغيّرش</b><small>السيرفر لسه شايفك على الوضع القديم، والراكب مش شايف التغيير. جرّب تاني.</small></div></div>' +
+        '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryOnlineBtn">جرّب تاني</button></div>' : '') +
       '<div class="driver-self">' +
         '<div class="ds-info"><b>' + esc(s.driver.name) + '</b><small>' + esc(s.driver.car || 'من غير عربية مسجّلة') + ' · ' + esc(s.driver.plate || '—') + '</small>' +
         '<small class="ver-note">حالة التوثيق: غير موثّق — التحقق من الهوية والرخصة مطلوب قبل استقبال ركاب حقيقيين</small></div>' +
@@ -630,17 +632,45 @@
 
     startNav(node, ride);
 
+    function applyOnline(desired, okMsg) {
+      var st = M.state();
+      st.driver.online = desired;
+      M.save(true);
+      M.render(true);
+      if (!M.remote || !M.remote.enabled()) {
+        st.driver.onlineUnsynced = false;
+        M.save(true);
+        M.toast(okMsg);
+        return;
+      }
+      M.remote.setDriver({ online: desired, name: st.driver.name, car: st.driver.car, plate: st.driver.plate, pos: st.driver.pos }).then(function (row) {
+        var s2 = M.state();
+        if (row) {
+          s2.driver.onlineUnsynced = false;
+          M.save(true);
+          M.toast(okMsg);
+          return;
+        }
+        /* السيرفر ما خدش التغيير: نرجع الحقيقة ونقولها بدل ما السواق يفضل مستني طلبات مش جاية */
+        s2.driver.online = !desired;
+        s2.driver.onlineUnsynced = true;
+        M.save(true);
+        M.render(true);
+        M.toast('مش قادر أوصل للسيرفر — الوضع ما اتغيّرش، جرّب تاني');
+      });
+    }
+
     node.addEventListener('click', function (e) {
       var g = e.target.closest('[data-go]');
       if (g) { M.go(g.getAttribute('data-go')); return; }
 
       if (e.target.closest('#onlineSwitch')) {
         var st = M.state();
-        st.driver.online = !st.driver.online;
-        if (M.remote && M.remote.enabled()) M.remote.setDriver({ online: st.driver.online, name: st.driver.name, car: st.driver.car, plate: st.driver.plate, pos: st.driver.pos });
-        M.save();
-        M.render(true);
-        M.toast(st.driver.online ? 'انت متاح دلوقتي' : 'قفلت الاستقبال');
+        applyOnline(!st.driver.online, !st.driver.online ? 'انت متاح دلوقتي' : 'قفلت الاستقبال');
+        return;
+      }
+      if (e.target.closest('#retryOnlineBtn')) {
+        applyOnline(M.state().driver.online, 'الوضع وصل للسيرفر');
         return;
       }
       var bk = e.target.closest('[data-break]');
@@ -648,19 +678,15 @@
         var sb = M.state();
         var mins = parseInt(bk.getAttribute('data-break'), 10) || 30;
         sb.driver.breakUntil = Date.now() + mins * 60000;
-        sb.driver.online = false;
-        if (M.remote && M.remote.enabled()) M.remote.setDriver({ online: false, name: sb.driver.name, car: sb.driver.car, plate: sb.driver.plate, pos: sb.driver.pos });
-        M.save(); M.render(true);
-        M.toast('بريك ' + mins + ' دقيقة — هترجع متاح لوحدك');
+        M.save(true);
+        applyOnline(false, 'بريك ' + mins + ' دقيقة — هترجع متاح لوحدك');
         return;
       }
       if (e.target.closest('#breakEnd')) {
         var sbe = M.state();
         sbe.driver.breakUntil = 0;
-        sbe.driver.online = true;
-        if (M.remote && M.remote.enabled()) M.remote.setDriver({ online: true, name: sbe.driver.name, car: sbe.driver.car, plate: sbe.driver.plate, pos: sbe.driver.pos });
-        M.save(); M.render(true);
-        M.toast('رجعت متاح');
+        M.save(true);
+        applyOnline(true, 'رجعت متاح');
         return;
       }
       var cf = e.target.closest('[data-cls-filter]');

@@ -9,6 +9,11 @@
 /* 2.9.77: السائق لما يقفل المشوار والسيرفر ما يأكدش */
 /* 2.9.78: الإلغاء والوصول لما ما يوصلوش للسيرفر */
 /* 2.9.79: البقشيش لما ما يوصلش للسيرفر */
+/* 2.9.80: وضع السائق على الشبكة */
+"الوضع على الشبكة ما اتغيّرش": "Your status on the network did not change",
+"السيرفر لسه شايفك على الوضع القديم، والراكب مش شايف التغيير. جرّب تاني.": "The server still sees your previous status, so riders cannot see the change. Try again.",
+"مش قادر أوصل للسيرفر — الوضع ما اتغيّرش، جرّب تاني": "Can't reach the server — your status did not change, try again",
+"الوضع وصل للسيرفر": "Your status reached the server",
 "البقشيش ما وصلش للسيرفر": "The tip did not reach the server",
 "السائق مش شايف البقشيش في المشوار. جرّب تبعته تاني.": "The driver cannot see the tip on this trip. Try sending it again.",
 "جرّب البقشيش تاني": "Try the tip again",
