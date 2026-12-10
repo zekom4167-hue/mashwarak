@@ -19,13 +19,19 @@
   function baseUrl() { return location.origin + location.pathname; }
 
   /* لينك المتابعة: نفس التطبيق، صفحة قراءة فقط للمشوار ده */
-  function shareLink(ride) {
-    if (!ride || !ride.remoteId) return '';
-    /* لينك بيفتح لوحده من غير التطبيق — صفحة قراءة فقط */
-    var base = location.origin + location.pathname.replace(/index\.html$/, '');
-    return base + 'track.html?id=' + encodeURIComponent(ride.remoteId);
+  /* لينك متابعة بتوكن عشوائي، بينتهي بعد 24 ساعة، وينلغي بضغطة.
+     الصفحة بتفتح لوحدها من غير التطبيق وبترجع مشوار واحد بس. */
+  function baseUrlShare() {
+    return location.origin + location.pathname.replace(/index\.html$/, '');
   }
-  M.shareLink = shareLink;
+  function createShareLink(ride, hours) {
+    if (!ride || !ride.remoteId || !M.remote || !M.remote.createShare) return Promise.resolve('');
+    return M.remote.createShare(ride.remoteId, hours || 24).then(function (tok) {
+      return tok ? baseUrlShare() + 'track.html?t=' + encodeURIComponent(tok) : '';
+    });
+  }
+  M.createShareLink = createShareLink;
+  M.shareLink = function (ride) { return ''; };
 
   /* تحويل الرقم لصيغة دولية عشان واتساب يفتح صح */
   function normPhone(p) {
@@ -51,8 +57,8 @@
   }
 
   /* ---------- نص رسالة الطوارئ / المشاركة ---------- */
-  function sosText(ride) {
-    var link = shareLink(ride);
+  function sosText(ride, linkArg) {
+    var link = linkArg || '';
     var out = ['مشوارك — محتاج مساعدة', 'أنا في مشوار ومحتاج حد يتابعني.'];
     if (ride) {
       out.push('من: ' + ride.pickup.label + ' إلى: ' + ride.dropoff.label);

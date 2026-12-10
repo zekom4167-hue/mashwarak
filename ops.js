@@ -38,7 +38,7 @@
 
     function paint(snap) {
       if (!snap) {
-        body.innerHTML = '<div class="card"><div class="empty">اللوحة محتاجة اتصال بالسيرفر.</div></div>';
+        body.innerHTML = '<div class="card"><div class="empty">اللوحة محتاجة حسابات. بعد تأمين البيانات كل جهاز بيشوف مشاويره هو بس، فالأرقام العامة (كل السائقين وكل المشاوير) مش هتظهر غير لما الحسابات تتفعّل.</div></div>';
         return;
       }
       var staleBefore = Date.now() - 10 * 60 * 1000;

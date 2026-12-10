@@ -24,7 +24,11 @@
 
   if (url && key && window.supabase && window.supabase.createClient) {
     try {
-      client = window.supabase.createClient(url, key, { realtime: { params: { eventsPerSecond: 5 } } });
+      /* مفتاح الجهاز بيتبعت في كل طلب — السيرفر بيسمح للجهاز يشوف مشاويره هو بس */
+      client = window.supabase.createClient(url, key, {
+        realtime: { params: { eventsPerSecond: 5 } },
+        global: { headers: { 'x-device-key': deviceKey() } }
+      });
       enabled = true;
     } catch (e) { enabled = false; }
   }
@@ -100,12 +104,22 @@
 
   function watchRide(remoteId, onRow) {
     if (!enabled || !remoteId) return function () {};
+    /* قناة لحظية + سحب دوري: السحب هو اللي بيضمن التحديث
+       لأن صلاحيات الصفوف بتتأكد من مفتاح الجهاز في كل قراءة. */
     var ch = client.channel('ride-' + remoteId)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rides', filter: 'id=eq.' + remoteId }, function (payload) {
         if (payload.new) onRow(payload.new);
       })
       .subscribe();
-    return function () { try { client.removeChannel(ch); } catch (e) {} };
+    var stopped = false;
+    function pull() {
+      client.from('rides').select('*').eq('id', remoteId).maybeSingle().then(function (res) {
+        if (!stopped && !res.error && res.data) onRow(res.data);
+      });
+    }
+    var timer = setInterval(pull, 4000);
+    pull();
+    return function () { stopped = true; clearInterval(timer); try { client.removeChannel(ch); } catch (e) {} };
   }
 
   /* ---------- السائق: الطلبات المفتوحة ---------- */
@@ -114,11 +128,10 @@
     var stopped = false;
     function pull() {
       /* الطلبات الأقدم من 10 دقايق بتتجاهل — الراكب اللي قفل التطبيق مش طلب شغّال */
-      var fresh = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-      client.from('rides').select('*').eq('status', 'searching').gte('created_at', fresh)
-        .or('scheduled_at.is.null,scheduled_at.lte.' + new Date().toISOString())
-        .order('created_at', { ascending: false }).limit(8)
-        .then(function (res) { if (!stopped && !res.error && res.data) onRows(res.data); });
+      /* الدالة دي على السيرفر وبترجع الطلبات المفتوحة بالحد الأدنى بس */
+      client.rpc('list_open_rides').then(function (res) {
+        if (!stopped && !res.error && res.data) onRows(res.data);
+      });
     }
     pull();
     var ch = client.channel('open-rides')
@@ -227,13 +240,26 @@
   }
 
   /* قراءة مشوار واحد بلينكه — لصفحة المتابعة اللي بتتفتح لأي حد */
-  function getRide(remoteId) {
-    if (!enabled || !remoteId) return Promise.resolve(null);
-    return client.from('rides').select('*').eq('id', remoteId).maybeSingle()
-      .then(function (res) {
-        if (res.error) { console.warn('getRide', res.error.message); return null; }
-        return res.data || null;
-      });
+  /* مشوار واحد بلينك متابعة (توكن) — السيرفر بيرجع مشوار واحد بس أو لا شيء */
+  function getRide(token) {
+    if (!enabled || !token) return Promise.resolve(null);
+    return client.rpc('track_ride', { p_token: token }).then(function (res) {
+      if (res.error) { console.warn('track_ride', res.error.message); return null; }
+      var row = Array.isArray(res.data) ? res.data[0] : res.data;
+      return row || null;
+    });
+  }
+
+  /* إنشاء لينك متابعة بتوكن بينتهي */
+  function createShare(remoteId, hours) {
+    if (!enabled || !remoteId) return Promise.resolve('');
+    return client.rpc('create_ride_share', { p_ride: remoteId, p_hours: hours || 24 })
+      .then(function (res) { return (res.error || !res.data) ? '' : String(res.data); });
+  }
+
+  function revokeShare(token) {
+    if (!enabled || !token) return Promise.resolve(false);
+    return client.rpc('revoke_ride_share', { p_token: token }).then(function (res) { return !res.error && !!res.data; });
   }
 
   /* ---------- توثيق السائق من بيانات حقيقية ---------- */
@@ -336,6 +362,8 @@
     pingLocation: pingLocation,
     cancelRide: cancelRide,
     getRide: getRide,
+    createShare: createShare,
+    revokeShare: revokeShare,
     driverStats: driverStats,
     riderStats: riderStats,
     isVerified: isVerified,

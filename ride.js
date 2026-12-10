@@ -847,8 +847,12 @@
         M.toast('مشاركة المشوار مقفولة لحد ما تأمين البيانات يخلص — قريب جدًا');
         return;
       }
-      var link = M.shareLink(r);
       var em = st.emergency || {};
+      M.createShareLink(r, 24).then(function (link) { showShareSheet(r, link, em, st); });
+      return;
+    }
+
+    function showShareSheet(r, link, em, st) {
       var ph = M.normPhone(em.phone || '');
       var txt = 'أنا في مشوار على مشوارك (Mashwarak)\n' +
         'من: ' + r.pickup.label + ' إلى: ' + r.dropoff.label + '\n' +
@@ -861,7 +865,7 @@
         '<div class="results">' +
           (link
             ? '<div class="share-link" dir="ltr">' + esc(link) + '</div>' +
-              '<p class="tiny" style="padding:0 12px 8px">أي حد يفتح اللينك ده يشوف المشوار على الخريطة لحظة بلحظة، من غير حساب.</p>'
+              '<p class="tiny" style="padding:0 12px 8px">أي حد يفتح اللينك ده يشوف المشوار على الخريطة لحظة بلحظة، من غير حساب. اللينك بيقف لوحده بعد 24 ساعة، وبيتقفل أول ما المشوار يخلص.</p>'
             : '<p class="tiny" style="padding:10px 12px">لينك المتابعة بيظهر بعد ما الطلب يتنشر على الشبكة.</p>') +
           (ph ? '<a class="sos-line" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener"><span class="ic">↗</span><span class="name">ابعت لـ ' + esc(em.name || 'جهة الاتصال') + ' على واتساب</span></a>' : '') +
           (link ? '<a class="sos-line" href="sms:?body=' + encodeURIComponent(txt) + '"><span class="ic">✉</span><span class="name">ابعت رسالة فيها اللينك</span></a>' : '') +
@@ -888,8 +892,13 @@
     function openSOS() {
       var st = M.state(), r = st.ride;
       var em = st.emergency || {};
+      M.createShareLink(r, 24).then(function (lk) { drawSOS(st, r, em, lk); });
+      return;
+    }
+
+    function drawSOS(st, r, em, sosLink) {
       var ph = M.normPhone(em.phone || '');
-      var txt = M.sosText(r);
+      var txt = M.sosText(r, sosLink);
       var waUrl = ph ? 'https://wa.me/' + ph + '?text=' + encodeURIComponent(txt) : '';
       var smsUrl = 'sms:' + (ph ? '+' + ph : '') + '?body=' + encodeURIComponent(txt);
 

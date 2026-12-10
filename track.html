@@ -43,7 +43,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
 (function () {
   'use strict';
   var q = new URLSearchParams(location.search);
-  var id = q.get('id') || '';
+  var id = q.get('t') || q.get('id') || '';
   var EN = q.get('lang') === 'en';
   document.documentElement.lang = EN ? 'en' : 'ar';
   document.documentElement.dir = EN ? 'ltr' : 'rtl';
@@ -131,33 +131,28 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     drawMap(r);
   }
 
+  /* السيرفر بيرجع مشوار واحد بس للتوكن ده، وبس لو لسه صالح ومتشالش */
   function fetchRide() {
-    var url = cfg.SUPABASE_URL + '/rest/v1/rides?id=eq.' + encodeURIComponent(id) +
-      '&select=id,status,pickup_label,pickup_lat,pickup_lng,dropoff_label,dropoff_lat,dropoff_lng,distance_m,duration_s,fare,driver_lat,driver_lng,driver_id,created_at';
-    return fetch(url, { headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY } })
-      .then(function (r) { return r.json(); })
-      .then(function (rows) {
-        var r = rows && rows[0];
-        if (!r) { host.innerHTML = head + '<div class="card"><div class="empty">' + T.none + '</div></div>'; return null; }
-        return r;
+    return fetch(cfg.SUPABASE_URL + '/rest/v1/rpc/track_ride', {
+      method: 'POST',
+      headers: {
+        apikey: cfg.SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_token: id })
+    }).then(function (r) { return r.json(); })
+      .then(function (data) {
+        var row = Array.isArray(data) ? data[0] : data;
+        if (!row || !row.id) { host.innerHTML = head + '<div class="card"><div class="empty">' + T.none + '</div></div>'; return null; }
+        return row;
       });
   }
 
   function load() {
     fetchRide().then(function (r) {
       if (!r) return;
-      /* اسم السائق وبيانات العربية من جدول السائقين — من غير أي بيانات شخصية */
-      var q2 = cfg.SUPABASE_URL + '/rest/v1/drivers?select=name,car,plate&id=eq.' + encodeURIComponent(r.driver_id || '00000000-0000-0000-0000-000000000000');
-      return fetch(q2, { headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY } })
-        .then(function (x) { return x.json(); })
-        .then(function (rows) {
-          var d = (rows && rows[0]) || {};
-          r.driver_name = d.name || '';
-          r.driver_car = d.car || '';
-          r.driver_plate = d.plate || '';
-          render(r);
-        })
-        .catch(function () { render(r); });
+      render(r);
     }).catch(function () {
       host.innerHTML = head + '<div class="card"><div class="empty">' + T.none + '</div></div>';
     });
