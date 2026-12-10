@@ -93,6 +93,15 @@
 "اتحفظت بياناتك": "Your details are saved",
 "تم نسخ الفاتورة": "Invoice copied",
 "المتصفح مش سامح بالمشاركة": "The browser blocked sharing",
+"قول ايه اللي حصل. البلاغ بيتحفظ عندك وبيتبعت لمشوارك على واتساب بضغطة.": "Say what happened. The report is saved on your device and sent to Mashwarak on WhatsApp in one tap.",
+"تفاصيل أكتر (اختياري)": "More details (optional)",
+"احفظ البلاغ": "Save report",
+"رقم الدعم:": "Support number:",
+"السائق مش محترم": "The driver was disrespectful",
+"مشكلة في الأجرة": "Problem with the fare",
+"العربية مش نظيفة": "The car was not clean",
+"تأخير كبير": "A big delay",
+"مشكلة تقنية في التطبيق": "A technical problem in the app",
 "اتحفظ البلاغ — شكرًا": "Report saved — thank you",
 "اتحفظ البلاغ — كمّل الإرسال من واتساب": "Report saved — finish sending it on WhatsApp",
 "تم حفظ أرقام الأجرة": "Fare rates saved",
@@ -651,7 +660,7 @@
     }]
   ];
 
-  var SEP = /(\s[·•∙⋅]\s|\s[—–]\s|←)/;
+  var SEP = /(\s[·•∙⋅]\s|\s[—–]\s|^[—–·•]\s|←)/;
 
   function lang() {
     try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
