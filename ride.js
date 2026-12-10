@@ -338,7 +338,7 @@
           return;
         }
         var now = Date.now(), f = 0;
-        if (st.status === 'accepted') f = Math.min(1, (now - st.acceptedAt) / (st.approachDur || 120000));
+        if (st.status === 'accepted') f = Math.min(1, Math.max(0, (now - (st.acceptedAt || now)) / (st.approachDur || 120000)) || 0);
         else if (st.status === 'arrived') f = 1;
         else if (st.status === 'started') f = Math.min(1, (now - st.startedAt) / (st.tripDur || 120000));
         var g = st.status === 'started' ? (st.tripGeo || []) : (st.approachGeo || []);
