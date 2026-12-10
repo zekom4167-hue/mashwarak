@@ -266,6 +266,8 @@
         var last = (stL.history || [])[0];
         if (!last || !last.pickup || last.pickup.lat == null || !last.dropoff || last.dropoff.lat == null) { M.toast('مفيش مشوار قديم كامل على الجهاز'); return; }
         stL.draft = { pickup: last.pickup, dropoff: last.dropoff, when: 0 };
+        /* لو فيه مشوار خلص لسه معروض، اقفله عشان «اطلب تاني» يفتح طلب جديد مش الإيصال */
+        if (stL.ride && (stL.ride.status === 'finished' || stL.ride.status === 'canceled')) stL.ride = null;
         M.save(true);
         M.go('ride');
         return;
@@ -278,6 +280,7 @@
         if (!last) { M.toast('مفيش مشوار قديم مع السائق ده'); return; }
         if (!last.pickup || last.pickup.lat == null || !last.dropoff || last.dropoff.lat == null) { M.toast('المشوار القديم مالوش مكان محفوظ — اختار العنوان من جديد'); return; }
         stF.draft = { pickup: last.pickup, dropoff: last.dropoff, when: 0 };
+        if (stF.ride && (stF.ride.status === 'finished' || stF.ride.status === 'canceled')) stF.ride = null;
         M.save(true);
         M.go('ride');
         return;
