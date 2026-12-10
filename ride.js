@@ -345,7 +345,12 @@
     }
 
     var flag = node.querySelector('#flag');
-    if (flag) flag.innerHTML = '<span class="dot ' + (ride ? 'pulse' : '') + '"></span>' + esc(ride ? (STATUS_AR[ride.status] || '') : 'اختار مكانك على الخريطة');
+    var statusLine = ride
+      ? ((ride.status === 'searching' && ride.scheduledAt && ride.scheduledAt > Date.now())
+          ? M.i18n.t('مشوارك محجوز — هيظهر للسواقين في ميعاده')
+          : (STATUS_AR[ride.status] || ''))
+      : 'اختار مكانك على الخريطة';
+    if (flag) flag.innerHTML = '<span class="dot ' + (ride ? 'pulse' : '') + '"></span>' + esc(statusLine);
     if (flag && M.i18n && M.i18n.apply) { try { M.i18n.apply(flag); } catch (e) {} }
 
     var car = null;
@@ -1099,7 +1104,7 @@
     }
 
     /* عدد السائقين المتاحين فعليًا على الشبكة */
-    if (ride && ride.status === 'searching' && M.remote && M.remote.enabled()) {
+    if (ride && ride.status === 'searching' && !(ride.scheduledAt && ride.scheduledAt > Date.now()) && M.remote && M.remote.enabled()) {
       M.remote.onlineCount().then(function (n) {
         var t = document.getElementById('nearbyTxt');
         if (!t) return;

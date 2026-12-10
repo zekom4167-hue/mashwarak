@@ -17,6 +17,7 @@
 "الكود مش معروف في الأكواد التجريبية": "That code is not one of the trial codes",
 "اتحسب {n} على الجهاز — الأجرة اللي تحت بعد الخصم": "Applied {n} on this device — the fare below already includes it",
 "مشوارك محجوز": "Your ride is booked",
+"مشوارك محجوز — هيظهر للسواقين في ميعاده": "Your ride is booked — it goes to drivers at that time",
 "هيظهر للسواقين الساعة {t} — دلوقتي محدش شايفه.": "It goes to drivers at {t} — no driver sees it yet.",
 "مجدول {t} — بيتفتح للسواقين في ميعاده": "Scheduled {t} — it opens to drivers at that time",
 "أكواد خصم تجريبية — بتتحسب على الجهاز، مفيش جهة بتراجعها:": "Trial discount codes — calculated on this device, nothing checks them:",
