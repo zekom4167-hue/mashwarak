@@ -5,7 +5,7 @@
    ========================================================== */
 'use strict';
 
-var VERSION = '2.2.1';
+var VERSION = '2.2.2';
 var CACHE = 'mashwarak-' + VERSION;
 var ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest', './icon.svg',

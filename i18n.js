@@ -408,14 +408,14 @@
     pending = true;
     requestAnimationFrame(function () {
       pending = false;
-      apply(document.getElementById('app') || document.body);
+      apply(document.body);
     });
   }
 
   function refresh() {
     chrome();
     if (M && M.render) { try { M.render(); } catch (e) {} }
-    apply(document.getElementById('app') || document.body);
+    apply(document.body);
   }
 
   function set(l) {
@@ -428,9 +428,9 @@
 
   function boot() {
     chrome();
-    apply(document.getElementById('app') || document.body);
+    apply(document.body);
     if (window.MutationObserver) {
-      new MutationObserver(schedule).observe(document.getElementById('app') || document.body, {
+      new MutationObserver(schedule).observe(document.body, {
         childList: true, subtree: true, characterData: true,
         attributes: true, attributeFilter: ATTRS
       });
@@ -440,7 +440,7 @@
       if (b) { e.preventDefault(); toggle(); }
     }, true);
     window.addEventListener('hashchange', function () {
-      setTimeout(function () { apply(document.getElementById('app') || document.body); }, 30);
+      setTimeout(function () { apply(document.body); }, 30);
     });
   }
 
