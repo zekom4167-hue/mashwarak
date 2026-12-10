@@ -17,7 +17,7 @@
   function header() {
     return '<header class="bar">' +
       '<div class="mm">MM</div>' +
-      '<div class="grow"><h1>أنا راكب</h1><p class="sub">مشوارك · Mashwarak</p></div>' +
+      '<div class="grow"><h1>أنا راكب</h1><p class="sub">' + M.i18n.brandSub() + '</p></div>' +
       '<button class="icon-btn" data-go="wallet" aria-label="المحفظة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 8.5A2.5 2.5 0 015.5 6H18a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3z"/><path d="M16.5 12.5h.01"/></svg></button>' +
       '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
       '</header>';

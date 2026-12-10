@@ -19,7 +19,7 @@
 
   function bar() {
     return '<header class="bar"><div class="mm">MM</div>' +
-      '<div class="grow"><h1>لوحة التشغيل</h1><p class="sub">مشوارك · Mashwarak</p></div>' +
+      '<div class="grow"><h1>لوحة التشغيل</h1><p class="sub">' + M.i18n.brandSub() + '</p></div>' +
       '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
       '</header>';
   }
