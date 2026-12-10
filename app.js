@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.108';
+  var VERSION = '2.9.109';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -89,6 +89,13 @@
     return (Math.round(v * 10) / 10).toFixed(d == null ? 1 : d).replace(/\.0$/, '');
   }
   function kmText(m) { return num((Number(m) || 0) / 1000, 1); }
+  /* الكيلومترات بالفيمة اللي اتضربت فعلًا في الحساب — عشان العملية تطلع صح مع الراكب */
+  function kmExact(m) {
+    var k = (Number(m) || 0) / 1000;
+    var one = num(k, 1);
+    return Number(one) === Number(num(k, 2)) ? one : num(k, 2);
+  }
+  function minExact(s) { return num((Number(s) || 0) / 60, 2); }
   function minText(s) { return String(Math.max(1, Math.round((Number(s) || 0) / 60))); }
   function loc() {
     /* أرقام لاتينية مع أسماء الشهور العربية — أوضح على الشاشات الصغيرة */
@@ -577,7 +584,7 @@
     CLASSES: CLASSES, COUPONS: COUPONS, quote: quote, findCoupon: findCoupon, invoiceNo: invoiceNo,
     fareExtras: fareExtras, extrasTotal: extrasTotal, fareFinal: fareFinal, EXTRA_LABEL: EXTRA_LABEL, EXTRA_CAP: EXTRA_CAP,
     classOf: classOf,
-    views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
+    views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText, kmExact: kmExact, minExact: minExact,
     clock: clock, dayText: dayText, todayISO: todayISO, toast: toast, connBadge: connBadge,
     canInstall: canInstall, installApp: installApp, isStandalone: isStandalone, applyUI: applyUI,
     DEMO_LOCK: DEMO_LOCK, rideNotice: rideNotice, WHATS_NEW: WHATS_NEW, cleanup: cleanup, rememberRecurring: rememberRecurring,

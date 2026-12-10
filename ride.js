@@ -32,8 +32,8 @@
     }
     var rows = '';
     rows += row('الأجرة الأساسية', money(q.base) + ' ' + esc(M.CURRENCY));
-    rows += row('المسافة ' + esc(M.kmText(draft.distanceM)) + ' كم × ' + esc(fares.perKm), money(q.kmCost) + ' ' + esc(M.CURRENCY));
-    rows += row('الوقت ' + esc(M.minText(draft.durationS)) + ' دقيقة × ' + esc(fares.perMin), money(q.minCost) + ' ' + esc(M.CURRENCY));
+    rows += row('المسافة ' + esc(M.kmExact(draft.distanceM)) + ' كم × ' + esc(fares.perKm), money(q.kmCost) + ' ' + esc(M.CURRENCY));
+    rows += row('الوقت ' + esc(M.minExact(draft.durationS)) + ' دقيقة × ' + esc(fares.perMin), money(q.minCost) + ' ' + esc(M.CURRENCY));
     if (q.classMult !== 1) rows += row('فئة ' + esc(q.classLabel) + ' ×' + esc(q.classMult), '+ ' + money(q.subtotal - (q.base + q.kmCost + q.minCost)) + ' ' + esc(M.CURRENCY));
     if (q.surge !== 1) rows += row('وقت الذروة ×' + esc(q.surge), 'مطبّق');
     if (q.discount) rows += row(M.i18n.t('خصم كود تجريبي') + ' ' + esc(q.coupon || ''), '− ' + money(q.discount) + ' ' + esc(M.CURRENCY), 'disc');

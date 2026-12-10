@@ -95,8 +95,8 @@
           '</div>' +
           '<div class="inv-lines">' +
             '<div><span>الأجرة الأساسية</span><b>' + money(f.base) + '</b></div>' +
-            '<div><span>المسافة (' + esc(M.kmText(ride.distanceM)) + ' كم × ' + esc(M.state().fares.perKm) + ')</span><b>' + money(f.kmCost) + '</b></div>' +
-            '<div><span>الوقت (' + esc(M.minText(ride.durationS)) + ' دقيقة × ' + esc(M.state().fares.perMin) + ')</span><b>' + money(f.minCost) + '</b></div>' +
+            '<div><span>المسافة (' + esc(M.kmExact(ride.distanceM)) + ' كم × ' + esc(M.state().fares.perKm) + ')</span><b>' + money(f.kmCost) + '</b></div>' +
+            '<div><span>الوقت (' + esc(M.minExact(ride.durationS)) + ' دقيقة × ' + esc(M.state().fares.perMin) + ')</span><b>' + money(f.minCost) + '</b></div>' +
             (f.classMult && f.classMult !== 1 ? '<div><span>معامل فئة ' + esc(f.classLabel) + '</span><b>×' + esc(f.classMult) + '</b></div>' : '') +
             (f.surge && f.surge !== 1 ? '<div><span>معامل وقت الذروة</span><b>×' + esc(f.surge) + '</b></div>' : '') +
             (f.discount ? '<div class="disc"><span>خصم كوبون ' + esc(f.coupon) + '</span><b>− ' + money(f.discount) + '</b></div>' : '') +
