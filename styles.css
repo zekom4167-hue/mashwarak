@@ -787,6 +787,9 @@ html[dir="ltr"] .results button,html[dir="ltr"] .pay,html[dir="ltr"] .sos-line,h
 html[dir="ltr"] .install-row,html[dir="ltr"] .support-row small,html[dir="ltr"] input,
 html[dir="ltr"] textarea{text-align:left}
 html[dir="ltr"] .kv b{text-align:right}
+/* هيدر الإنجليزي: زر الرجوع في الشمال وسهمه بيتقلب */
+html[dir="ltr"] .bar{flex-direction:row-reverse}
+html[dir="ltr"] .bar .icon-btn svg{transform:scaleX(-1)}
 
 /* ===== دفعة 2.2.0: كارت الشهر + شكل الشرائح (chips) + صفحة الدعوة ===== */
 .chip{padding:8px 13px;border-radius:12px;background:#122132;border:1px solid #26405a;color:var(--text);
