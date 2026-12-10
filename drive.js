@@ -40,6 +40,31 @@
       '</div>';
   }
 
+  /* ---------- بريك مؤقت ---------- */
+  function onBreak(s) { return (s.driver.breakUntil || 0) > Date.now(); }
+  function breakRow(s) {
+    if (onBreak(s)) {
+      var mins = Math.max(1, Math.round((s.driver.breakUntil - Date.now()) / 60000));
+      return '<div class="break-row on"><div class="grow"><b>في بريك — فاضل ' + mins + ' دقيقة</b><small>الطلبات مقفولة وهترجع متاح لوحدك</small></div>' +
+        '<button class="btn ghost sm" id="breakEnd">رجعت</button></div>';
+    }
+    return '<div class="break-row"><div class="grow"><b>محتاج بريك؟</b><small>اقفل الطلبات مؤقتًا</small></div>' +
+      '<div class="chips" style="display:flex;gap:6px">' +
+        '<button class="chip" data-break="15">١٥ د</button>' +
+        '<button class="chip" data-break="30">٣٠ د</button>' +
+        '<button class="chip" data-break="60">ساعة</button>' +
+      '</div></div>';
+  }
+
+  /* ---------- فلتر فئات العربية للسائق ---------- */
+  function acceptsClass(s, row) {
+    var key = (row.fare && row.fare.classKey) || row.class_key || 'normal';
+    return (s.driver.classes || {})[key] !== false;
+  }
+  function openCount(s) {
+    return (s.openRides || []).filter(function (r) { return acceptsClass(s, r); }).length;
+  }
+
   function sheet(s, ride) {
     var html = '<div class="handle"></div>';
 
@@ -77,6 +102,7 @@
           '<div class="grow"><b id="navTxt">بنجهّز خطوات الطريق…</b><small id="navDist"></small></div>' +
         '</div>' +
         '<a class="btn ghost sm" id="gmapBtn" href="#" target="_blank" rel="noopener" style="margin-top:8px">افتح في خرائط جوجل</a>' +
+        '<button class="linkbtn" id="reportBtn" style="margin-top:8px">بلّغ عن مشكلة</button>' +
         btn;
     }
 
@@ -119,7 +145,15 @@
         '<div class="ds-info"><b>' + esc(s.driver.name) + '</b><small>' + esc(s.driver.car || 'من غير عربية مسجّلة') + ' · ' + esc(s.driver.plate || '—') + '</small></div>' +
         '<button class="btn ghost sm" id="editDriver">تعديل بياناتي</button>' +
       '</div>' +
-      (s.openRides && s.openRides.length ? '<div class="pill ok" style="margin-top:8px"><span class="dot pulse"></span>' + s.openRides.length + ' طلب متاح دلوقتي على السيرفر</div>' : '') +
+      '<div class="driver-self" style="margin-top:8px"><div class="ds-info"><b>الفئات اللي بتقبلها</b><small>الطلبات من فئة مقفولة مش هتظهرلك</small></div></div>' +
+      '<div class="chips" id="clsFilter" style="display:flex;gap:7px;margin-top:8px">' +
+        M.CLASSES.map(function (c) {
+          var on = (s.driver.classes || {})[c.key] !== false;
+          return '<button class="chip ' + (on ? 'on' : '') + '" data-cls-filter="' + c.key + '">' + esc(c.label) + '</button>';
+        }).join('') +
+      '</div>' +
+      breakRow(s) +
+      (openCount(s) ? '<div class="pill ok" style="margin-top:8px"><span class="dot pulse"></span>' + openCount(s) + ' طلب متاح دلوقتي على السيرفر</div>' : '') +
       '<p class="tiny" style="margin-top:10px">' + (s.driver.online
         ? 'مستني طلب من راكب على الشبكة… الطلب بيظهر هنا لحظة ما يتعمل، وبيقفل تلقائيًا لو عدّى وقته.'
         : (ride && ride.status === 'searching'
@@ -277,12 +311,29 @@
   /* ---------- الشاشة ---------- */
   function viewDrive() {
     var s = M.state();
+    /* بريك خلص؟ ارجع متاح تلقائيًا */
+    if (window.__msBreakTimer) { clearInterval(window.__msBreakTimer); window.__msBreakTimer = null; }
+    if (s.driver.breakUntil) {
+      if (s.driver.breakUntil <= Date.now()) {
+        s.driver.breakUntil = 0;
+        if (!s.ride) {
+          s.driver.online = true;
+          if (M.remote && M.remote.enabled()) M.remote.setDriver({ online: true, name: s.driver.name, car: s.driver.car, plate: s.driver.plate, pos: s.driver.pos });
+        }
+        M.save(true);
+        M.toast('البريك خلص — انت متاح تاني');
+      } else if (s.driver.online) {
+        s.driver.online = false;
+        M.save(true);
+      }
+    }
     var ride = s.ride;
     var remoteReq = null;
-    if (!ride && M.remote && M.remote.enabled() && s.openRides && s.openRides.length) {
-      remoteReq = M.remote.rideFromRow(s.openRides[0], {
-        id: 'remote-' + s.openRides[0].id, createdAt: Date.now(),
-        fare: s.openRides[0].fare || {}, rider: { name: s.openRides[0].rider_name },
+    var shown = (s.openRides || []).filter(function (r) { return acceptsClass(s, r); });
+    if (!ride && M.remote && M.remote.enabled() && shown.length) {
+      remoteReq = M.remote.rideFromRow(shown[0], {
+        id: 'remote-' + shown[0].id, createdAt: Date.now(),
+        fare: shown[0].fare || {}, rider: { name: shown[0].rider_name },
         driver: { name: s.driver.name, car: s.driver.car, plate: s.driver.plate }
       });
     }
@@ -323,6 +374,39 @@
         M.toast(st.driver.online ? 'انت متاح دلوقتي' : 'قفلت الاستقبال');
         return;
       }
+      var bk = e.target.closest('[data-break]');
+      if (bk) {
+        var sb = M.state();
+        var mins = parseInt(bk.getAttribute('data-break'), 10) || 30;
+        sb.driver.breakUntil = Date.now() + mins * 60000;
+        sb.driver.online = false;
+        if (M.remote && M.remote.enabled()) M.remote.setDriver({ online: false, name: sb.driver.name, car: sb.driver.car, plate: sb.driver.plate, pos: sb.driver.pos });
+        M.save(); M.render(true);
+        M.toast('بريك ' + mins + ' دقيقة — هترجع متاح لوحدك');
+        return;
+      }
+      if (e.target.closest('#breakEnd')) {
+        var sbe = M.state();
+        sbe.driver.breakUntil = 0;
+        sbe.driver.online = true;
+        if (M.remote && M.remote.enabled()) M.remote.setDriver({ online: true, name: sbe.driver.name, car: sbe.driver.car, plate: sbe.driver.plate, pos: sbe.driver.pos });
+        M.save(); M.render(true);
+        M.toast('رجعت متاح');
+        return;
+      }
+      var cf = e.target.closest('[data-cls-filter]');
+      if (cf) {
+        var sc = M.state();
+        sc.driver.classes = sc.driver.classes || { normal: true, ac: true, van: true };
+        var key = cf.getAttribute('data-cls-filter');
+        var nextOn = sc.driver.classes[key] === false;
+        var countOn = Object.keys(sc.driver.classes).filter(function (k) { return sc.driver.classes[k] !== false; }).length;
+        if (!nextOn && countOn <= 1) { M.toast('لازم تقبل فئة واحدة على الأقل'); return; }
+        sc.driver.classes[key] = nextOn;
+        M.save(); M.render(true);
+        return;
+      }
+      if (e.target.closest('#reportBtn')) { M.openReport('driver', M.state().ride); return; }
       if (e.target.closest('#acceptBtn')) {
         var st1 = M.state();
         if (!st1.ride && remoteReq) {

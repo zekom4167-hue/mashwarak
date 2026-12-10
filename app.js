@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.8.0';
+  var VERSION = '1.9.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -233,6 +233,9 @@
   }
   var state = load();
   if (!state.emergency) state.emergency = { name: '', phone: '' };
+  if (!state.driver.breakUntil) state.driver.breakUntil = 0;
+  if (!state.driver.classes) state.driver.classes = { normal: true, ac: true, van: true };
+  if (!Array.isArray(state.reports)) state.reports = [];
 
   function save(silent) {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}

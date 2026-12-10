@@ -233,6 +233,7 @@
       '<button class="linkbtn" id="fareDetailsTrip" style="margin-top:6px">تفاصيل الأجرة</button>' +
       '<div class="lines"><div><span>من</span><b>' + esc(ride.pickup.label) + '</b></div><div><span>إلى</span><b>' + esc(ride.dropoff.label) + '</b></div>' +
       (ride.fare.discount ? '<div style="color:var(--accent)"><span>خصم كوبون</span><b style="color:var(--accent)">- ' + money(ride.fare.discount) + '</b></div>' : '') + '</div></div>' +
+      '<button class="linkbtn" id="reportBtn" style="margin-top:10px">بلّغ عن مشكلة</button>' +
       '<button class="btn danger" id="cancelBtn" style="margin-top:10px">إلغاء المشوار</button>';
   }
 
@@ -637,6 +638,7 @@
         }
         return;
       }
+      if (e.target.closest('#reportBtn')) { M.openReport('rider', M.state().ride); return; }
       if (e.target.closest('#shareBtn')) { shareRide(); return; }
       if (e.target.closest('#sosBtn')) { openSOS(); return; }
       if (e.target.closest('#locBtn')) { pickMyLocation(); return; }

@@ -127,6 +127,64 @@
     return node;
   }
 
+  /* ---------------- بلّغ عن مشكلة ---------------- */
+  var REASONS = ['السائق مش محترم', 'مشكلة في الأجرة', 'العربية مش نظيفة', 'تأخير كبير', 'مشكلة تقنية في التطبيق', 'حاجة تانية'];
+  M.openReport = function (role, ride) {
+    var st = M.state();
+    var picked = REASONS[0];
+    var modal = el('<div class="modal"><div class="panel">' +
+      '<div class="head"><b>بلّغ عن مشكلة</b><button class="icon-btn" id="closeRep">✕</button></div>' +
+      '<div class="results" style="padding:0 14px 14px">' +
+        '<p class="tiny" style="margin:6px 0 10px">قول ايه اللي حصل. البلاغ بيتحفظ عندك وبيتبعت لمشوارك على واتساب بضغطة.</p>' +
+        '<div class="chips" id="repChips" style="display:flex;flex-wrap:wrap;gap:7px">' +
+          REASONS.map(function (r, i) { return '<button class="chip ' + (i === 0 ? 'on' : '') + '" data-reason="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') +
+        '</div>' +
+        '<textarea id="repNote" rows="3" style="width:100%;margin-top:10px;padding:11px;border-radius:13px;background:#0e1a2b;border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:12.5px" placeholder="تفاصيل أكتر (اختياري)"></textarea>' +
+        '<div class="btn-row" style="margin-top:12px">' +
+          '<button class="btn ghost" id="repSave">احفظ البلاغ</button>' +
+          '<button class="btn" id="repSend">ابعت على واتساب</button>' +
+        '</div>' +
+        '<p class="tiny" style="margin-top:8px">رقم الدعم: <span dir="ltr">+201003381110</span> — محمد ماجد</p>' +
+      '</div></div></div>');
+    document.getElementById('app').appendChild(modal);
+    function note() { return ((modal.querySelector('#repNote') || {}).value || '').trim(); }
+    function text() {
+      var r = ride || {};
+      return 'بلاغ من مشوارك (' + (role === 'driver' ? 'سائق' : 'راكب') + ')\n' +
+        'السبب: ' + picked + '\n' +
+        (note() ? 'تفاصيل: ' + note() + '\n' : '') +
+        (r.remoteId ? 'رقم المشوار: ' + r.remoteId + '\n' : '') +
+        (r.pickup ? 'المسار: ' + r.pickup.label + ' ← ' + r.dropoff.label + '\n' : '') +
+        (r.driver && r.driver.name ? 'السائق: ' + r.driver.name + '\n' : '') +
+        'الوقت: ' + new Date().toLocaleString('ar-EG');
+    }
+    function save() {
+      var s2 = M.state();
+      s2.reports = s2.reports || [];
+      s2.reports.unshift({ at: Date.now(), role: role, rideId: (ride && ride.remoteId) || null, reason: picked, note: note() });
+      s2.reports = s2.reports.slice(0, 30);
+      M.save();
+    }
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('#closeRep')) { modal.remove(); return; }
+      var c = e.target.closest('[data-reason]');
+      if (c) {
+        picked = c.getAttribute('data-reason');
+        Array.prototype.forEach.call(modal.querySelectorAll('[data-reason]'), function (x) { x.classList.remove('on'); });
+        c.classList.add('on');
+        return;
+      }
+      if (e.target.closest('#repSave')) { save(); modal.remove(); M.toast('اتحفظ البلاغ — شكرًا'); return; }
+      if (e.target.closest('#repSend')) {
+        save();
+        var url = 'https://wa.me/201003381110?text=' + encodeURIComponent(text());
+        modal.remove();
+        try { window.open(url, '_blank'); } catch (er) {}
+        M.toast('اتحفظ البلاغ — كمّل الإرسال من واتساب');
+      }
+    });
+  };
+
   M.views.wallet = viewWallet;
   M.views.invoice = viewInvoice;
 })();

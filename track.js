@@ -266,6 +266,15 @@
           '<a class="sos-line" href="tel:123"><span class="ic" style="color:#ffd166">☎</span><span class="name">الإسعاف — 123</span></a>' +
           '<a class="sos-line" href="tel:180"><span class="ic">☎</span><span class="name">المطافئ — 180</span></a>' +
         '</div>' +
+        (function () {
+          var reps = (M.state().reports || []).slice(0, 6);
+          if (!reps.length) return '';
+          return '<div class="card"><h2>بلاغاتي</h2><div class="ops-list">' + reps.map(function (r) {
+            return '<div class="ops-row"><span class="pill">' + (r.role === 'driver' ? 'سائق' : 'راكب') + '</span>' +
+              '<div class="grow"><b>' + esc(r.reason) + '</b><small>' + esc(M.dayText(r.at)) + ' · ' + esc(M.clock(r.at)) +
+              (r.note ? ' · ' + esc(r.note).slice(0, 40) : '') + '</small></div></div>';
+          }).join('') + '</div></div>';
+        })() +
         '<div class="card"><h2>الدعم</h2>' +
           '<a class="sos-line" href="tel:+201003381110"><span class="ic">☎</span><span class="name">محمد ماجد — الدعم <span dir="ltr">0100 338 1110</span></span></a>' +
         '</div>' +
