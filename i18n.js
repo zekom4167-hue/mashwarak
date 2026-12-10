@@ -80,6 +80,8 @@
 "مشاركة الفاتورة": "Share invoice",
 "بقشيش للسائق": "Tip to the driver",
 "بقشيش": "Tip",
+"تقييم الراكب للسائق": "Rider rated the driver",
+"تقييم السائق للراكب": "Driver rated the rider",
 "مدفوعات": "Payments",
 "حفظ المصاريف": "Save charges",
 "الكوبري والانتظار بس، وبتتضاف لأجرة الراكب وبيشوفها قبل ما يدفع. الحد الأقصى 100 جنيه.": "Toll and waiting only. They are added to the rider's fare and shown before paying. Cap is EGP 100.",
