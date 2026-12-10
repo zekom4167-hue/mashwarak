@@ -371,6 +371,9 @@ a{color:var(--accent);text-decoration:none}
 .kv div:last-child{border-bottom:0;padding-bottom:0}
 .kv b{color:#dbe7f5;font-weight:700;text-align:left}
 .foot{padding:4px 2px 0;text-align:center;font-size:10px;color:#6d829c;line-height:1.9}
+.foot-apps{margin-top:8px}
+.foot-apps a{display:inline-block;padding:10px 16px;font-size:12px;font-weight:700;color:#cfe0f5;background:#0e1a2b;border:1px solid #24374f;border-radius:10px;text-decoration:none;line-height:1.4}
+.foot-apps a:active{background:#132540}
 .coupons{display:grid;gap:6px;margin-top:6px}
 .coupon-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:11px;
   background:#0e1a2b;border:1px solid var(--line);font-size:11px;color:#93a7bf}

@@ -249,6 +249,7 @@
         '</div>' +
         '<div class="owner-strip"><div class="mm">MM</div><div><b>' + OWNER_AR + '</b><small dir="ltr">' + ENG + '</small></div></div>' +
         '<p class="foot">مشوارك — نسخة ' + esc(M.VERSION) + ' · مزامنة حقيقية بين الأجهزة عبر Supabase<br>الخرائط © مساهمو OpenStreetMap</p>' +
+        '<p class="foot foot-apps"><a href="https://zekom4167-hue.github.io/apps/" data-notr>كل برامج محمد ماجد</a></p>' +
       '</div>' +
       '</div>');
     node.addEventListener('click', function (e) {
