@@ -12,6 +12,9 @@
 /* 2.9.80: وضع السائق على الشبكة */
 /* 2.9.85: صدق الأكواد التجريبية وشاشة انتظار المشوار المجدول */
 "خصم كود تجريبي": "Trial code discount",
+"خصم 10%": "10% off",
+"خصم 25 جنيه": "EGP 25 off",
+"خصم 15% لأول مشوار": "15% off your first ride",
 "كود تجريبي {c} — {n}، والأجرة اللي تحت محسوبة بعد الخصم": "Trial code {c} — {n}, and the fare below already includes the discount",
 "كود خصم تجريبي (اختياري)": "Trial discount code (optional)",
 "الكود مش معروف في الأكواد التجريبية": "That code is not one of the trial codes",

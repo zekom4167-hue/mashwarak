@@ -147,7 +147,7 @@
       '</div>' +
       '<div class="coupon-row">' +
         (draft.coupon
-          ? '<span class="pill ok">' + esc(M.i18n.t('كود تجريبي {c} — {n}، والأجرة اللي تحت محسوبة بعد الخصم').replace('{c}', draft.coupon.code).replace('{n}', draft.coupon.note)) + '</span><button class="linkbtn" data-clear-coupon>شيل</button>'
+          ? '<span class="pill ok">' + esc(M.i18n.t('كود تجريبي {c} — {n}، والأجرة اللي تحت محسوبة بعد الخصم').replace('{c}', draft.coupon.code).replace('{n}', M.i18n.t(draft.coupon.note))) + '</span><button class="linkbtn" data-clear-coupon>شيل</button>'
           : '<input id="couponInput" placeholder="كود خصم تجريبي (اختياري)" autocomplete="off"><button class="btn ghost sm" id="couponBtn">تطبيق</button>') +
       '</div>' +
       '<div class="pay-row">' +
@@ -730,7 +730,7 @@
       st.draft.coupon = c;
       M.save(true);
       M.render(true);
-      M.toast(M.i18n.t('اتحسب {n} على الجهاز — الأجرة اللي تحت بعد الخصم').replace('{n}', c.note));
+      M.toast(M.i18n.t('اتحسب {n} على الجهاز — الأجرة اللي تحت بعد الخصم').replace('{n}', M.i18n.t(c.note)));
     }
     function pickMyLocation() {
       if (!navigator.geolocation) { M.toast('المتصفح مش بيدعم تحديد الموقع'); return; }
