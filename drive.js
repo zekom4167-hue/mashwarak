@@ -169,7 +169,8 @@
     if (!key || riderCache[key] !== undefined || riderPending[key]) return;
     if (!M.remote || !M.remote.enabled()) { riderCache[key] = null; return; }
     riderPending[key] = true;
-    M.remote.riderStats(key).then(function (st) {
+    /* key هنا رقم المشوار — الدالة على السيرفر بتجيب مفتاح الراكب من غير ما تكشفه */
+    (M.remote.riderStatsForRide || M.remote.riderStats)(key).then(function (st) {
       riderPending[key] = false;
       riderCache[key] = st;
       try { M.render(true); } catch (e) {}
@@ -255,7 +256,7 @@
       var pos0 = s.driver.pos;
       var distM = pos0 ? M.haversine(pos0, ride.pickup) : 0;
       var net = Math.round((ride.fare.total || 0) * 0.85);
-      loadRider(ride.riderKey);
+      loadRider(ride.remoteId);
       return html +
         '<div class="req">' +
           '<div class="req-head">' +
@@ -264,7 +265,7 @@
               '<small>' + (distM ? 'يبعد عنك ' + esc(M.kmText(distM)) + ' كم' : 'طلب من راكب على الشبكة') +
               (ride.code ? ' · كود <span dir="ltr">' + esc(ride.code) + '</span>' : '') + '</small>' +
               '<small style="color:#dbe6f3">' + esc(ride.rider_name || 'راكب مشوارك') + '</small>' +
-              (ride.riderKey ? '<small id="riderScore" style="color:#9db0c9">' + esc(riderLine(ride.riderKey)) + '</small>' : '') + '</div>' +
+              (ride.remoteId ? '<small id="riderScore" style="color:#9db0c9">' + esc(riderLine(ride.remoteId)) + '</small>' : '') + '</div>' +
           '</div>' +
           '<div class="route-line">' +
             '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div><div class="txt"><small>الركوب</small><b>' + esc(ride.pickup.label) + '</b></div></div>' +

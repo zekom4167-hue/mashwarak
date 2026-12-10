@@ -309,6 +309,16 @@
     }).catch(function () { return null; });
   }
 
+  /* نفس البيانات بس برقم المشوار — السائق عنده رقم المشوار ومش مفتاح جهاز الراكب */
+  function riderStatsForRide(rideId) {
+    if (!enabled || !rideId) return Promise.resolve(null);
+    return client.rpc('rider_stats_for_ride', { p_ride: rideId }).then(function (res) {
+      if (res.error || !res.data) return null;
+      var d = res.data || {};
+      return { trips: Number(d.trips) || 0, rated: Number(d.rated) || 0, avg: Number(d.avg) || 0 };
+    }).catch(function () { return null; });
+  }
+
   /* هل السائق موثّق؟ بيانات كاملة + 3 مشاوير خلصت + تقييم 4.5 أو أعلى */
   function isVerified(st, complete) {
     return !!(complete && st && st.trips >= 3 && st.avg >= 4.5);
@@ -438,6 +448,7 @@
     revokeShare: revokeShare,
     driverStats: driverStats,
     riderStats: riderStats,
+    riderStatsForRide: riderStatsForRide,
     isVerified: isVerified,
     verifyDriverForRide: verifyDriverForRide,
     opsSnapshot: opsSnapshot,
