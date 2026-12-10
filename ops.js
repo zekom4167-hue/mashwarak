@@ -84,6 +84,29 @@
         }).join('') + '</div>' : '<div class="empty">مفيش سائقين مسجّلين.</div>') +
         '</div>';
 
+      var u = (M.usage && M.usage()) || { opens: 0, days: {} };
+      var week = [];
+      for (var wi = 6; wi >= 0; wi--) {
+        var wd = new Date(); wd.setDate(wd.getDate() - wi);
+        var key = wd.getFullYear() + '-' + String(wd.getMonth() + 1).padStart(2, '0') + '-' + String(wd.getDate()).padStart(2, '0');
+        var rec = (u.days && u.days[key]) || { rides: 0 };
+        var loc = 'ar-EG';
+        try { if (M.i18n && M.i18n.lang() === 'en') loc = 'en-GB'; } catch (e) {}
+        week.push({ key: key, rides: Number(rec.rides) || 0, label: wd.toLocaleDateString(loc, { weekday: 'short' }) });
+      }
+      var maxRides = Math.max(1, Math.max.apply(null, week.map(function (w) { return w.rides; })));
+      var weekRides = week.reduce(function (a, w) { return a + w.rides; }, 0);
+      html += '<div class="card"><h2>استخدام التطبيق — على الجهاز ده</h2>' +
+        '<div class="ops-grid">' +
+          stat('مرات فتح التطبيق', String(Number(u.opens) || 0), 'من أول تثبيت') +
+          stat('طلبات آخر 7 أيام', String(weekRides), 'محسوبة محليًا') +
+        '</div>' +
+        '<div class="ubars">' + week.map(function (w) {
+          return '<div class="ubar"><i style="height:' + Math.round((w.rides / maxRides) * 44) + 'px"></i><small>' + esc(w.label) + '</small><b>' + w.rides + '</b></div>';
+        }).join('') + '</div>' +
+        '<p class="tiny">الأرقام دي من الجهاز نفسه — مش من السيرفر، ومفيش أي بيانات بتطلع بره.</p>' +
+        '</div>';
+
       html += '<div class="card"><h2>قاعدة التوثيق</h2>' +
         '<p class="tiny">السائق يظهر عليه «موثّق ✓» لما بياناته تكون كاملة (اسم + عربية + لوحة) ويكون خلّص 3 مشاوير على الأقل وتقييمه 4.5 أو أعلى. الأرقام دي بتتحسب من المشاوير نفسها، مش علامة يدوية.</p>' +
         '</div>' +

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.2.2';
+  var VERSION = '2.3.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -488,7 +488,8 @@
     views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
     clock: clock, dayText: dayText, todayISO: todayISO, toast: toast, connBadge: connBadge,
     canInstall: canInstall, installApp: installApp, isStandalone: isStandalone, applyUI: applyUI,
-    rideNotice: rideNotice,
+    rideNotice: rideNotice, WHATS_NEW: WHATS_NEW, cleanup: cleanup,
+    bumpRideCount: bumpRideCount, usage: function () { return state.usage || { opens: 0, days: {} }; },
     state: function () { return state; },
     setState: function (s) { state = s; },
     reload: function () { state = load(); },
@@ -597,7 +598,68 @@
     } catch (e) {}
   }
 
+  /* ---------- عدادات الاستخدام + تنظيف دوري ---------- */
+  var WHATS_NEW = [
+    { v: '2.3.0', ar: 'عدادات استخدام، تنظيم دوري للبيانات، ومشاركة أسهل', en: 'Usage counters, automatic data cleanup, easier sharing' },
+    { v: '2.2.0', ar: 'التطبيق بقى عربي وإنجليزي، وصفحة دعوة لصاحبك', en: 'Arabic and English, plus an invite page' },
+    { v: '2.1.0', ar: 'تكبير الخط، تباين أعلى، ونسخة احتياطية لبياناتك', en: 'Text size, high contrast and a backup file' }
+  ];
+  try { window.MSW.WHATS_NEW = WHATS_NEW; } catch (e) {}
+
+  function usageBox() {
+    if (!state.usage || typeof state.usage !== 'object') state.usage = { opens: 0, days: {} };
+    if (!state.usage.days || typeof state.usage.days !== 'object') state.usage.days = {};
+    return state.usage;
+  }
+
+  function bumpUsage() {
+    try {
+      var u = usageBox();
+      u.opens = (Number(u.opens) || 0) + 1;
+      var d = todayISO();
+      if (!u.days[d]) u.days[d] = { rides: 0 };
+      var keys = Object.keys(u.days).sort();
+      while (keys.length > 30) { delete u.days[keys.shift()]; }
+      save(true);
+    } catch (e) {}
+  }
+
+  function bumpRideCount() {
+    try {
+      var u = usageBox();
+      var d = todayISO();
+      u.days[d] = u.days[d] || { rides: 0 };
+      u.days[d].rides = (Number(u.days[d].rides) || 0) + 1;
+      save(true);
+    } catch (e) {}
+  }
+
+  function cleanup() {
+    var out = { trips: 0, reports: 0, ride: 0 };
+    try {
+      var yearAgo = Date.now() - 365 * 86400000;
+      var repAgo = Date.now() - 90 * 86400000;
+      var h = state.history || [];
+      var kept = h.filter(function (t) { return Number(t.finishedAt || t.createdAt || 0) >= yearAgo; });
+      out.trips = h.length - kept.length;
+      if (out.trips) state.history = kept;
+      if (state.reports && state.reports.length) {
+        var rk = state.reports.filter(function (r) { return Number(r.at || r.ts || 0) >= repAgo; });
+        out.reports = state.reports.length - rk.length;
+        if (out.reports) state.reports = rk;
+      }
+      var rd = state.ride;
+      if (rd && rd.status === 'searching' && Number(rd.createdAt || 0) < Date.now() - 30 * 60000) {
+        state.ride = null; out.ride = 1;
+      }
+      if (out.trips || out.reports || out.ride) save(true);
+      console.log('[mashwarak] cleanup', JSON.stringify(out));
+    } catch (e) {}
+  }
+
   function boot() {
+    cleanup();
+    bumpUsage();
     app = document.getElementById('app');
     var first = false;
     try {

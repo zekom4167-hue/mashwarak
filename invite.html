@@ -6,6 +6,20 @@
 <title>مشوارك — اعزم صاحبك · Mashwarak invite</title>
 <meta name="description" content="دعوة لمشوارك: تطبيق مشاوير مصري — تعرف الأجرة قبل ما تأكد وتتابع السائق على الخريطة. تصميم وتطوير محمد ماجد.">
 <meta name="theme-color" content="#0a1020">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mashwarak">
+<meta property="og:title" content="مشوارك Mashwarak — مشاويرك في مصر">
+<meta property="og:description" content="تطبيق مشاوير مصري: شوف الأجرة قبل ما تأكد، وتابع السائق على الخريطة. تصميم وتطوير محمد ماجد.">
+<meta property="og:url" content="https://zekom4167-hue.github.io/mashwarak/">
+<meta property="og:image" content="https://zekom4167-hue.github.io/mashwarak/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مشوارك Mashwarak — مشاويرك في مصر">
+<meta name="twitter:description" content="شوف الأجرة قبل ما تأكد، وتابع السائق على الخريطة. تصميم وتطوير محمد ماجد.">
+<meta name="twitter:image" content="https://zekom4167-hue.github.io/mashwarak/og-image.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap">
 <link rel="stylesheet" href="styles.css">
@@ -31,6 +45,7 @@
         <a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">ابعت على واتساب</a>
         <button class="btn ghost" id="copyBtn" type="button">انسخ الرسالة</button>
       </div>
+      <button class="btn ghost" id="shareBtn" type="button" style="margin-top:8px">شارك التطبيق</button>
       <a class="btn ghost" href="./index.html" style="margin-top:8px;display:block;text-align:center;text-decoration:none;padding:13px">افتح التطبيق</a>
     </div>
 
@@ -104,6 +119,16 @@
   }
   document.getElementById('copyBtn').addEventListener('click', function () { copy(arMsg, this); });
   document.getElementById('copyBtnEn').addEventListener('click', function () { copy(enMsg, this); });
+
+  var shareBtn = document.getElementById('shareBtn');
+  if (navigator.share) {
+    shareBtn.addEventListener('click', function () {
+      navigator.share({ title: 'مشوارك — Mashwarak', text: arMsg, url: appUrl }).catch(function () {});
+    });
+  } else {
+    shareBtn.textContent = 'انسخ الرسالة وابعتها';
+    shareBtn.addEventListener('click', function () { copy(arMsg, shareBtn); });
+  }
 })();
 </script>
 </body>

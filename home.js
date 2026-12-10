@@ -134,12 +134,20 @@
           var month = s.history.filter(function (t) { return Number(t.finishedAt || t.createdAt || 0) >= start.getTime(); });
           var spent = month.reduce(function (a, t) { return a + Number((t.fare && t.fare.total) || 0); }, 0);
           var km = month.reduce(function (a, t) { return a + Number(t.distanceM || 0); }, 0) / 1000;
+          var allSpent = s.history.reduce(function (a, t) { return a + Number((t.fare && t.fare.total) || 0); }, 0);
+          var allKm = s.history.reduce(function (a, t) { return a + Number(t.distanceM || 0); }, 0) / 1000;
           return '<div class="card month-card">' +
             '<div class="mc-h"><b>الشهر ده</b><small>من سجل الجهاز</small></div>' +
             '<div class="mc-row">' +
               '<div class="hs"><small>مشاوير</small><b>' + month.length + '</b></div>' +
               '<div class="hs"><small>مسافة</small><b>' + (km ? km.toFixed(1) : '0') + ' كم</b></div>' +
               '<div class="hs"><small>مصروف</small><b>' + money(spent) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+            '</div>' +
+            '<div class="mc-split"><span>الإجمالي من الأول</span></div>' +
+            '<div class="mc-row">' +
+              '<div class="hs"><small>كل المشاوير</small><b>' + s.history.length + '</b></div>' +
+              '<div class="hs"><small>كل المسافة</small><b>' + (allKm ? allKm.toFixed(1) : '0') + ' كم</b></div>' +
+              '<div class="hs"><small>كل المصروف</small><b>' + money(allSpent) + ' ' + esc(M.CURRENCY) + '</b></div>' +
             '</div>' +
           '</div>';
         })() +
@@ -351,6 +359,14 @@
             '• مفيش دفع فلوس ولا محفظة ولا تحويل للسائق.<br>' +
             '• مفيش تتبع حقيقي لسائق على الأرض ولا حساب اشتراك.' +
           '</p>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h2>الجديد في كل نسخة</h2>' +
+          (M.WHATS_NEW || []).map(function (w) {
+            var en = false;
+            try { en = !!(M.i18n && M.i18n.lang() === 'en'); } catch (e) {}
+            return '<div class="kv"><div><span>نسخة ' + esc(w.v) + '</span><b style="text-align:right">' + esc(en ? w.en : w.ar) + '</b></div></div>';
+          }).join('') +
         '</div>' +
         '<div class="card">' +
           '<h2>تثبيت التطبيق على الموبايل</h2>' +

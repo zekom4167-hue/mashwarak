@@ -811,3 +811,13 @@ html[dir="ltr"] .kv b{text-align:right}
 .inv-code{font-family:ui-monospace,monospace;font-weight:900;color:var(--accent);letter-spacing:1px}
 html[dir="ltr"] .support-row,html[dir="ltr"] .support-row span,html[dir="ltr"] .item .info,
 html[dir="ltr"] .break-row,html[dir="ltr"] .status-card{text-align:left}
+
+/* ===== 2.3.0: عدادات الاستخدام ===== */
+.mc-split{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-size:10.5px;color:var(--muted)}
+.mc-split:before,.mc-split:after{content:"";flex:1;height:1px;background:#24374f}
+.ubars{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:12px;padding:0 2px}
+.ubar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ubar i{display:block;width:100%;max-width:26px;min-height:3px;border-radius:6px 6px 3px 3px;
+  background:linear-gradient(180deg,#22d3a6,#12886f)}
+.ubar small{font-size:9.5px;color:var(--muted)}
+.ubar b{font-size:10.5px;font-weight:900}

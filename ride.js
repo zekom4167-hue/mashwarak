@@ -702,6 +702,7 @@
       };
       st.draft = null;
       window.__msCreating = true;
+      try { if (M.bumpRideCount) M.bumpRideCount(); } catch (e) {}
       M.save();
       M.render(true);
       if (M.remote && M.remote.enabled()) {
