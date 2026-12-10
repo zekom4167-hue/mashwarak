@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.8.7';
+  var VERSION = '2.8.8';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -503,7 +503,12 @@
   window.addEventListener('hashchange', function () { render(); });
 
   /* ---------- التصدير المشترك ---------- */
+  /* ترجمة نص متغيّر قبل ما يتحط على الشاشة */
+  function trText(s) { try { return (M_i18n_tr && M_i18n_tr(s)) || s; } catch (e) { return s; } }
+  function M_i18n_tr(s) { return (window.MSW && window.MSW.i18n && window.MSW.i18n.tr) ? window.MSW.i18n.tr(s) : s; }
+
   window.MSW = {
+    trText: trText,
     VERSION: VERSION, FARE_DEFAULTS: FARE_DEFAULTS, CURRENCY: CURRENCY, CAIRO: CAIRO, PLACES: PLACES,
     CLASSES: CLASSES, COUPONS: COUPONS, quote: quote, findCoupon: findCoupon, invoiceNo: invoiceNo,
     classOf: classOf,

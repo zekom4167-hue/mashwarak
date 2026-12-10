@@ -319,7 +319,7 @@
         var target = nt ? nt.point : ride.pickup;
         var dM = M.haversine(pos, target);
         var stTxt = node.querySelector('#stopTxt');
-        if (stTxt && nt && nt.kind === 'stop') stTxt.textContent = nt.label + ' · باقي ' + M.kmText(dM) + ' كم';
+        if (stTxt && nt && nt.kind === 'stop') stTxt.textContent = M.trText(nt.label + ' · باقي ' + M.kmText(dM) + ' كم');
         /* وصلت تلقائيًا لما يبقى قريب من نقطة الركوب */
         if (ride.status === 'accepted' && dM < 80 && !window.__msAutoArrived) {
           window.__msAutoArrived = true;
@@ -336,8 +336,8 @@
         }
         var e = node.querySelector('#dEta');
         var mins = Math.max(1, Math.round(M.etaSec(dM) / 60));
-        if (e && ride.status === 'accepted') e.textContent = 'باقي ' + M.kmText(dM) + ' كم لنقطة الركوب · ' + mins + ' دقيقة';
-        if (e && ride.status === 'started') e.textContent = 'باقي ' + M.kmText(dM) + ' كم للوصول · ' + mins + ' دقيقة';
+        if (e && ride.status === 'accepted') e.textContent = M.trText('باقي ' + M.kmText(dM) + ' كم لنقطة الركوب · ' + mins + ' دقيقة');
+        if (e && ride.status === 'started') e.textContent = M.trText('باقي ' + M.kmText(dM) + ' كم للوصول · ' + mins + ' دقيقة');
       } catch (err) {} };
       tick();
       window.__msTicker = setInterval(tick, 1000);
@@ -421,7 +421,7 @@
     var next = steps[Math.min(best + 1, steps.length - 1)] || steps[best];
     var t = node.querySelector('#navTxt'), dd = node.querySelector('#navDist'), ic = node.querySelector('#navIc');
     if (t) t.textContent = next.text;
-    if (dd) dd.textContent = 'بعد ' + M.kmText(bestD < 70 ? (next.distance || 0) : bestD) + ' كم · باقي ' + M.kmText(M.haversine(pos, target)) + ' كم';
+    if (dd) dd.textContent = M.trText('بعد ' + M.kmText(bestD < 70 ? (next.distance || 0) : bestD) + ' كم · باقي ' + M.kmText(M.haversine(pos, target)) + ' كم');
     if (ic) ic.textContent = navIcon(next.modifier);
   }
 

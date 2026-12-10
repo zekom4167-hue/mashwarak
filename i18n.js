@@ -61,6 +61,7 @@
 "اعزم": "Invite",
 "اعزم صاحبك": "Invite a friend",
 "افتح الرابط من متصفح كروم على الأندرويد، من القائمة اختار «إضافة إلى الشاشة الرئيسية»، وهيفتح زي التطبيق.": "Open the link in Chrome on Android, choose \"Add to Home screen\" from the menu, and it opens like an app.",
+"افتح في خرائط جوجل": "Open in Google Maps",
 "اقراها مرة واحدة وهنشيلها": "Read once and we will hide it",
 "اقفل الطلبات مؤقتًا": "Pause requests for a while",
 "الأجرة": "Fare",
@@ -409,6 +410,14 @@
 
   /* أنماط فيها أرقام أو أسماء بتتغيّر — مش بتتحفظ في القاموس */
   var RULES = [
+    [/^باقي ([\d.,]+) كم للوصول · ([\d]+) دقيقة$/, '$1 km to go · $2 min'],
+    [/^باقي ([\d.,]+) كم للوصول$/, '$1 km to go'],
+    [/^باقي ([\d.,]+) كم لنقطة الركوب · ([\d]+) دقيقة$/, '$1 km to the pickup · $2 min'],
+    [/^باقي ([\d.,]+) كم لنقطة الركوب$/, '$1 km to the pickup'],
+    [/^بعد ([\d.,]+) كم · باقي ([\d.,]+) كم$/, 'In $1 km · $2 km left'],
+    [/^واصل خلال ([\d]+) دقيقة · باقي ([\d.,]+) كم$/, 'Arriving in $1 min · $2 km left'],
+    [/^([\d.,]+) كم · ([\d]+) دقيقة · (.+)$/, '$1 km · $2 min · $3'],
+    [/^([\d.,]+) كم · ([\d]+) دقيقة$/, '$1 km · $2 min'],
     [/^الراكب:\s*(.*)$/, function (m, name) { return name ? 'Rider: ' + name : 'Rider:'; }],
     [/^ميل بسيط يمين على (.+)$/, 'Slight right onto $1'],
     [/^ميل بسيط شمال على (.+)$/, 'Slight left onto $1'],

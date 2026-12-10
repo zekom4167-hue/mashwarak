@@ -285,8 +285,8 @@
     if (fill && prog) fill.style.width = Math.round(prog.frac * 100) + '%';
     if (tEl) {
       if (ride.status === 'arrived') tEl.textContent = 'مستنيك في نقطة الركوب';
-      else if (ride.status === 'started') tEl.textContent = 'باقي ' + M.kmText(dM) + ' كم للوصول';
-      else tEl.textContent = 'واصل خلال ' + Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة · باقي ' + M.kmText(dM) + ' كم';
+      else if (ride.status === 'started') tEl.textContent = M.trText('باقي ' + M.kmText(dM) + ' كم للوصول');
+      else tEl.textContent = M.trText('واصل خلال ' + Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة · باقي ' + M.kmText(dM) + ' كم');
     }
   }
 
