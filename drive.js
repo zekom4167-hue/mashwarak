@@ -257,6 +257,12 @@
             '</div>'
           : '') +
         '<a class="btn ghost sm" id="gmapBtn" href="#" target="_blank" rel="noopener" style="margin-top:8px">افتح في خرائط جوجل</a>' +
+        (ride.status === 'started' && (ride.stops || []).length < 3
+          ? '<button class="linkbtn" id="addStopBtn" style="margin-top:8px">+ محطة في الطريق</button>' + ''
+          : '') +
+        (ride.stopAddFailed
+          ? '<div class="nav-card" style="border-color:#7a3a3a"><div class="nav-ic">!</div><div class="grow"><b>المحطة ما اتضافتش على السيرفر</b><small>الراكب مش شايفها لسه</small></div><button class="btn sm" id="addStopRetry" style="width:auto;padding:8px 12px">أعد المحاولة</button></div>'
+          : '') +
         '<button class="linkbtn" id="reportBtn" style="margin-top:8px">بلّغ عن مشكلة</button>' +
         (ride.status === 'started' ? '<button class="linkbtn" id="extrasBtn" style="margin-top:8px">مصاريف إضافية (كوبري/انتظار)</button>' : '') +
         btn +
@@ -410,6 +416,72 @@
     }
     return { point: ride.dropoff, label: ride.dropoff.label, kind: 'dropoff' };
   }
+  /* ---------- إضافة محطة والسواق ماشي ---------- */
+  function addStopToRide(ride, stop) {
+    if (!ride || !ride.remoteId || !stop) return;
+    var key = ride.id;
+    M.remote.addStop(ride.remoteId, stop).then(function (r) {
+      var st = M.state();
+      if (!st.ride || st.ride.id !== key) return;
+      if (r && r.ok && r.stops) {
+        st.ride.stops = r.stops;
+        st.ride.stopAddFailed = false;
+        st.ride.pendingStop = null;
+        M.save(true);
+        buildTripRoute(st.ride, st.driver.pos).then(function (t) {
+          var s2 = M.state();
+          if (!s2.ride || s2.ride.id !== key) return;
+          if (t) { s2.ride.tripGeo = t.geo; s2.ride.tripDur = Math.min(180000, Math.max(90000, t.durationS * 1000)); }
+          M.save(true); M.render(true);
+        });
+        M.render(true);
+        M.toast('المحطة اتضافت — الراكب شايفها');
+      } else {
+        st.ride.stopAddFailed = true;
+        st.ride.pendingStop = stop;
+        M.save(true); M.render(true);
+        M.toast('المحطة ما اتضافتش على السيرفر — جرّب تاني');
+      }
+    });
+  }
+
+  function openAddStop(ride) {
+    var modal = M.el('<div class="modal"><div class="panel">' +
+      '<div class="head"><b>ضيف محطة في الطريق</b><button class="icon-btn" id="closeAddStop">✕</button></div>' +
+      '<div style="padding:0 14px 14px">' +
+        '<input id="addStopQ" autocomplete="off" placeholder="اكتب اسم المكان" style="width:100%;padding:11px;border-radius:13px;background:#0e1a2b;border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:13px">' +
+        '<div id="addStopRes" class="results" style="margin-top:10px"></div>' +
+        '<p class="tiny" style="margin-top:8px">المحطة بتتحفظ على السيرفر، والراكب بيشوفها على طول.</p>' +
+      '</div></div></div>');
+    document.getElementById('app').appendChild(modal);
+    var tmr = null, seq = 0;
+    function paint(list) {
+      var box = modal.querySelector('#addStopRes');
+      if (!list || !list.length) { box.innerHTML = '<div class="empty">مفيش نتايج</div>'; return; }
+      box.innerHTML = list.map(function (p) {
+        return '<button data-lat="' + p.lat + '" data-lng="' + p.lng + '" data-label="' + M.esc(p.label) + '"><b>' + M.esc(p.label) + '</b><small>' + M.esc(p.area || '') + '</small></button>';
+      }).join('');
+    }
+    modal.addEventListener('input', function (e) {
+      if (!e.target.closest('#addStopQ')) return;
+      var q = e.target.value.trim();
+      clearTimeout(tmr);
+      if (q.length < 3) return;
+      var my = ++seq;
+      tmr = setTimeout(function () {
+        M.geocode(q).then(function (list) { if (my === seq) paint(list || []); }).catch(function () {});
+      }, 450);
+    });
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('#closeAddStop')) { modal.remove(); return; }
+      var b = e.target.closest('[data-lat]');
+      if (!b) return;
+      var stop = { label: b.getAttribute('data-label'), lat: parseFloat(b.getAttribute('data-lat')), lng: parseFloat(b.getAttribute('data-lng')) };
+      modal.remove();
+      addStopToRide(ride, stop);
+    });
+  }
+
   /* مسار المشوار بيمشي على المحطات بالترتيب: من نقطة الركوب لكل محطة وبعدين الوصول */
   function buildTripRoute(ride, from) {
     if (!ride) return Promise.resolve(null);
@@ -933,6 +1005,16 @@
         } else {
           M.toast('تمام، وصلت المحطة — بنكمل');
         }
+        return;
+      }
+      if (e.target.closest('#addStopBtn')) {
+        var rsA = M.state().ride;
+        if (rsA) openAddStop(rsA);
+        return;
+      }
+      if (e.target.closest('#addStopRetry')) {
+        var rsB = M.state().ride;
+        if (rsB && rsB.pendingStop) addStopToRide(rsB, rsB.pendingStop);
         return;
       }
       if (e.target.closest('#stopRetryBtn')) {

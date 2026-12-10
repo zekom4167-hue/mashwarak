@@ -519,6 +519,17 @@
     return rpcGuard('set_stop_idx', { p_ride: remoteId, p_idx: idx }, null);
   }
 
+  /* السواق بيضيف محطة وهو ماشي — السيرفر هو اللي بيضيفها وبيرجّع القايمة */
+  function addStop(remoteId, stop) {
+    if (!enabled || !remoteId || !stop) return Promise.resolve({ ok: false, reason: 'offline' });
+    return client.rpc('add_ride_stop', { p_ride: remoteId, p_stop: stop }).then(function (res) {
+      if (res.error) { markFail(); return { ok: false, reason: res.error.message || 'rpc_error' }; }
+      markOk();
+      var d = res.data || {};
+      return { ok: !!d.ok, reason: d.reason || '', stops: d.stops || null };
+    }).catch(function (e) { markFail(); return { ok: false, reason: String((e && e.message) || e) }; });
+  }
+
   function driverCancelRide(remoteId, reason) {
     return rpcGuard('driver_cancel_ride', { p_ride: remoteId, p_reason: reason || null }, null);
   }
@@ -552,6 +563,7 @@
     driverCancelRide: driverCancelRide,
     setRideExtras: setRideExtras,
     setStopIdx: setStopIdx,
+    addStop: addStop,
     pingLocation: pingLocation,
     cancelRide: cancelRide,
     getRide: getRide,
@@ -585,6 +597,7 @@
     driverCancelRide: gate(driverCancelRide, { ok: false, reason: 'auth' }),
     setRideExtras: gate(setRideExtras, { ok: false, reason: 'auth' }),
     setStopIdx: gate(setStopIdx, { ok: false, reason: 'auth' }),
+    addStop: gate(addStop, { ok: false, reason: 'auth' }),
     pingLocation: gate(pingLocation, { ok: false, reason: 'auth' }),
     cancelRide: gate(cancelRide, null),
     getRide: gate(getRide, null),

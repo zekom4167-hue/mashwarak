@@ -682,6 +682,8 @@ details.det .lines{margin-top:8px;padding-top:8px}
 .stop-marker{width:22px;height:22px;border-radius:50%;background:#ffd166;color:#08121f;font-size:11px;
   font-weight:900;display:grid;place-items:center;border:2px solid #08121f;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .dotmark.stop{background:#ffd166}
+.stop-marker.passed{background:#2b3f56;color:#8fa6bd;border-color:#0b1622;box-shadow:none;opacity:.85}
+.stop-marker.passed::after{content:"";}
 
 /* دفعة 4: كروت مقارنة الفئات + تفصيل الأجرة */
 .ccards{display:flex;flex-direction:column;gap:8px;margin-top:2px}

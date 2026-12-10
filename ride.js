@@ -335,12 +335,14 @@
     if (p) L.marker([p.lat, p.lng], { icon: M.pinIcon('pick') }).addTo(map);
     if (d) L.marker([d.lat, d.lng], { icon: M.pinIcon('dest') }).addTo(map);
     var stopList = (ride && ride.stops) || (draft && draft.stops) || [];
+    var passedCount = (ride && ride.status === 'started') ? (ride.stopIdx || 0) : 0;
     stopList.forEach(function (sp, i) {
       if (!sp) return;
+      var passed = i < passedCount;
       L.marker([sp.lat, sp.lng], {
         icon: L.divIcon({
           className: '',
-          html: '<div class="stop-marker">' + (i + 1) + '</div>',
+          html: '<div class="stop-marker' + (passed ? ' passed' : '') + '">' + (passed ? '✓' : (i + 1)) + '</div>',
           iconSize: [22, 22], iconAnchor: [11, 11]
         })
       }).addTo(map);
@@ -841,11 +843,12 @@
         var prevStatus = s3.ride.status;
         var prevDriver = (s3.ride.driver || {}).name;
         var prevStop = s3.ride.stopIdx || 0;
+        var prevStops = (s3.ride.stops || []).length;
         s3.ride = merged;
         rememberFinished(merged);
         M.save(true);
         /* لو اللي وصل موقع السائق بس، الخريطة بتتحدّث من التيكر — مفيش داعي نرندر الشاشة كلها */
-        if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name || prevStop !== (merged.stopIdx || 0)) M.render(true);
+        if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name || prevStop !== (merged.stopIdx || 0) || prevStops !== (merged.stops || []).length) M.render(true);
         if (merged.status === 'searching' && merged.driverCancelReason && prevStatus && prevStatus !== 'searching') {
           M.toast('السائق اعتذر عن المشوار — بندوّر على سائق تاني');
         } else {
