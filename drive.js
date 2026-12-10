@@ -870,7 +870,7 @@
         if (r.status !== 'finished') return;
         var at = r.finished_at ? new Date(r.finished_at) : new Date(r.created_at);
         if (at.toDateString() !== today) return;
-        sum += M.fareFinal(r.fare);
+        sum += M.fareFinal(r.fare) + Number((r.fare && r.fare.tip) || 0);
         n++;
       });
       var b = document.getElementById('srvEarn');
