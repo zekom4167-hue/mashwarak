@@ -27,27 +27,34 @@ async function pickResult(page, text) {
   await sleep(1200);
 }
 
-async function pick(page, which, text) {
+async function pick(page, which, text, idx) {
   await page.evaluate((w) => document.querySelector('[data-pick="' + w + '"]').click(), which);
-  await pickResult(page, text);
+  if (text) { await pickResult(page, text); return; }
+  await page.waitForSelector('.results button[data-lat]', { timeout: 30000 });
+  await page.evaluate((i) => {
+    const all = document.querySelectorAll('.results button[data-lat]');
+    (all[Math.min(i, all.length - 1)] || all[0]).click();
+  }, idx || 0);
+  await sleep(1500);
 }
 
 (async () => {
   const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new',
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
+    const lang = process.env.LANGX || 'ar';
     const rider = await boot(browser, '#/home', { latitude: 30.0444, longitude: 31.2357, accuracy: 20 });
     const driver = await boot(browser, '#/drive', { latitude: 30.0550, longitude: 31.2420, accuracy: 12 });
     await driver.evaluate(() => document.querySelector('#onlineSwitch').click());
     await sleep(2500);
     await rider.evaluate(() => { location.hash = '#/ride'; });
     await sleep(2000);
-    await pick(rider, 'pickup', 'التحرير');
-    await pick(rider, 'dropoff', 'مدينة نصر');
+    await pick(rider, 'pickup', lang === 'en' ? '' : 'التحرير', 0);
+    await pick(rider, 'dropoff', lang === 'en' ? '' : 'مدينة نصر', 3);
     /* محطة في الطريق */
     await rider.evaluate(() => { const b = document.querySelector('[data-addstop]'); if (b) b.click(); });
     await sleep(1200);
-    await pickResult(rider, 'المعادي');
+    if (process.env.LANGX === 'en') { await rider.waitForSelector('.results button[data-lat]', { timeout: 30000 }); await rider.evaluate(() => { const a = document.querySelectorAll('.results button[data-lat]'); (a[2] || a[0]).click(); }); await sleep(1500); } else { await pickResult(rider, 'المعادي'); }
     const draft = await rider.evaluate(() => {
       const d = window.MSW.state().draft || {};
       return { stops: (d.stops || []).map((s) => s.label), km: d.distanceM };

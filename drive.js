@@ -782,6 +782,7 @@
       }
     });
     document.body.appendChild(modal);
+    if (M.i18n && M.i18n.apply) { try { M.i18n.apply(modal); } catch (e) {} }
     setTimeout(function () { try { modal.querySelector('#startCode').focus(); } catch (e) {} }, 120);
   }
 
