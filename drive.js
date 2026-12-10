@@ -194,7 +194,8 @@
         '<button class="switch ' + (s.driver.online ? 'on' : '') + '" id="onlineSwitch" aria-label="تبديل الاتاحة"><i></i></button>' +
       '</div>' +
       '<div class="driver-self">' +
-        '<div class="ds-info"><b>' + esc(s.driver.name) + '</b><small>' + esc(s.driver.car || 'من غير عربية مسجّلة') + ' · ' + esc(s.driver.plate || '—') + '</small></div>' +
+        '<div class="ds-info"><b>' + esc(s.driver.name) + '</b><small>' + esc(s.driver.car || 'من غير عربية مسجّلة') + ' · ' + esc(s.driver.plate || '—') + '</small>' +
+        '<small class="ver-note">حالة التوثيق: غير موثّق — التحقق من الهوية والرخصة مطلوب قبل استقبال ركاب حقيقيين</small></div>' +
         '<button class="btn ghost sm" id="editDriver">تعديل بياناتي</button>' +
       '</div>' +
       '<div class="driver-self" style="margin-top:8px"><div class="ds-info"><b>الفئات اللي بتقبلها</b><small>الطلبات من فئة مقفولة مش هتظهرلك</small></div></div>' +

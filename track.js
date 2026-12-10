@@ -20,7 +20,10 @@
 
   /* لينك المتابعة: نفس التطبيق، صفحة قراءة فقط للمشوار ده */
   function shareLink(ride) {
-    return ride && ride.remoteId ? baseUrl() + '#/t/' + ride.remoteId : '';
+    if (!ride || !ride.remoteId) return '';
+    /* لينك بيفتح لوحده من غير التطبيق — صفحة قراءة فقط */
+    var base = location.origin + location.pathname.replace(/index\.html$/, '');
+    return base + 'track.html?id=' + encodeURIComponent(ride.remoteId);
   }
   M.shareLink = shareLink;
 

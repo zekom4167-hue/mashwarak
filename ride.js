@@ -222,7 +222,9 @@
         ' <span class="badge-demo" id="drvBadge">تجريبي</span>' +
         ((M.state().favDrivers || []).some(function (f) { return f.name === d.name && f.plate === d.plate; }) ? ' <span class="cbadge">مفضل ★</span>' : '') + '</b>' +
         '<small>' + esc(d.car || '—') + (d.plate ? ' · ' + esc(d.plate) : '') + '</small>' +
-        '<small>' + esc(ride.fare.classLabel) + ' · <span id="etaText">' + etaText(ride) + '</span></small></div>' +
+        '<small>' + esc(ride.fare.classLabel) + ' · <span id="etaText">' + etaText(ride) + '</span></small>' +
+        (d.verified ? '<small class="ver-note ok">موثّق ✓ — الهوية والرخصة اتأكدت</small>'
+                    : '<small class="ver-note">غير موثّق — بيانات تجريبية، مفيش تحقق هوية لسه</small>') + '</div>' +
         '<div class="plate">' + esc(d.plate || '—') + '</div>' +
       '</div>' +
       '<div class="live-row">' +
@@ -622,7 +624,7 @@
       }
       if (e.target.closest('#receiptBtn')) { var rr = M.state().ride; if (rr) location.href = 'receipt.html?id=' + encodeURIComponent(rr.id) + (String(localStorage.getItem('mashwarak.lang.v1')||'ar')==='en' ? '&lang=en' : ''); return; }
       if (e.target.closest('#reqBtn')) { requestRide(); return; }
-      if (e.target.closest('#cancelBtn')) { cancelRide(); return; }
+      if (e.target.closest('#cancelBtn')) { openCancelSheet(); return; }
       if (e.target.closest('#doneBtn')) { var s3 = M.state(); s3.ride = null; s3.draft = null; M.save(); M.go('home'); return; }
       var inv = e.target.closest('[data-invoice]');
       if (inv) { M.go('invoice?id=' + inv.getAttribute('data-invoice')); return; }
@@ -770,8 +772,44 @@
         M.rideNotice(prevStatus, merged.status);
       });
     }
-    function cancelRide() {
+    var CANCEL_REASONS = ['السائق بيتأخر', 'غيّرت رأيي', 'لقيت مشوار تاني', 'السائق طلب إلغاء', 'حاجة تانية'];
+
+    function openCancelSheet() {
+      var modal = el('<div class="modal"><div class="panel">' +
+        '<div class="head"><b>إلغاء المشوار</b><button class="icon-btn" id="closeCancel" aria-label="إغلاق">✕</button></div>' +
+        '<div class="results" style="padding:0 14px 14px">' +
+          '<p class="tiny" style="margin:6px 0 10px">قولنا السبب — بيساعدنا نظبط الخدمة، وبيتحفظ عندك بس.</p>' +
+          '<div class="chips" id="cancelChips" style="display:flex;flex-wrap:wrap;gap:7px">' +
+            CANCEL_REASONS.map(function (c, i) { return '<button class="chip ' + (i === 0 ? 'on' : '') + '" data-creason="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') +
+          '</div>' +
+          '<div class="btn-row" style="margin-top:14px"><button class="btn ghost" id="cancelKeep">رجوع</button>' +
+          '<button class="btn danger" id="cancelDo">إلغاء المشوار</button></div>' +
+        '</div></div></div>');
+      document.getElementById('app').appendChild(modal);
+      var picked = CANCEL_REASONS[0];
+      modal.addEventListener('click', function (e) {
+        if (e.target.closest('#closeCancel') || e.target.closest('#cancelKeep')) { modal.remove(); return; }
+        var c = e.target.closest('[data-creason]');
+        if (c) {
+          picked = c.getAttribute('data-creason');
+          modal.querySelectorAll('[data-creason]').forEach(function (b) { b.classList.remove('on'); });
+          c.classList.add('on');
+          return;
+        }
+        if (e.target.closest('#cancelDo')) {
+          modal.remove();
+          cancelRide(picked);
+        }
+      });
+    }
+
+    function cancelRide(reason) {
       var st = M.state(), r = st.ride;
+      if (reason) {
+        st.reports = st.reports || [];
+        st.reports.unshift({ kind: 'cancel', reason: reason, code: (r && (r.invoice || r.code)) || '', at: Date.now() });
+        st.reports = st.reports.slice(0, 50);
+      }
       /* الإلغاء لازم يوصل للسيرفر — من غيره الطلب يفضل ظاهر للسواقين */
       if (r && r.remoteId && M.remote && M.remote.enabled()) M.remote.cancelRide(r.remoteId);
       st.ride = null; st.draft = null;

@@ -170,6 +170,18 @@
           '</div>';
         })() +
         (function () {
+          var last = (s.history || [])[0];
+          if (!last || !last.pickup || last.pickup.lat == null || !last.dropoff || last.dropoff.lat == null) return '';
+          return '<div class="card book-card" style="padding:10px 14px">' +
+            '<div class="mc-h"><b>آخر مشوار</b><small>بضغطة واحدة من غير ما تكتب عناوين</small></div>' +
+            '<div class="book-row">' +
+              '<span class="grow"><b>' + esc(last.pickup.label) + ' ← ' + esc(last.dropoff.label) + '</b><small>' +
+                esc(last.driver && last.driver.name ? last.driver.name : '') + '</small></span>' +
+              '<button class="mini" data-last="1">اطلب زي آخر مشوار</button>' +
+            '</div>' +
+          '</div>';
+        })() +
+        (function () {
           var favs = s.favDrivers || [];
           if (!favs.length) return '';
           return '<div class="card book-card" style="padding:10px 14px">' +
@@ -214,6 +226,16 @@
       '</div>');
     node.addEventListener('click', function (e) {
       if (e.target.closest('#inviteBtn')) { location.href = inviteHref(); return; }
+      var lastBtn = e.target.closest('[data-last]');
+      if (lastBtn) {
+        var stL = M.state();
+        var last = (stL.history || [])[0];
+        if (!last || !last.pickup || last.pickup.lat == null || !last.dropoff || last.dropoff.lat == null) { M.toast('مفيش مشوار قديم كامل على الجهاز'); return; }
+        stL.draft = { pickup: last.pickup, dropoff: last.dropoff, when: 0 };
+        M.save(true);
+        M.go('ride');
+        return;
+      }
       var fav = e.target.closest('[data-fav]');
       if (fav) {
         var stF = M.state();
