@@ -141,7 +141,7 @@
     var modal = el('<div class="modal"><div class="panel">' +
       '<div class="head"><b>بلّغ عن مشكلة</b><button class="icon-btn" id="closeRep">✕</button></div>' +
       '<div class="results" style="padding:0 14px 14px">' +
-        '<p class="tiny" style="margin:6px 0 10px">قول ايه اللي حصل. البلاغ بيتحفظ عندك وبيتبعت لمشوارك على واتساب بضغطة.</p>' +
+        '<p class="tiny" style="margin:6px 0 10px">قول ايه اللي حصل. البلاغ بيتحفظ عندك وبيتبعت لمشوارك على الإيميل بضغطة.</p>' +
         '<div class="chips" id="repChips" style="display:flex;flex-wrap:wrap;gap:7px">' +
           REASONS.map(function (r, i) { return '<button class="chip ' + (i === 0 ? 'on' : '') + '" data-reason="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') +
         '</div>' +
