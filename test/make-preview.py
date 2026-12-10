@@ -8,6 +8,8 @@ OUT = os.path.join(ROOT, 'preview')
 
 COPY = ['app.js', 'sync.js', 'home.js', 'ride.js', 'drive.js', 'extra.js',
         'track.js', 'ops.js', 'i18n.js', 'styles.css', 'icon.svg',
+        'favicon-32.png', 'icon-192.png', 'icon-512.png', 'maskable-icon-512.png',
+        'apple-touch-icon-180.png',
         'track.html', 'receipt.html', 'invite.html']
 
 OLD_SETDRIVER = """  function setDriver(d) {
