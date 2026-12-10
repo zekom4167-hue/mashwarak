@@ -49,8 +49,9 @@ async function boot(browser, lang, hash, geo) {
     await sleep(3000);
     await driver.waitForSelector('#acceptBtn', { timeout: 30000 });
     await driver.evaluate(() => document.querySelector('#acceptBtn').click());
-    await sleep(2200);
-    const t2 = await rider.evaluate(() => { const n = document.querySelector('.toast, .flash'); return n ? n.innerText.trim() : null; });
+    try { await rider.waitForSelector('#rideNotice', { timeout: 25000 }); } catch (e) { console.log('notice timeout'); }
+    await sleep(400);
+    const t2 = await rider.evaluate(() => { const n = document.querySelector('.ridenotice, .toast, .flash'); return n ? n.innerText.trim() : null; });
     console.log('TOAST_ACCEPT_EN: ' + JSON.stringify(t2));
     await rider.screenshot({ path: OUT + '/02-rider-accept-toast-en.png' });
   } catch (e) { console.log('toast-check failed: ' + e.message.slice(0, 200)); process.exitCode = 1; }
