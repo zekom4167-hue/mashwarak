@@ -127,7 +127,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     var lbl = x.k === 'toll' ? T.toll : (x.k === 'wait' ? T.wait : T.extra);
     lines += '<div class="row"><span>' + T.extra + ' — ' + lbl + '</span><b>' + money(x.amount) + ' ' + T.cur + '</b></div>';
   });
-  var grand = Math.round((Number(f.total) || 0) + exTotal);
+  var grand = Math.round((Number(f.total) || 0) + exTotal + (Number(trip.tip) || 0));
 
   var d = trip.driver || {};
   var code = trip.invoice || trip.code || ('MW-' + String(trip.id || '').slice(-6).toUpperCase());

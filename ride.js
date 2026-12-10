@@ -673,6 +673,7 @@
         var s5 = M.state();
         if (s5.ride) {
           s5.ride.tip = parseFloat(tipBtn.getAttribute('data-tip')) || 0;
+          (s5.history || []).forEach(function (h) { if (h.id === s5.ride.id) h.tip = s5.ride.tip; });
           M.save();
           if (s5.ride.remoteId && M.remote && M.remote.enabled()) {
             var fare5 = Object.assign({}, s5.ride.fare, { tip: s5.ride.tip });
