@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.6.1';
+  var VERSION = '2.7.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {

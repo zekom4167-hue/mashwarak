@@ -840,3 +840,8 @@ a.again{display:inline-block;text-decoration:none;color:var(--accent);font-size:
 .ver-note.ok{color:var(--accent)}
 #cancelChips .chip{flex:0 0 auto;width:auto}
 .modal .chips .chip{flex:0 0 auto}
+.tour-line{font-size:11.5px;line-height:1.8;color:#c6d5e6;padding:6px 0;border-top:1px solid #1c2c40}
+.tour-line:first-of-type{border-top:0}
+.tour-line b{color:var(--text)}
+.tour-line.ok b{color:var(--accent)}
+.tour-line.warn b{color:var(--amber)}

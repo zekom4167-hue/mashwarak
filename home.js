@@ -170,6 +170,16 @@
           '</div>';
         })() +
         (function () {
+          if (s.ui && s.ui.tourDone) return '';
+          return '<div class="card tour-card" style="padding:14px">' +
+            '<div class="mc-h"><b>قبل ما تبدأ — إيه الحقيقي وإيه التجريبي</b><small>اقراها مرة واحدة وهنشيلها</small></div>' +
+            '<div class="tour-line ok"><b>حقيقي:</b> الخريطة والمسارات (OpenStreetMap + OSRM)، حساب الأجرة، الطلبات اللي بتتزامن بين جهازين على السيرفر، متابعة الموقع، لينك مشاركة المشوار، والإيصال.</div>' +
+            '<div class="tour-line warn"><b>تجريبي:</b> مفيش سائقين حقيقيين مسجلين لسه، السائق اللي بيظهر مكتوب عليه «تجريبي»، ومحفظة الفلوس وهمية — الدفع كاش بينك وبين السائق.</div>' +
+            '<div class="tour-line"><b>لسه مش موجود:</b> حسابات برقم موبايل، تحقق هوية للسائقين، ودفع أونلاين.</div>' +
+            '<button class="btn soft" id="tourDone" style="margin-top:10px">تمام، فهمت</button>' +
+          '</div>';
+        })() +
+        (function () {
           var last = (s.history || [])[0];
           if (!last || !last.pickup || last.pickup.lat == null || !last.dropoff || last.dropoff.lat == null) return '';
           return '<div class="card book-card" style="padding:10px 14px">' +
@@ -226,6 +236,13 @@
       '</div>');
     node.addEventListener('click', function (e) {
       if (e.target.closest('#inviteBtn')) { location.href = inviteHref(); return; }
+      if (e.target.closest('#tourDone')) {
+        var stT = M.state();
+        stT.ui = stT.ui || {};
+        stT.ui.tourDone = true;
+        M.save(true); M.render();
+        return;
+      }
       var lastBtn = e.target.closest('[data-last]');
       if (lastBtn) {
         var stL = M.state();

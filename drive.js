@@ -81,6 +81,12 @@
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>أرباح مسجّلة على السيرفر</span><b id="srvEarn">—</b></div>' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>حالة المحفظة</span><b>' + (s.driver.online ? 'شغّال' : 'واقف') + '</b></div>' +
       '</div>' +
+      '<div class="lines" style="margin-top:8px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>الكاش اللي معاك النهارده</span><b>' + money(today.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>عمولة مشوارك 15%</span><b>' + money(Math.round(today.total * 0.15)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent)"><span>صافي اللي يفضل معاك (85%)</span><b>' + money(Math.round(today.total * 0.85)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+      '</div>' +
+      '<p class="tiny" style="margin-top:8px">الأرقام دي حساب توضيحي للأرباح. في النسخة التجريبية مفيش فلوس بتتحول ولا عمولة بتتخصم فعليًا — الدفع كاش بينك وبين الراكب.</p>' +
       weeklyCard(s) +
       ratingsCard(s) +
       (list.length ? '<div class="hist" style="margin-top:12px">' + list.slice().reverse().slice(0, 4).map(function (r) {

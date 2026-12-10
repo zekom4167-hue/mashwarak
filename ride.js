@@ -71,8 +71,15 @@
         '<span class="edit">' + (d ? 'تعديل' : 'اختار') + '</span>' +
       '</button>';
 
+    function lastTripBtn() {
+      var lastTrip = (M.state().history || [])[0];
+      if (!lastTrip || !lastTrip.pickup || lastTrip.pickup.lat == null || !lastTrip.dropoff || lastTrip.dropoff.lat == null) return '';
+      return '<button class="linkbtn" data-lastride="1" style="margin-top:6px"><span>اطلب زي آخر مشوار</span> (' +
+        esc(lastTrip.pickup.label) + ' ← ' + esc(lastTrip.dropoff.label) + ')</button>';
+    }
+
     if (!p || !d) {
-      html += '<p class="tiny" style="margin:6px 0 0">اختار نقطة الركوب ومكان الوصول، وهنحسب لك الأجرة قبل ما تأكد.</p>';
+      html += '<p class="tiny" style="margin:6px 0 0">اختار نقطة الركوب ومكان الوصول، وهنحسب لك الأجرة قبل ما تأكد.</p>' + lastTripBtn();
       return html;
     }
 
@@ -131,6 +138,7 @@
       '<div class="fare" style="margin-top:10px">' +
         '<div class="total"><span>الأجرة المتوقعة · ' + esc(q.classLabel) + '</span><b>' + money(q.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="quick"><span>' + esc(M.kmText(draft.distanceM)) + ' كم على الطريق</span><span>·</span><span>' + esc(M.minText(draft.durationS)) + ' دقيقة</span>' +
+        ((draft.stops && draft.stops.length) ? '<span class="ok">· شامل ' + draft.stops.length + ' محطة في الطريق</span>' : '') +
         (q.discount ? '<span class="ok">· وفّرت ' + money(q.discount) + '</span>' : '') + '</div>' +
         '<button class="linkbtn" id="fareDetails" style="margin-top:8px">تفاصيل الأجرة — من الأساسي للكيلو للدقيقة</button>' +
       '</div>' +
@@ -146,6 +154,8 @@
       '<button class="linkbtn" id="savePlace" style="margin-top:6px">أضف «' + esc(d.label) + '» لأماكني المحفوظة</button>' +
       '<div class="cta"><button class="btn" id="reqBtn">اطلب المشوار</button></div>';
     html += stopsHtml + addStop + whenHtml + sv;
+    /* اختصار: نفس آخر مشوار من غير كتابة عناوين */
+    html += lastTripBtn();
     return html;
   }
 
@@ -551,6 +561,16 @@
             M.save(true); M.render(true);
           });
         }
+        return;
+      }
+      var lr = e.target.closest('[data-lastride]');
+      if (lr) {
+        var stLR = M.state(), lastLR = (stLR.history || [])[0];
+        if (!lastLR || !lastLR.pickup || lastLR.pickup.lat == null || !lastLR.dropoff || lastLR.dropoff.lat == null) { M.toast('مفيش مشوار قديم كامل على الجهاز'); return; }
+        stLR.draft = { pickup: lastLR.pickup, dropoff: lastLR.dropoff, when: 0, stops: [] };
+        M.save(true); M.render(true);
+        setPoint('dropoff', lastLR.dropoff);
+        M.toast('جهزنا نفس المشوار — راجع الأجرة واطلب');
         return;
       }
       var rb = e.target.closest('[data-repeat]');

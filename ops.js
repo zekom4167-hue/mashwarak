@@ -85,7 +85,7 @@
           var verified = M.remote.isVerified(st, complete);
           var demo = String(d.name || '').indexOf('سائق مشوارك') === 0;
           return '<div class="ops-row"><span class="pill ' + (onl ? 'live' : '') + '">' + (onl ? 'متاح' : 'مش متاح') + '</span>' +
-            '<div class="grow"><b>' + esc(d.name || 'سائق') + (verified ? ' <span class="cbadge">موثّق ✓</span>' : '') +
+            '<div class="grow"><b>' + esc(d.name || 'سائق') + (verified ? ' <span class="cbadge">بيانات كاملة ✓</span>' : '') +
             (demo ? ' <span class="pill" style="font-size:9px">تجريبي</span>' : '') + '</b>' +
             '<small>' + esc(d.car || 'من غير عربية') + (d.plate ? ' · ' + esc(d.plate) : '') + '</small>' +
             '<small>' + st.trips + ' مشوار · تقييم ' + (st.avg ? st.avg : '—') + '</small></div></div>';
@@ -115,8 +115,28 @@
         '<p class="tiny">الأرقام دي من الجهاز نفسه — مش من السيرفر، ومفيش أي بيانات بتطلع بره.</p>' +
         '</div>';
 
-      html += '<div class="card"><h2>قاعدة التوثيق</h2>' +
-        '<p class="tiny">السائق يظهر عليه «موثّق ✓» لما بياناته تكون كاملة (اسم + عربية + لوحة) ويكون خلّص 3 مشاوير على الأقل وتقييمه 4.5 أو أعلى. الأرقام دي بتتحسب من المشاوير نفسها، مش علامة يدوية.</p>' +
+      /* أسباب الإلغاء — من الجهاز ده بس */
+      var cancels = ((M.state().reports) || []).filter(function (r) { return r && r.kind === 'cancel'; });
+      var byReason = {};
+      cancels.forEach(function (r) { byReason[r.reason] = (byReason[r.reason] || 0) + 1; });
+      var reasons = Object.keys(byReason).sort(function (a, b) { return byReason[b] - byReason[a]; });
+      html += '<div class="card"><h2>أسباب الإلغاء — على الجهاز ده</h2>' +
+        (reasons.length
+          ? '<div class="ops-list">' + reasons.map(function (k) {
+              return '<div class="ops-row"><span class="pill warn">' + byReason[k] + '</span>' +
+                '<div class="grow"><b>' + esc(k) + '</b><small>' +
+                (function () {
+                  var one = cancels.filter(function (r) { return r.reason === k; })[0] || {};
+                  return (one.code ? '<span>آخر كود</span> <span dir="ltr">' + esc(one.code) + '</span> · ' : '') + esc(M.clock(one.at));
+                })() +
+                '</small></div></div>';
+            }).join('') + '</div>'
+          : '<div class="empty">مفيش إلغاءات متسجلة على الجهاز ده.</div>') +
+        '<p class="tiny">الأسباب بتتسجل على الجهاز اللي لغى المشوار، مش على السيرفر. أول ما تبقى فيه حسابات هتتجمع في مكان واحد.</p>' +
+        '</div>';
+
+      html += '<div class="card"><h2>علامة «بيانات كاملة»</h2>' +
+        '<p class="tiny">العلامة دي معناها إن بيانات السائق مكتملة (اسم + عربية + لوحة) وخلّص 3 مشاوير على الأقل وتقييمه 4.5 أو أعلى — دي مش تحقق هوية. التحقق الحقيقي (بطاقة رقم قومي + رخصة) لسه مش مبني، وعشان كده الراكب بيشوف «غير موثّق» على كارت السائق.</p>' +
         '</div>' +
         '<p class="tiny" style="text-align:center;padding:6px 0 18px">الشاشة دي للمالك — لسه من غير تسجيل دخول، وهتتقفل أول ما حسابات المستخدمين تتفعّل.</p>';
 
