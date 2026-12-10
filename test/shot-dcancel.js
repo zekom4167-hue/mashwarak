@@ -51,6 +51,12 @@ async function pickResult(page, idx) {
     const driverAfter = await driver.evaluate(() => { const s = window.MSW.state(); return { ride: s.ride ? s.ride.status : null, canceled: (s.driver.stats || {}).canceled }; });
     console.log('BEFORE: ' + before + ' | RIDER AFTER: ' + JSON.stringify(riderAfter) + ' | DRIVER AFTER: ' + JSON.stringify(driverAfter));
     await rider.screenshot({ path: OUT + '/02-rider-back-to-searching.png' });
+    /* لوحة التشغيل: لازم الاعتذار وسببه يبانوا */
+    await driver.evaluate(() => { location.hash = '#/ops'; });
+    await sleep(7000);
+    await driver.screenshot({ path: OUT + '/03-ops-stepbacks.png' });
+    const ops = await driver.evaluate(() => ((document.querySelector('#opsBody') || {}).innerText || '').replace(/\n+/g, ' | ').slice(0, 260));
+    console.log('OPS: ' + JSON.stringify(ops));
   } catch (e) {
     console.log('dcancel script failed: ' + e.message.slice(0, 150));
     process.exitCode = 1;

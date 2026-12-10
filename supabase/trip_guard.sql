@@ -157,3 +157,38 @@ begin
   end if;
   return new;
 end $$;
+
+-- ---------- أثر الاعتذار: السائق يفضل شايف المشوار اللي اعتذر عنه (للمراجعة) ----------
+alter table public.rides add column if not exists last_driver_id uuid;
+
+drop policy if exists rides_last_driver_select on public.rides;
+create policy rides_last_driver_select on public.rides for select
+  using (last_driver_id = public.my_driver_id());
+
+create or replace function public.driver_cancel_ride(p_ride uuid, p_reason text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare d uuid; r public.rides; back text;
+begin
+  d := public.my_driver_id();
+  if d is null then return jsonb_build_object('ok', false, 'reason', 'no_driver'); end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null then return jsonb_build_object('ok', false, 'reason', 'missing'); end if;
+  if r.driver_id is distinct from d then return jsonb_build_object('ok', false, 'reason', 'not_yours'); end if;
+  if r.status not in ('accepted', 'arrived', 'started') then return jsonb_build_object('ok', false, 'reason', 'status'); end if;
+  if r.status = 'started' then
+    update public.rides
+       set status = 'canceled', driver_cancel_reason = p_reason, driver_canceled_at = now(), last_driver_id = d
+     where id = p_ride;
+    back := 'canceled';
+  else
+    update public.rides
+       set status = 'searching', driver_id = null, accepted_at = null,
+           driver_lat = null, driver_lng = null,
+           driver_cancel_reason = p_reason, driver_canceled_at = now(), last_driver_id = d
+     where id = p_ride;
+    back := 'searching';
+  end if;
+  return jsonb_build_object('ok', true, 'back', back);
+end $$;
+
+grant execute on function public.driver_cancel_ride(uuid, text) to anon;
