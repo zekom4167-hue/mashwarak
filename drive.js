@@ -853,8 +853,8 @@
       '<p class="tiny" style="margin:0 0 10px">' +
         (started ? 'المشوار بدأ بالفعل — لو لغيت، الراكب هيتنبه فورًا.' : 'الطلب هيرجع للسيرفر وسائق تاني يقدر ياخده.') +
       '</p>' +
-      '<div class="reasons">' + DRIVER_CANCEL_REASONS.map(function (r, i) {
-        return '<button class="reason" data-dcancel="' + i + '">' + esc(r) + '</button>';
+      '<div class="chips" id="dcReasons" style="display:flex;flex-wrap:wrap;gap:7px">' + DRIVER_CANCEL_REASONS.map(function (r, i) {
+        return '<button class="chip" data-dcancel="' + i + '">' + esc(r) + '</button>';
       }).join('') + '</div>' +
       '<div class="btn-row" style="margin-top:14px"><button class="btn ghost" id="dcCancel">رجوع</button></div>' +
       '</div></div>');
