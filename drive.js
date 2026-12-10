@@ -155,6 +155,27 @@
   }
 
   /* ---------- فلتر فئات العربية للسائق ---------- */
+  /* بيانات الراكب اللي بتظهر للسائق قبل القبول — متخزنة عشان الكارت مايفضلش «بنجيب…» */
+  var riderCache = {}, riderPending = {};
+  function riderLine(key) {
+    if (!key) return '';
+    var v = riderCache[key];
+    if (v === undefined) return 'بنجيب بيانات الراكب…';
+    if (v === null) return 'مش قادرين نجيب بيانات الراكب دلوقتي';
+    if (!v.trips) return 'راكب جديد على مشوارك';
+    return (v.avg ? 'تقييم الراكب ★ ' + v.avg : 'لسه من غير تقييم') + ' · ' + v.trips + ' مشوار';
+  }
+  function loadRider(key) {
+    if (!key || riderCache[key] !== undefined || riderPending[key]) return;
+    if (!M.remote || !M.remote.enabled()) { riderCache[key] = null; return; }
+    riderPending[key] = true;
+    M.remote.riderStats(key).then(function (st) {
+      riderPending[key] = false;
+      riderCache[key] = st;
+      try { M.render(true); } catch (e) {}
+    });
+  }
+
   function acceptsClass(s, row) {
     var key = (row.fare && row.fare.classKey) || row.class_key || 'normal';
     return (s.driver.classes || {})[key] !== false;
@@ -234,6 +255,7 @@
       var pos0 = s.driver.pos;
       var distM = pos0 ? M.haversine(pos0, ride.pickup) : 0;
       var net = Math.round((ride.fare.total || 0) * 0.85);
+      loadRider(ride.riderKey);
       return html +
         '<div class="req">' +
           '<div class="req-head">' +
@@ -242,7 +264,7 @@
               '<small>' + (distM ? 'يبعد عنك ' + esc(M.kmText(distM)) + ' كم' : 'طلب من راكب على الشبكة') +
               (ride.code ? ' · كود <span dir="ltr">' + esc(ride.code) + '</span>' : '') + '</small>' +
               '<small style="color:#dbe6f3">' + esc(ride.rider_name || 'راكب مشوارك') + '</small>' +
-              '<small id="riderScore" style="color:#9db0c9">بنجيب بيانات الراكب…</small></div>' +
+              (ride.riderKey ? '<small id="riderScore" style="color:#9db0c9">' + esc(riderLine(ride.riderKey)) + '</small>' : '') + '</div>' +
           '</div>' +
           '<div class="route-line">' +
             '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div><div class="txt"><small>الركوب</small><b>' + esc(ride.pickup.label) + '</b></div></div>' +
@@ -604,20 +626,6 @@
     }
 
     startNav(node, ride);
-    (function () {
-      var el2 = document.getElementById('riderScore');
-      if (!el2) return;
-      var rk = remoteReq && remoteReq.riderKey;
-      if (!rk || !M.remote || !M.remote.enabled()) { el2.style.display = 'none'; return; }
-      M.remote.riderStats(rk).then(function (st) {
-        var el3 = document.getElementById('riderScore');
-        if (!el3) return;
-        /* null = ماعرفناش نجيب البيانات — مانقولش «راكب جديد» بالغلط */
-        if (!st) { el3.textContent = 'مش قادرين نجيب بيانات الراكب دلوقتي'; return; }
-        if (!st.trips) { el3.textContent = 'راكب جديد على مشوارك'; return; }
-        el3.textContent = (st.avg ? 'تقييم الراكب ★ ' + st.avg : 'لسه من غير تقييم') + ' · ' + st.trips + ' مشوار';
-      });
-    })();
 
     node.addEventListener('click', function (e) {
       var g = e.target.closest('[data-go]');

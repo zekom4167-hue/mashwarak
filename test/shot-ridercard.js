@@ -55,6 +55,11 @@ async function requestRide(page) {
     await sleep(3500);
     await driver.evaluate(() => { const b = document.querySelector('#finishBtn'); if (b) b.click(); });
     await sleep(3500);
+    /* السائق يقيّم الراكب ٥ نجوم ويرجع جاهز لطلبات جديدة */
+    await driver.evaluate(() => { const b = document.querySelector('[data-rstar="5"]'); if (b) b.click(); });
+    await sleep(2500);
+    await driver.evaluate(() => { const b = document.querySelector('#nextRide'); if (b) b.click(); });
+    await sleep(2500);
     /* نفس الراكب يطلب تاني — السائق لازم يشوف إن عنده مشوار */
     await riderA.evaluate(() => { location.hash = '#/home'; });
     await sleep(2500);
@@ -68,12 +73,8 @@ async function requestRide(page) {
       return c ? c.innerText.replace(/\n+/g, ' | ').slice(0, 200) : null;
     });
     await driver.screenshot({ path: OUT + '/01-driver-known-rider.png' });
-    /* الراكب يلغي، وراكب جديد من جهاز تاني يطلب */
-    await riderA.evaluate(() => { const b = document.querySelector('#cancelBtn'); if (b) b.click(); });
-    await riderA.waitForSelector('[data-creason]', { timeout: 15000 });
-    await riderA.evaluate(() => { const a = document.querySelectorAll('[data-creason]'); (a[1] || a[0]).click(); });
-    await sleep(400);
-    await riderA.evaluate(() => { const b = document.querySelector('#cancelDo'); if (b) b.click(); });
+    /* السائق يرفض طلب الراكب القديم، وراكب جديد من جهاز تاني يطلب */
+    await driver.evaluate(() => { const b = document.querySelector('#rejectBtn'); if (b) b.click(); });
     await sleep(4000);
     const riderB = await boot(browser, '#/home', { latitude: 30.0620, longitude: 31.2500, accuracy: 20 }, true);
     await requestRide(riderB);
