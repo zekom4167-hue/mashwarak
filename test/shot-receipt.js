@@ -73,7 +73,7 @@ async function pickResult(page, idx) {
     await stranger.goto(BASE + 'receipt.html?t=' + encodeURIComponent(id), { waitUntil: 'domcontentloaded', timeout: 60000 });
     await sleep(4000);
     const txt = await stranger.evaluate(() => ((document.getElementById('rc') || {}).innerText || '').replace(/\n+/g, ' | '));
-    await stranger.screenshot({ path: OUT + '/01-receipt-from-link.png', fullPage: true });
+    await stranger.screenshot({ path: OUT + '/01-receipt-from-link.png', fullPage: false });
     console.log('SERVER: ' + JSON.stringify(server && { fare: server.fare, status: server.status, km: server.distance_m }));
     console.log('RECEIPT: ' + JSON.stringify(txt.slice(0, 500)));
   } catch (e) {

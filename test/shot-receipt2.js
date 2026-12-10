@@ -45,12 +45,12 @@ async function pickResult(page, idx) {
     await en.goto(BASE + 'receipt.html?t=' + encodeURIComponent(id) + '&lang=en', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await sleep(4000);
     const enTxt = await en.evaluate(() => ((document.getElementById('rc') || {}).innerText || '').replace(/\n+/g, ' | '));
-    await en.screenshot({ path: OUT + '/01-receipt-canceled-en.png', fullPage: true });
+    await en.screenshot({ path: OUT + '/01-receipt-canceled-en.png', fullPage: false });
     const ar = await boot(browser, '#/home', { latitude: 30.05, longitude: 31.24, accuracy: 20 });
     await ar.goto(BASE + 'receipt.html?t=' + encodeURIComponent(id), { waitUntil: 'domcontentloaded', timeout: 60000 });
     await sleep(4000);
     const arTxt = await ar.evaluate(() => ((document.getElementById('rc') || {}).innerText || '').replace(/\n+/g, ' | '));
-    await ar.screenshot({ path: OUT + '/02-receipt-canceled-ar.png', fullPage: true });
+    await ar.screenshot({ path: OUT + '/02-receipt-canceled-ar.png', fullPage: false });
     console.log('EN: ' + JSON.stringify(enTxt.slice(0, 400)));
     console.log('AR: ' + JSON.stringify(arTxt.slice(0, 400)));
   } catch (e) {
