@@ -10,6 +10,16 @@
 /* 2.9.78: الإلغاء والوصول لما ما يوصلوش للسيرفر */
 /* 2.9.79: البقشيش لما ما يوصلش للسيرفر */
 /* 2.9.80: وضع السائق على الشبكة */
+/* 2.9.85: صدق الأكواد التجريبية وشاشة انتظار المشوار المجدول */
+"خصم كود تجريبي": "Trial code discount",
+"كود تجريبي {c} — {n}، والأجرة اللي تحت محسوبة بعد الخصم": "Trial code {c} — {n}, and the fare below already includes the discount",
+"كود خصم تجريبي (اختياري)": "Trial discount code (optional)",
+"الكود مش معروف في الأكواد التجريبية": "That code is not one of the trial codes",
+"اتحسب {n} على الجهاز — الأجرة اللي تحت بعد الخصم": "Applied {n} on this device — the fare below already includes it",
+"مشوارك محجوز": "Your ride is booked",
+"هيظهر للسواقين الساعة {t} — دلوقتي محدش شايفه.": "It goes to drivers at {t} — no driver sees it yet.",
+"مجدول {t} — بيتفتح للسواقين في ميعاده": "Scheduled {t} — it opens to drivers at that time",
+"أكواد خصم تجريبية — بتتحسب على الجهاز، مفيش جهة بتراجعها:": "Trial discount codes — calculated on this device, nothing checks them:",
 /* 2.9.84: اعتذار السائق لما ما يوصلش للسيرفر */
 "الاعتذار ما وصلش للسيرفر": "The cancellation did not reach the server",
 "الراكب لسه شايفك على المشوار. جرّب الاعتذار تاني.": "The rider still sees you on this trip. Try the cancellation again.",

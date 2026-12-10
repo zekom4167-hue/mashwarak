@@ -36,7 +36,7 @@
     rows += row('الوقت ' + esc(M.minText(draft.durationS)) + ' دقيقة × ' + esc(fares.perMin), money(q.minCost) + ' ' + esc(M.CURRENCY));
     if (q.classMult !== 1) rows += row('فئة ' + esc(q.classLabel) + ' ×' + esc(q.classMult), '+ ' + money(q.subtotal - (q.base + q.kmCost + q.minCost)) + ' ' + esc(M.CURRENCY));
     if (q.surge !== 1) rows += row('وقت الذروة ×' + esc(q.surge), 'مطبّق');
-    if (q.discount) rows += row('خصم كوبون ' + esc(q.coupon || ''), '− ' + money(q.discount) + ' ' + esc(M.CURRENCY), 'disc');
+    if (q.discount) rows += row(M.i18n.t('خصم كود تجريبي') + ' ' + esc(q.coupon || ''), '− ' + money(q.discount) + ' ' + esc(M.CURRENCY), 'disc');
     M.fareExtras(q).forEach(function (x) {
       rows += row('مصاريف إضافية — ' + esc(M.EXTRA_LABEL[x.k] || M.EXTRA_LABEL.other), money(x.amount) + ' ' + esc(M.CURRENCY), 'add');
     });
@@ -147,8 +147,8 @@
       '</div>' +
       '<div class="coupon-row">' +
         (draft.coupon
-          ? '<span class="pill ok">كوبون ' + esc(draft.coupon.code) + ' — ' + esc(draft.coupon.note) + '</span><button class="linkbtn" data-clear-coupon>شيل</button>'
-          : '<input id="couponInput" placeholder="عندك كوبون خصم؟ اكتب الكود" autocomplete="off"><button class="btn ghost sm" id="couponBtn">تطبيق</button>') +
+          ? '<span class="pill ok">' + esc(M.i18n.t('كود تجريبي {c} — {n}، والأجرة اللي تحت محسوبة بعد الخصم').replace('{c}', draft.coupon.code).replace('{n}', draft.coupon.note)) + '</span><button class="linkbtn" data-clear-coupon>شيل</button>'
+          : '<input id="couponInput" placeholder="كود خصم تجريبي (اختياري)" autocomplete="off"><button class="btn ghost sm" id="couponBtn">تطبيق</button>') +
       '</div>' +
       '<div class="pay-row">' +
         '<button class="pay ' + (s.rider.payMethod === 'wallet' ? 'on' : '') + '" data-pay="wallet"><b>المحفظة' + (s.wallet.balance < q.total ? ' · اشحن' : '') + '</b><small>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</small></button>' +
@@ -183,19 +183,25 @@
       return html +
         (ride.unsynced ? '<div class="status-card" style="border-color:#7a4a2f"><div><b>الطلب لسه ما وصلش للسيرفر</b><small>مفيش نت أو الحساب مش متاح، والسائق مش هيشوف الطلب لحد ما يوصل. جرّب تبعته تاني.</small></div></div>' +
           '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="resendBtn">ابعت الطلب تاني</button></div>' : '') +
-        '<div class="radar-card">' +
+        (ride.scheduledAt && ride.scheduledAt > Date.now() ?
+          '<div class="radar-card">' +
+            '<div class="radar-txt"><b>' + esc(M.i18n.t('مشوارك محجوز')) + '</b>' +
+            '<small id="nearbyTxt">' + esc(M.i18n.t('هيظهر للسواقين الساعة {t} — دلوقتي محدش شايفه.').replace('{t}', M.clock(ride.scheduledAt))) + '</small></div>' +
+          '</div>'
+          :
+          '<div class="radar-card">' +
           '<div class="radar"><i></i><i></i><i></i><span class="core">' +
             '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/><circle cx="8" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg>' +
           '</span></div>' +
           '<div class="radar-txt"><b>بندور على أقرب سائق ليك</b>' +
           '<small id="nearbyTxt">بنتأكد من السائقين المتاحين على الشبكة…</small></div>' +
-        '</div>' +
+        '</div>') +
         '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="lines"><div><span>فئة</span><b>' + esc(ride.fare.classLabel) + '</b></div>' +
         '<div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
         '<div><span>الوقت المتوقع</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
         '<div><span>كود المشوار</span><b dir="ltr">' + esc(ride.code || '—') + '</b></div></div></div>' +
-        (ride.scheduledAt ? '<div class="sched-chip">مجدول ' + esc(M.clock(ride.scheduledAt)) + ' — السائق هيشوفه في وقته</div>' : '') +
+        (ride.scheduledAt ? '<div class="sched-chip">' + esc(M.i18n.t('مجدول {t} — بيتفتح للسواقين في ميعاده').replace('{t}', M.clock(ride.scheduledAt))) + '</div>' : '') +
         '<div class="btn-row" style="margin-top:10px"><button class="btn danger" id="cancelBtn">إلغاء الطلب</button>' +
         '<button class="btn soft" data-go="drive">شاشة السائق</button></div>';
     }
@@ -267,7 +273,7 @@
       '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '<button class="linkbtn" id="fareDetailsTrip" style="margin-top:6px">تفاصيل الأجرة</button>' +
       '<div class="lines"><div><span>من</span><b>' + esc(ride.pickup.label) + '</b></div><div><span>إلى</span><b>' + esc(ride.dropoff.label) + '</b></div>' +
-      (ride.fare.discount ? '<div style="color:var(--accent)"><span>خصم كوبون</span><b style="color:var(--accent)">- ' + money(ride.fare.discount) + '</b></div>' : '') +
+      (ride.fare.discount ? '<div style="color:var(--accent)"><span>' + esc(M.i18n.t('خصم كود تجريبي')) + '</span><b style="color:var(--accent)">- ' + money(ride.fare.discount) + '</b></div>' : '') +
       (M.fareExtras(ride.fare).length ? '<div style="color:#ffd166"><span>مصاريف إضافية</span><b>' + money(M.extrasTotal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' : '') + '</div></div>' +
       '<button class="linkbtn" id="reportBtn" style="margin-top:10px">بلّغ عن مشكلة</button>' +
       '<button class="btn danger" id="cancelBtn" style="margin-top:10px">إلغاء المشوار</button>';
@@ -714,12 +720,12 @@
       var input = node.querySelector('#couponInput');
       if (!input) return;
       var c = M.findCoupon(input.value);
-      if (!c) { M.toast('الكود مش صحيح'); return; }
+      if (!c) { M.toast('الكود مش معروف في الأكواد التجريبية'); return; }
       var st = M.state();
       st.draft.coupon = c;
       M.save(true);
       M.render(true);
-      M.toast('تم تطبيق ' + c.note);
+      M.toast(M.i18n.t('اتحسب {n} على الجهاز — الأجرة اللي تحت بعد الخصم').replace('{n}', c.note));
     }
     function pickMyLocation() {
       if (!navigator.geolocation) { M.toast('المتصفح مش بيدعم تحديد الموقع'); return; }

@@ -33,7 +33,7 @@
               '<div class="amount" style="color:' + (t.amount > 0 ? 'var(--accent)' : 'var(--text)') + '">' + (t.amount > 0 ? '+' : '') + money(t.amount) + '</div></div>';
           }).join('') + '</div>' : '<div class="empty">مفيش حركات لسه.</div>') +
         '</div>' +
-        '<p class="foot">كوبونات متاحة:</p>' +'<div class="coupons">' + M.COUPONS.map(function (c) { return '<div class="coupon-row"><bdi dir="ltr" class="code">' + esc(c.code) + '</bdi><span class="note">' + esc(c.note) + '</span></div>'; }).join('') + '</div>' +
+        '<p class="foot">أكواد خصم تجريبية — بتتحسب على الجهاز، مفيش جهة بتراجعها:</p>' +'<div class="coupons">' + M.COUPONS.map(function (c) { return '<div class="coupon-row"><bdi dir="ltr" class="code">' + esc(c.code) + '</bdi><span class="note">' + esc(c.note) + '</span></div>'; }).join('') + '</div>' +
       '</div></div>');
 
     node.addEventListener('click', function (e) {
