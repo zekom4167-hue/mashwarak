@@ -90,6 +90,7 @@
     out.rating = row.rating != null ? row.rating : out.rating;
     out.riderRating = row.rider_rating != null ? row.rider_rating : out.riderRating;
     out.invoice = row.invoice || out.invoice;
+    if (row.driver_cancel_reason) out.driverCancelReason = row.driver_cancel_reason;
     return out;
   }
 
@@ -371,6 +372,10 @@
     });
   }
 
+  function driverCancelRide(remoteId, reason) {
+    return rpcGuard('driver_cancel_ride', { p_ride: remoteId, p_reason: reason || null }, null);
+  }
+
   function pingLocation(remoteId, pos) {
     return rpcGuard('ping_ride', { p_ride: remoteId, p_lat: pos.lat, p_lng: pos.lng }, function () {
       return patchRide(remoteId, { driver_lat: pos.lat, driver_lng: pos.lng });
@@ -395,6 +400,7 @@
     acceptRide: acceptRide,
     arriveRide: arriveRide,
     startRide: startRide,
+    driverCancelRide: driverCancelRide,
     pingLocation: pingLocation,
     cancelRide: cancelRide,
     getRide: getRide,

@@ -796,7 +796,11 @@
         M.save(true);
         /* لو اللي وصل موقع السائق بس، الخريطة بتتحدّث من التيكر — مفيش داعي نرندر الشاشة كلها */
         if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name) M.render(true);
-        M.rideNotice(prevStatus, merged.status);
+        if (merged.status === 'searching' && merged.driverCancelReason && prevStatus && prevStatus !== 'searching') {
+          M.toast('السائق اعتذر عن المشوار — بندوّر على سائق تاني');
+        } else {
+          M.rideNotice(prevStatus, merged.status);
+        }
       });
     }
     var CANCEL_REASONS = ['السائق بيتأخر', 'غيّرت رأيي', 'لقيت مشوار تاني', 'السائق طلب إلغاء', 'حاجة تانية'];

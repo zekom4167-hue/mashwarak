@@ -89,6 +89,7 @@
       '<div class="lines" style="margin-top:10px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>قبلتها</span><b>' + acc + '</b></div>' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>رفضتها</span><b>' + rej + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>اعتذرت بعد القبول</span><b>' + (st.canceled || 0) + '</b></div>' +
       '</div>' +
       '<p class="tiny" style="margin-top:8px">الأرقام دي من الطلبات اللي وصلت للتطبيق على الجهاز ده. لما الحسابات تتفعّل هتتجمع على السيرفر لكل السائقين.</p>' +
     '</div>';
@@ -203,7 +204,8 @@
           : '') +
         '<a class="btn ghost sm" id="gmapBtn" href="#" target="_blank" rel="noopener" style="margin-top:8px">افتح في خرائط جوجل</a>' +
         '<button class="linkbtn" id="reportBtn" style="margin-top:8px">بلّغ عن مشكلة</button>' +
-        btn;
+        btn +
+        '<button class="linkbtn" id="driverCancelBtn" style="margin-top:10px;color:#ff8f8f">مش قادر أكمل المشوار</button>';
     }
 
     if (ride && ride.status === 'searching' && s.driver.online) {
@@ -668,6 +670,10 @@
         M.render(true);
         return;
       }
+      if (e.target.closest('#driverCancelBtn')) {
+        askDriverCancel(M.state().ride);
+        return;
+      }
       if (e.target.closest('#stopReachedBtn')) {
         var stS = M.state();
         var rs0 = stS.ride;
@@ -834,6 +840,51 @@
     document.body.appendChild(modal);
     if (M.i18n && M.i18n.apply) { try { M.i18n.apply(modal); } catch (e) {} }
     setTimeout(function () { try { modal.querySelector('#startCode').focus(); } catch (e) {} }, 120);
+  }
+
+  /* السائق بيعتذر: ليه؟ وبعدها الطلب يرجع للسيرفر أو يتلغي */
+  var DRIVER_CANCEL_REASONS = ['الراكب مش موجود', 'عطل في العربية', 'الطريق مقفول', 'حاجة طارئة', 'حاجة تانية'];
+
+  function askDriverCancel(ride) {
+    if (!ride) return;
+    var started = ride.status === 'started';
+    var modal = M.el('<div class="modal"><div class="box">' +
+      '<h2>' + (started ? 'إلغاء المشوار' : 'الاعتذار عن المشوار') + '</h2>' +
+      '<p class="tiny" style="margin:0 0 10px">' +
+        (started ? 'المشوار بدأ بالفعل — لو لغيت، الراكب هيتنبه فورًا.' : 'الطلب هيرجع للسيرفر وسائق تاني يقدر ياخده.') +
+      '</p>' +
+      '<div class="reasons">' + DRIVER_CANCEL_REASONS.map(function (r, i) {
+        return '<button class="reason" data-dcancel="' + i + '">' + esc(r) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="btn-row" style="margin-top:14px"><button class="btn ghost" id="dcCancel">رجوع</button></div>' +
+      '</div></div>');
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('#dcCancel')) { modal.remove(); return; }
+      var b = e.target.closest('[data-dcancel]');
+      if (!b) return;
+      var reason = DRIVER_CANCEL_REASONS[parseInt(b.getAttribute('data-dcancel'), 10)] || 'حاجة تانية';
+      modal.remove();
+      doDriverCancel(ride, reason);
+    });
+    document.body.appendChild(modal);
+    if (M.i18n && M.i18n.apply) { try { M.i18n.apply(modal); } catch (e) {} }
+  }
+
+  function doDriverCancel(ride, reason) {
+    var st = M.state();
+    st.driver.stats = st.driver.stats || { offers: 0, accepted: 0, rejected: 0, canceled: 0 };
+    st.driver.stats.canceled = (st.driver.stats.canceled || 0) + 1;
+    st.ride = null;
+    M.save();
+    M.render(true);
+    if (ride.remoteId && M.remote && M.remote.enabled()) {
+      M.remote.driverCancelRide(ride.remoteId, reason).then(function (res) {
+        if (res && res.ok) M.toast(res.back === 'searching' ? 'اعتذرت — الطلب رجع للسيرفر' : 'اتلغى المشوار — الراكب اتنبه');
+        else M.toast('مش عارف أبلّغ السيرفر — جرّب تاني');
+      });
+    } else {
+      M.toast('اعتذرت عن المشوار');
+    }
   }
 
   /* عدّاد قبول الطلب: لو عدّى وقته الطلب بيختفي من عنده */
