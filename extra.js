@@ -122,7 +122,9 @@
       if (e.target.closest('#printInv')) { window.print(); return; }
       if (e.target.closest('#shareInv')) {
         var txt = 'فاتورة مشوار — مشوارك (Mashwarak)\n' + (ride.invoice || '') + '\n' +
-          'من: ' + ride.pickup.label + '\nإلى: ' + ride.dropoff.label + '\n' +
+          'من: ' + ride.pickup.label + '\n' +
+          ((ride.stops && ride.stops.length) ? 'محطات في الطريق: ' + ride.stops.map(function (sp, i) { return (i + 1) + '. ' + (sp.label || ''); }).join(' · ') + '\n' : '') +
+          'إلى: ' + ride.dropoff.label + '\n' +
           'المسافة: ' + M.kmText(ride.distanceM) + ' كم · الوقت: ' + M.minText(ride.durationS) + ' دقيقة\n' +
           'الإجمالي: ' + money(f.total) + ' ' + M.CURRENCY + '\n' +
           'محمد ماجد، مالك ومطوّر — ENG/ MOHAMED MAGED · OWNER & DEVELOPER';
