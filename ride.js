@@ -64,7 +64,12 @@
     var cls = draft.classKey || 'normal';
     var offLine = false;
     try { offLine = (navigator.onLine === false); } catch (e) {}
-    var html = '<div class="handle"></div>' +
+    var lc = s.lastCancel;
+    var cancelCard = (lc && !s.ride && (Date.now() - lc.at) < 600000) ?
+      '<div class="status-card" style="border-color:#2f5a4e"><div class="okmark">✓</div><div><b>المشوار اتلغى</b>' +
+      '<small>من غير أي رسوم. كود المشوار <b dir="ltr" style="display:inline-block">' + esc(lc.code) + '</b> اتقفل، والسائق مش هيشوفه تاني.</small></div>' +
+      '<button class="btn soft sm" id="dismissCancel" style="margin-top:8px">تم</button></div>' : '';
+    var html = '<div class="handle"></div>' + cancelCard +
       (offLine ? '<div class="status-card" style="border-color:#5a4a2f"><div><b>مفيش نت دلوقتي</b>' +
         '<small>مش هينفع نبعت الطلب من غير اتصال. أول ما النت يرجع كل حاجة هتشتغل عادي، والأجرة اللي شايفها لسه محفوظة.</small></div></div>' : '') +
       '<button class="field" data-pick="pickup">' +
@@ -727,6 +732,7 @@
       if (e.target.closest('#reqBtn')) { requestRide(); return; }
       if (e.target.closest('#cancelBtn')) { openCancelSheet(); return; }
       if (e.target.closest('#keepWait')) { var rw = M.state().ride; if (rw) { rw.searchHintDismissed = true; M.save(true); M.render(true); } return; }
+      if (e.target.closest('#dismissCancel')) { var s9 = M.state(); s9.lastCancel = null; M.save(); M.render(); return; }
       if (e.target.closest('#retryCancelBtn')) { cancelRide((M.state().ride || {}).cancelReason); return; }
       if (e.target.closest('#resendBtn')) { if (window.__msResend) window.__msResend(); return; }
       if (e.target.closest('#doneBtn')) { var s3 = M.state(); s3.ride = null; s3.draft = null; M.save(); M.go('home'); return; }
@@ -1022,8 +1028,10 @@
       }
       function clearLocal() {
         var s = M.state();
+        var gone = s.ride;
         s.ride = null; s.draft = null;
-        M.save(); M.render(); M.toast('تم إلغاء المشوار');
+        if (gone && gone.code) s.lastCancel = { code: gone.code, at: Date.now() };
+        M.save(); M.render();
       }
       /* الإلغاء لازم يوصل للسيرفر — من غيره الطلب يفضل ظاهر للسواقين */
       if (!r || !r.remoteId || !M.remote || !M.remote.enabled()) { clearLocal(); return; }
