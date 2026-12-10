@@ -128,7 +128,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
       if (!row || !row.id) { notFound(); return; }
       var fr = row.fare || {};
       trip = {
-        id: row.id, remoteId: row.id,
+        id: row.id, remoteId: row.id, status: row.status,
         pickup: { label: row.pickup_label }, dropoff: { label: row.dropoff_label },
         distanceM: row.distance_m, durationS: row.duration_s,
         fare: fr, tip: Number(fr.tip) || 0,
