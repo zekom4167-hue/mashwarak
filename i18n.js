@@ -3,6 +3,8 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"مفيش طلبات شغّالة دلوقتي.": "No active requests right now.",
+"متاح": "Available",
 "السائق بيتأخر": "The driver is late",
 "غيّرت رأيي": "I changed my mind",
 "لقيت مشوار تاني": "I found another ride",
