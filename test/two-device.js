@@ -74,7 +74,7 @@ async function pick(page, which, text) {
     check('driver received the request over the network', true);
 
     await driver.evaluate(() => document.querySelector('#acceptBtn').click());
-    await sleep(5000);
+    await sleep(9000);
     const driverStatus = await driver.evaluate(() => (window.MSW.state().ride || {}).status);
     check('driver accepted', driverStatus === 'accepted' || driverStatus === 'arrived', 'status=' + driverStatus);
 

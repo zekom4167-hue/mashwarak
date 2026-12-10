@@ -117,7 +117,7 @@
         if (!stopped && !res.error && res.data) onRow(res.data);
       });
     }
-    var timer = setInterval(pull, 4000);
+    var timer = setInterval(pull, 2500);
     pull();
     return function () { stopped = true; clearInterval(timer); try { client.removeChannel(ch); } catch (e) {} };
   }
