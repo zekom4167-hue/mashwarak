@@ -28,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
 .row span{color:var(--muted)}
 .row b{font-weight:800}
 #map{height:230px;border-radius:16px;border:1px solid var(--line);margin-bottom:12px}
+.stale{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#3a2f16;color:#ffd166;font-size:12px;line-height:1.6}
 .tiny{font-size:10.5px;color:var(--muted);line-height:1.9}
 .foot{text-align:center;color:var(--muted);font-size:10px;line-height:1.9;margin-top:16px}
 .empty{padding:22px 8px;text-align:center;color:var(--muted)}
@@ -54,12 +55,16 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     brand: 'Mashwarak · live trip', loading: 'Loading the trip…', none: 'This trip link is not valid, or the trip is not on the server.',
     status: { searching: 'Looking for a driver', accepted: 'Driver is on the way', arrived: 'Driver arrived at the pickup point', started: 'Trip in progress', finished: 'Trip finished', canceled: 'Trip canceled' },
     from: 'From', to: 'To', dist: 'Distance', time: 'Time', driver: 'Driver', car: 'Car', plate: 'Plate', fare: 'Fare',
-    updated: 'Last update', auto: 'This page updates itself every 15 seconds.', foot: 'Mohamed Maged, owner & developer', saved: 'Mashwarak — read-only trip link', km: 'km', min: 'min', cur: 'EGP'
+    updated: 'Last update', arrive: 'Expected arrival', extra: 'Extra charges', tip: 'Tip',
+    stale: 'The driver position has not moved for {m} min — their network may be weak, so the arrival time is only an estimate.',
+    auto: 'This page updates itself every 15 seconds.', foot: 'Mohamed Maged, owner & developer', saved: 'Mashwarak — read-only trip link', km: 'km', min: 'min', cur: 'EGP'
   } : {
     brand: 'Mashwarak · متابعة مشوار', loading: 'بنجيب المشوار…', none: 'لينك المشوار مش صحيح، أو المشوار مش موجود على السيرفر.',
     status: { searching: 'بندوّر على سائق', accepted: 'السائق في الطريق ليك', arrived: 'السائق وصل لنقطة الركوب', started: 'المشوار شغّال دلوقتي', finished: 'المشوار خلص بالسلامة', canceled: 'المشوار اتلغى' },
     from: 'من', to: 'إلى', dist: 'المسافة', time: 'الوقت', driver: 'السائق', car: 'العربية', plate: 'اللوحة', fare: 'الأجرة',
-    updated: 'آخر تحديث', auto: 'الصفحة بتتحدث لوحدها كل ١٥ ثانية.', foot: 'محمد ماجد، مالك ومطوّر', saved: 'مشوارك — لينك متابعة للقراءة فقط', km: 'كم', min: 'دقيقة', cur: 'جنيه'
+    updated: 'آخر تحديث', arrive: 'الوصول المتوقع', extra: 'مصاريف إضافية', tip: 'بقشيش',
+    stale: 'موقع السائق مش بيتحرك من {m} دقيقة — يمكن النت عنده ضعيف، والوصول المتوقع تقدير بس.',
+    auto: 'الصفحة بتتحدث لوحدها كل ١٥ ثانية.', foot: 'محمد ماجد، مالك ومطوّر', saved: 'مشوارك — لينك متابعة للقراءة فقط', km: 'كم', min: 'دقيقة', cur: 'جنيه'
   };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
@@ -86,6 +91,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   }
 
   var map = null, markers = [];
+  var lastPos = null, lastPosAt = 0;
+  function hav(a, b) {
+    var R = 6371000, t = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
   function drawMap(r) {
     if (!window.L) return;
     var node = document.getElementById('map');
@@ -110,7 +122,22 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   function render(r) {
     var f = r.fare || {};
     var st = T.status[r.status] || r.status || '';
+    var live = r.status === 'accepted' || r.status === 'arrived' || r.status === 'started';
+    var posKey = (r.driver_lat && r.driver_lng) ? Number(r.driver_lat).toFixed(4) + ',' + Number(r.driver_lng).toFixed(4) : null;
+    if (posKey) { if (posKey !== lastPos) { lastPos = posKey; lastPosAt = Date.now(); } }
+    var staleMin = (posKey && live && lastPosAt) ? Math.floor((Date.now() - lastPosAt) / 60000) : 0;
+    var exTotal = ((f.extras) || []).reduce(function (a, x) { return a + Number((x && x.amount) || 0); }, 0);
+    var tipTotal = Number(f.tip) || 0;
+    var grand = Math.round((Number(f.total) || 0) + exTotal + tipTotal);
+    var etaRow = '';
+    if (posKey && live) {
+      var target = r.status === 'started' ? { lat: Number(r.dropoff_lat), lng: Number(r.dropoff_lng) } : { lat: Number(r.pickup_lat), lng: Number(r.pickup_lng) };
+      var m = hav({ lat: Number(r.driver_lat), lng: Number(r.driver_lng) }, target);
+      var minsLeft = Math.max(1, Math.round((m / 1000 / 25) * 60));
+      etaRow = '<div class="row"><span>' + T.arrive + '</span><b>' + esc(clock(Date.now() + minsLeft * 60000)) + ' · ' + minsLeft + ' ' + T.min + '</b></div>';
+    }
     host.innerHTML = head +
+      (staleMin >= 2 ? '<div class="stale">' + esc(T.stale.replace('{m}', String(staleMin))) + '</div>' : '') +
       '<div class="card">' +
         '<div class="st"><span class="dot"></span>' + esc(st) + '</div>' +
         '<div class="route">' +
@@ -119,7 +146,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
         '</div>' +
         '<div class="row"><span>' + T.dist + '</span><b>' + km(r.distance_m) + ' ' + T.km + '</b></div>' +
         '<div class="row"><span>' + T.time + '</span><b>' + mins(r.duration_s) + ' ' + T.min + '</b></div>' +
-        (f && f.total != null ? '<div class="row"><span>' + T.fare + '</span><b>' + money(f.total) + ' ' + T.cur + '</b></div>' : '') +
+        etaRow +
+        (f && f.total != null ? '<div class="row"><span>' + T.fare + '</span><b>' + money(grand) + ' ' + T.cur + '</b></div>' : '') +
+        (exTotal ? '<div class="row"><span>' + T.extra + '</span><b>' + money(exTotal) + ' ' + T.cur + '</b></div>' : '') +
+        (tipTotal ? '<div class="row"><span>' + T.tip + '</span><b>' + money(tipTotal) + ' ' + T.cur + '</b></div>' : '') +
         (r.driver_name ? '<div class="row"><span>' + T.driver + '</span><b>' + esc(r.driver_name) + '</b></div>' : '') +
         (r.driver_car ? '<div class="row"><span>' + T.car + '</span><b>' + esc(r.driver_car) + '</b></div>' : '') +
         (r.driver_plate ? '<div class="row"><span>' + T.plate + '</span><b>' + esc(r.driver_plate) + '</b></div>' : '') +
