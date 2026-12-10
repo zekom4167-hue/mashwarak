@@ -668,26 +668,6 @@
     }
     window.__msRiderRatingNow = rateRiderNow;
 
-    /* حفظ بيانات السائق: بنقرا الصف اللي رجع من السيرفر قبل ما نقول اتحفظت */
-    function saveDriverProfile() {
-      var st = M.state();
-      var want = { name: st.driver.name, car: st.driver.car || '', plate: st.driver.plate || '' };
-      if (!M.remote || !M.remote.enabled()) {
-        M.toast('اتحفظت على الجهاز بس — مفيش اتصال');
-        return;
-      }
-      M.remote.setDriver({ online: st.driver.online, name: want.name, car: want.car, plate: want.plate, pos: st.driver.pos }).then(function (row) {
-        var s2 = M.state();
-        var okRow = !!row && String(row.name || '') === String(want.name || '') &&
-          String(row.car || '') === String(want.car || '') && String(row.plate || '') === String(want.plate || '');
-        s2.driver.profileUnsynced = !okRow;
-        M.save(true);
-        M.render(true);
-        M.toast(okRow ? 'اتحفظت بياناتك' : 'بياناتك ما وصلتش للسيرفر — جرّب تاني');
-      });
-    }
-    window.__msProfileNow = saveDriverProfile;
-
     function applyOnline(desired, okMsg) {
       var st = M.state();
       st.driver.online = desired;
@@ -726,7 +706,7 @@
         return;
       }
       if (e.target.closest('#retryProfileBtn')) {
-        saveDriverProfile();
+        pushDriverProfile();
         return;
       }
       if (e.target.closest('#retryOnlineBtn')) {
@@ -1143,6 +1123,26 @@
     window.__msReqTimer = setInterval(tick, 250);
   }
 
+  /* حفظ بيانات السائق: بنقرا الصف اللي رجع من السيرفر قبل ما نقول اتحفظت */
+  function pushDriverProfile() {
+    var st = M.state();
+    var want = { name: st.driver.name, car: st.driver.car || '', plate: st.driver.plate || '' };
+    if (!M.remote || !M.remote.enabled()) {
+      M.toast('اتحفظت على الجهاز بس — مفيش اتصال');
+      return;
+    }
+    M.remote.setDriver({ online: st.driver.online, name: want.name, car: want.car, plate: want.plate, pos: st.driver.pos }).then(function (row) {
+      var s2 = M.state();
+      var okRow = !!row && String(row.name || '') === String(want.name || '') &&
+        String(row.car || '') === String(want.car || '') && String(row.plate || '') === String(want.plate || '');
+      s2.driver.profileUnsynced = !okRow;
+      M.save(true);
+      M.render(true);
+      M.toast(okRow ? 'اتحفظت بياناتك' : 'بياناتك ما وصلتش للسيرفر — جرّب تاني');
+    });
+  }
+  window.__msProfileNow = pushDriverProfile;
+
   /* تعديل بيانات السائق (بتظهر للراكب من السيرفر) */
   function editDriver() {
     var st = M.state();
@@ -1166,7 +1166,7 @@
         M.save();
         modal.remove();
         M.render(true);
-        saveDriverProfile();
+        pushDriverProfile();
       }
     });
     document.body.appendChild(modal);
