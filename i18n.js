@@ -461,7 +461,6 @@
 "مشوار 6.4 كم في 15 دقيقة": "A 6.4 km trip in 15 minutes",
 "مشوار شغّال دلوقتي": "Trip in progress right now",
 "مشوارك": "Mashwarak",
-"مشوارك · Mashwarak": "Mashwarak",
 "مشوارك — مشاويرك في مصر": "Mashwarak — your rides in Egypt",
 "مشوارك — نسخة 2.1.0 · مزامنة حقيقية بين الأجهزة عبر Supabase": "Mashwarak — version 2.1.0 · real cross-device sync over Supabase",
 "مصر": "Egypt",
@@ -647,9 +646,6 @@
     var nodes = [], it = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null), n;
     while ((n = it.nextNode())) {
       if (AR.test(n.nodeValue)) nodes.push(n);
-      else if (n.nodeValue === 'Mashwarak' && n.parentElement && String(n.parentElement.className).indexOf('sub') > -1) {
-        n.nodeValue = 'مشوارك';
-      }
     }
     for (var i = 0; i < nodes.length; i++) {
       var t = tr(nodes[i].nodeValue);
@@ -727,7 +723,9 @@
     });
   }
 
-  M.i18n = { lang: lang, en: function () { return lang() === 'en'; }, set: set, toggle: toggle, tr: tr, apply: apply, label: label, refresh: refresh };
+  M.i18n = { lang: lang, en: function () { return lang() === 'en' },
+    brand: function () { return lang() === 'en' ? 'Mashwarak' : 'مشوارك'; },
+    brandSub: function () { return lang() === 'en' ? 'مشوارك' : 'مشوارك · Mashwarak'; }, set: set, toggle: toggle, tr: tr, apply: apply, label: label, refresh: refresh };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

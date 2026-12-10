@@ -790,6 +790,7 @@ html[dir="ltr"] .kv b{text-align:right}
 /* هيدر الإنجليزي: زر الرجوع في الشمال وسهمه بيتقلب */
 html[dir="ltr"] .bar{flex-direction:row-reverse}
 html[dir="ltr"] .bar .icon-btn svg{transform:scaleX(-1)}
+html[dir="ltr"] .arrow{transform:scaleX(-1)}
 
 /* ===== دفعة 2.2.0: كارت الشهر + شكل الشرائح (chips) + صفحة الدعوة ===== */
 .chip{padding:8px 13px;border-radius:12px;background:#122132;border:1px solid #26405a;color:var(--text);

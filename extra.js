@@ -67,13 +67,13 @@
     var id = (hash.split('id=')[1] || '').split('&')[0];
     var ride = findRide(decodeURIComponent(id || ''));
     if (!ride) {
-      return el('<div class="screen">' + bar('الفاتورة', 'مشوارك · Mashwarak', null) +
+      return el('<div class="screen">' + bar('الفاتورة', M.i18n.brandSub(), null) +
         '<div class="content"><div class="empty">الفاتورة مش موجودة على الجهاز ده.</div>' +
         '<button class="btn ghost" data-go="history">رحلاتي</button></div></div>');
     }
     var f = ride.fare;
     var when = ride.finishedAt || ride.createdAt;
-    var node = el('<div class="screen">' + bar('الفاتورة', 'مشوارك · Mashwarak', null) +
+    var node = el('<div class="screen">' + bar('الفاتورة', M.i18n.brandSub(), null) +
       '<div class="content">' +
         '<div class="card invoice">' +
           '<div class="inv-head">' +

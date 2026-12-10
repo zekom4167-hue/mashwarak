@@ -92,7 +92,7 @@
 
   function viewTrack() {
     var id = trackId();
-    var node = el('<div class="screen">' + bar('متابعة مشوار', 'مشوارك · Mashwarak') +
+    var node = el('<div class="screen">' + bar('متابعة مشوار', M.i18n.brandSub()) +
       '<div class="content" id="tkBody"></div>' +
       '<div class="owner-foot"><b>محمد ماجد، مالك ومطوّر</b><small dir="ltr">ENG/ MOHAMED MAGED &middot; OWNER &amp; DEVELOPER</small></div>' +
       '</div>');
