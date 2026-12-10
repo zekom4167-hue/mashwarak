@@ -75,7 +75,7 @@
       '</button>';
 
     function lastTripBtn() {
-      var lastTrip = (M.state().history || [])[0];
+      var lastTrip = (M.state().history || []).slice(-1)[0];
       if (!lastTrip || !lastTrip.pickup || lastTrip.pickup.lat == null || !lastTrip.dropoff || lastTrip.dropoff.lat == null) return '';
       return '<button class="linkbtn" data-lastride="1" style="margin-top:6px"><span>اطلب زي آخر مشوار</span> (' +
         esc(lastTrip.pickup.label) + ' ← ' + esc(lastTrip.dropoff.label) + ')</button>';
@@ -572,7 +572,7 @@
       }
       var lr = e.target.closest('[data-lastride]');
       if (lr) {
-        var stLR = M.state(), lastLR = (stLR.history || [])[0];
+        var stLR = M.state(), lastLR = (stLR.history || []).slice(-1)[0];
         if (!lastLR || !lastLR.pickup || lastLR.pickup.lat == null || !lastLR.dropoff || lastLR.dropoff.lat == null) { M.toast('مفيش مشوار قديم كامل على الجهاز'); return; }
         stLR.draft = { pickup: lastLR.pickup, dropoff: lastLR.dropoff, when: 0, stops: [] };
         M.save(true); M.render(true);

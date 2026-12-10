@@ -83,6 +83,23 @@
           '<span class="pill warn"><span class="dot pulse"></span>مشوار شغّال</span>' +
           '<span class="grow" style="font-size:12px;color:#c8d6e8">' + esc(active.pickup.label) + ' ← ' + esc(active.dropoff.label) + '</span>' +
           '<span style="color:var(--accent);font-weight:800;font-size:12px">تابع</span></button>' : '') +
+        (function () {
+          if (active) return '';
+          var lastT = (s.history || []).slice(-1)[0];
+          if (!lastT || !lastT.pickup || lastT.pickup.lat == null || !lastT.dropoff || lastT.dropoff.lat == null) return '';
+          var fareT = (lastT.fare && lastT.fare.total) ? money(lastT.fare.total) + ' ' + M.CURRENCY : '';
+          var kmT = lastT.distanceM ? (Number(lastT.distanceM) / 1000).toFixed(1) + ' كم' : '';
+          var whenT = lastT.finishedAt || lastT.createdAt ? M.clock(lastT.finishedAt || lastT.createdAt) : '';
+          var metaT = [kmT, whenT].filter(Boolean).join(' · ');
+          return '<div class="card last-trip">' +
+            '<div class="lt-top"><b>آخر مشوار</b><small>' + esc(metaT) + '</small></div>' +
+            '<div class="lt-route">' +
+              '<div><i style="color:var(--accent)">●</i><span>' + esc(lastT.pickup.label) + '</span></div>' +
+              '<div><i style="color:#ffd166">■</i><span>' + esc(lastT.dropoff.label) + '</span></div>' +
+            '</div>' +
+            '<button class="btn" data-last="1" type="button">اطلب تاني' + (fareT ? ' · ' + fareT : '') + '</button>' +
+          '</div>';
+        })() +
         '<div class="roles">' +
           '<button class="role" data-go="ride">' +
             '<span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg></span>' +
@@ -126,7 +143,7 @@
         '</button>' +
         '<div class="card home-stats">' +
           '<div class="hs"><small>رصيد المحفظة</small><b>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</b></div>' +
-          '<div class="hs"><small>آخر مشوار</small><b>' + (s.history.length ? money(s.history[s.history.length - 1].fare.total) + ' ' + esc(M.CURRENCY) : '—') + '</b></div>' +
+          '<div class="hs"><small>آخر مشوار</small><b>' + (s.history.length && s.history[s.history.length - 1].fare ? money(s.history[s.history.length - 1].fare.total) + ' ' + esc(M.CURRENCY) : '—') + '</b></div>' +
           '<div class="hs"><small>عدد المشاوير</small><b>' + s.history.length + '</b></div>' +
         '</div>' +
         (function () {
