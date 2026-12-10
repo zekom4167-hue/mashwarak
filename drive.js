@@ -916,8 +916,8 @@
         });
         M.render(true);
         /* السيرفر هو المرجع: لو الطلب ماتكتبش، الراكب مش شايف المحطة خلصت، فمنقولش إنها خلصت */
-        if (rideRemote0 && M.sync && M.sync.setStopIdx) {
-          M.sync.setStopIdx(rideRemote0, wantIdx).then(function (r) {
+        if (rideRemote0 && M.remote && M.remote.enabled() && M.remote.setStopIdx) {
+          M.remote.setStopIdx(rideRemote0, wantIdx).then(function (r) {
             var stS3 = M.state();
             if (!stS3.ride || stS3.ride.id !== rideKey0) return;
             if (r && r.ok) {
@@ -938,7 +938,7 @@
       if (e.target.closest('#stopRetryBtn')) {
         var stR0 = M.state().ride;
         if (!stR0 || !stR0.remoteId) return;
-        M.sync.setStopIdx(stR0.remoteId, stR0.stopIdx || 0).then(function (r) {
+        M.remote.setStopIdx(stR0.remoteId, stR0.stopIdx || 0).then(function (r) {
           var stR1 = M.state();
           if (!stR1.ride || stR1.ride.id !== stR0.id) return;
           if (r && r.ok) { stR1.ride.stopUnsynced = false; M.save(true); M.render(true); M.toast('اتسجلت على السيرفر'); }
