@@ -84,7 +84,7 @@
       '<h2>أدائي على الجهاز ده</h2>' +
       '<div class="earn">' +
         '<div class="box"><b>' + (known ? rate + '%' : '—') + '</b><small>نسبة القبول</small></div>' +
-        '<div class="box"><b>' + offers + '</b><small>طلبات وصلتلك</small></div>' +
+        '<div class="box"><b>' + offers + '</b><small>' + (M.i18n.en() ? (offers === 1 ? 'Request received' : 'Requests received') : 'طلبات وصلتلك') + '</small></div>' +
       '</div>' +
       '<div class="lines" style="margin-top:10px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>قبلتها</span><b>' + acc + '</b></div>' +
@@ -111,7 +111,7 @@
       '<h2>لوحة أرباح النهارده</h2>' +
       '<div class="earn">' +
         '<div class="box"><b>' + money(today.total) + '</b><small>كسبت النهارده (' + esc(M.CURRENCY) + ')</small></div>' +
-        '<div class="box"><b>' + today.trips + '</b><small>عدد المشاوير</small></div>' +
+        '<div class="box"><b>' + today.trips + '</b><small>' + (M.i18n.en() ? (today.trips === 1 ? 'Trip' : 'Trips') : 'عدد المشاوير') + '</small></div>' +
       '</div>' +
       '<div class="lines" style="margin-top:10px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>متوسط المشوار</span><b>' + money(avg) + ' ' + esc(M.CURRENCY) + '</b></div>' +

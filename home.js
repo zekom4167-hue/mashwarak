@@ -144,7 +144,7 @@
         '<div class="card home-stats">' +
           '<div class="hs"><small>رصيد المحفظة</small><b>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</b></div>' +
           '<div class="hs"><small>آخر مشوار</small><b>' + (s.history.length && s.history[s.history.length - 1].fare ? money(s.history[s.history.length - 1].fare.total) + ' ' + esc(M.CURRENCY) : '—') + '</b></div>' +
-          '<div class="hs"><small>عدد المشاوير</small><b>' + s.history.length + '</b></div>' +
+          '<div class="hs"><small>' + (M.i18n.en() ? (s.history.length === 1 ? 'Trip' : 'Trips') : 'عدد المشاوير') + '</small><b>' + s.history.length + '</b></div>' +
         '</div>' +
         (function () {
           var start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0);

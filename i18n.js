@@ -567,6 +567,7 @@
     [/^صافي السائقين ([\d,]+) جنيه$/, 'Drivers net EGP $1'],
     [/^([\d,]+) جنيه$/, 'EGP $1'],
     [/^شحن ([\d,]+)$/, 'Top up $1'],
+    [/^([\d,]+) مشوار$/, function (m, n) { return n === '1' ? '1 trip' : n + ' trips'; }],
     [/^([\d,]+) جنيه كاش$/, 'EGP $1 cash'],
     [/^المسافة \(([\d.,]+) كم × ([\d.,]+)\)$/, 'Distance ($1 km × $2)'],
     [/^الوقت \(([\d,]+) دقيقة × ([\d.,]+)\)$/, 'Time ($1 min × $2)'],
@@ -726,7 +727,7 @@
     });
   }
 
-  M.i18n = { lang: lang, set: set, toggle: toggle, tr: tr, apply: apply, label: label, refresh: refresh };
+  M.i18n = { lang: lang, en: function () { return lang() === 'en'; }, set: set, toggle: toggle, tr: tr, apply: apply, label: label, refresh: refresh };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
