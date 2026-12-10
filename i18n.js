@@ -103,6 +103,7 @@
 "اتحفظ كالبيت": "Saved as Home",
 "اتحفظ كالشغل": "Saved as Work",
 "شكرًا لتقييمك": "Thanks for your rating",
+"اتحفظت على الجهاز بس — مفيش اتصال": "Saved on this device only — no connection",
 "التقييم ماتحفظش على السيرفر — جرّب تاني": "The rating did not reach the server — try again",
 "مفيش بقشيش": "No tip",
 "مكان محفوظ": "Saved place",
