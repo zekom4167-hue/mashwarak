@@ -59,6 +59,9 @@
     return null;
   }
 
+  function enUI() {
+    try { return !!(M.i18n && M.i18n.lang && M.i18n.lang() === 'en'); } catch (e) { return false; }
+  }
   function viewInvoice() {
     var hash = location.hash || '';
     var id = (hash.split('id=')[1] || '').split('&')[0];
@@ -75,7 +78,7 @@
         '<div class="card invoice">' +
           '<div class="inv-head">' +
             '<div class="mark">MM</div>' +
-            '<div><b>مشوارك <span style="color:var(--accent);font-size:11px" dir="ltr">Mashwarak</span></b>' +
+            '<div><b>' + (enUI() ? 'Mashwarak' : 'مشوارك <span style="color:var(--accent);font-size:11px" dir="ltr">Mashwarak</span>') + '</b>' +
             '<small>فاتورة مشوار</small></div>' +
             '<div class="inv-no" dir="ltr">' + esc(ride.invoice || '—') + '</div>' +
           '</div>' +
