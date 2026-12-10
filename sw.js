@@ -5,7 +5,7 @@
    ========================================================== */
 'use strict';
 
-var VERSION = '2.9.107';
+var VERSION = '2.9.108';
 var CACHE = 'mashwarak-' + VERSION;
 var ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest', './icon-192.png', './icon-512.png', './maskable-icon-512.png', './favicon-32.png', './apple-touch-icon-180.png',

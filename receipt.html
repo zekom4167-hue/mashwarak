@@ -76,6 +76,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     extra: 'Extra charges', toll: 'Toll', wait: 'Waiting',
     total: 'Total', driver: 'Driver', car: 'Car', plate: 'Plate', rate: 'Your rating',
     print: 'Print or save PDF', share: 'Share receipt', copied: 'Link copied',
+    stop: 'Stop',
     receiptCanceled: 'Canceled trip', canceledPill: 'Canceled', canceledNote: 'This trip was canceled — no fare was charged.',
     foot: 'Mohamed Maged, owner &amp; developer', saved: 'Mashwarak — this receipt opens from its link on any device',
     km: 'km', min: 'min', cur: 'EGP'
@@ -90,6 +91,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     extra: 'مصاريف إضافية', toll: 'كوبري', wait: 'انتظار',
     total: 'الإجمالي', driver: 'السائق', car: 'العربية', plate: 'اللوحة', rate: 'تقييمك',
     print: 'اطبع أو احفظ PDF', share: 'شير الإيصال', copied: 'اللينك اتنسخ',
+    stop: 'محطة',
     receiptCanceled: 'إيصال مشوار ملغي', canceledPill: 'ملغي', canceledNote: 'المشوار ده اتلغى — ماتحسبش عليه أجرة.',
     foot: 'محمد ماجد، مالك ومطوّر', saved: 'مشوارك — الإيصال بيتفتح من اللينك على أي جهاز',
     km: 'كم', min: 'دقيقة', cur: 'جنيه'
@@ -134,6 +136,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
         fare: fr, tip: Number(fr.tip) || 0,
         finishedAt: row.finished_at, createdAt: row.created_at,
         invoice: row.invoice, paid: row.pay_method, rating: row.rating,
+        stops: row.stops || [], stopIdx: Number(row.stop_idx) || 0,
         driver: { name: row.driver_name, car: row.driver_car, plate: row.driver_plate }
       };
       serverOnly = true;
@@ -173,6 +176,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
         '<div class="rc-code" dir="ltr">' + esc(code) + '</div></div>' +
       '<div class="route">' +
         '<div><i>●</i><span>' + esc((trip.pickup && trip.pickup.label) || '—') + '</span></div>' +
+        (trip.stops || []).filter(Boolean).map(function (sp, i) {
+          return '<div><i>◆</i><span>' + esc(T.stop) + ' ' + (i + 1) + ' — ' + esc(sp.label || '') + '</span></div>';
+        }).join('') +
         '<div><i>■</i><span>' + esc((trip.dropoff && trip.dropoff.label) || '—') + '</span></div>' +
       '</div>' +
       '<div class="row"><span>' + T.dist + '</span><b>' + km(trip.distanceM) + ' ' + T.km + '</b></div>' +
