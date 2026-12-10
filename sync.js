@@ -11,6 +11,19 @@
   var key = (cfg.SUPABASE_ANON_KEY || '').trim();
   var client = null;
   var enabled = false;
+  /* معاينة الحسابات: جلسة مجهولة (anonymous) قبل أي كتابة، والسيرفر بيعرف صاحب الصف من auth.uid() */
+  var ready = Promise.resolve(false);
+  var uidCache = null;
+  function uid() { return uidCache; }
+  function gate(fn, fallback) {
+    return function () {
+      var args = arguments;
+      return ready.then(function (ok) {
+        if (!ok) return (typeof fallback === 'function') ? fallback() : fallback;
+        return fn.apply(null, args);
+      });
+    };
+  }
 
   function deviceKey() {
     var k = null;
@@ -24,12 +37,20 @@
 
   if (url && key && window.supabase && window.supabase.createClient) {
     try {
-      /* مفتاح الجهاز بيتبعت في كل طلب — السيرفر بيسمح للجهاز يشوف مشاويره هو بس */
+      /* معاينة الحسابات: مفيش مفتاح جهاز في الهيدر — الطلبات بتمشي بتوكن الجلسة */
       client = window.supabase.createClient(url, key, {
-        realtime: { params: { eventsPerSecond: 5 } },
-        global: { headers: { 'x-device-key': deviceKey() } }
+        realtime: { params: { eventsPerSecond: 5 } }
       });
       enabled = true;
+      ready = client.auth.getSession().then(function (res) {
+        var s = res && res.data && res.data.session;
+        if (s && s.user) { uidCache = s.user.id; return true; }
+        return client.auth.signInAnonymously().then(function (r) {
+          if (!r || r.error) { console.warn('anon sign-in', r && r.error && r.error.message); return false; }
+          uidCache = (r.data && r.data.user && r.data.user.id) || null;
+          return !!uidCache;
+        });
+      }).catch(function (e) { console.warn('auth ready', e && e.message); return false; });
     } catch (e) { enabled = false; }
   }
 
@@ -41,6 +62,7 @@
     return {
       code: ride.code || code4(),
       rider_key: deviceKey(),
+      rider_uid: uid(),
       rider_name: (ride.rider && ride.rider.name) || 'راكب مشوارك',
       status: ride.status || 'searching',
       pickup_label: ride.pickup.label,
@@ -106,6 +128,12 @@
 
   function watchRide(remoteId, onRow) {
     if (!enabled || !remoteId) return function () {};
+    var stop = function () {};
+    ready.then(function (ok) { if (ok) stop = watchRideNow(remoteId, onRow); });
+    return function () { stop(); };
+  }
+
+  function watchRideNow(remoteId, onRow) {
     /* قناة لحظية + سحب دوري: السحب هو اللي بيضمن التحديث
        لأن صلاحيات الصفوف بتتأكد من مفتاح الجهاز في كل قراءة. */
     /* اسم قناة فريد لكل مراقب — نفس الاسم مرتين بيمنع إضافة مستمع جديد */
@@ -128,6 +156,12 @@
   /* ---------- السائق: الطلبات المفتوحة ---------- */
   function watchOpenRides(onRows) {
     if (!enabled) return function () {};
+    var stop = function () {};
+    ready.then(function (ok) { if (ok) stop = watchOpenRidesNow(onRows); });
+    return function () { stop(); };
+  }
+
+  function watchOpenRidesNow(onRows) {
     var stopped = false;
     function pull() {
       /* الطلبات الأقدم من 10 دقايق بتتجاهل — الراكب اللي قفل التطبيق مش طلب شغّال */
@@ -145,19 +179,19 @@
   }
 
   /* ---------- السائق: التواجد ---------- */
+  /* معاينة الحسابات: ملف السائق بيتكتب بدالة على السيرفر مربوطة بالحساب،
+     والعميل ما بيقراش device_key خالص. */
   function setDriver(d) {
     if (!enabled) return Promise.resolve(null);
-    return client.from('drivers').upsert({
-      device_key: deviceKey(),
-      name: (d.name && d.name !== 'سائق مشوارك') ? d.name : ('سائق مشوارك · ' + String(deviceKey()).slice(-4).toUpperCase()),
-      car: d.car || '',
-      plate: d.plate || '',
-      online: !!d.online,
-      lat: d.pos ? d.pos.lat : null,
-      lng: d.pos ? d.pos.lng : null,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'device_key' }).select().single().then(function (res) {
-      if (res.error || !res.data) return null;
+    return client.rpc('driver_upsert', {
+      p_name: (d.name && d.name !== 'سائق مشوارك') ? d.name : ('سائق مشوارك · ' + String(deviceKey()).slice(-4).toUpperCase()),
+      p_car: d.car || '',
+      p_plate: d.plate || '',
+      p_online: !!d.online,
+      p_lat: d.pos ? d.pos.lat : null,
+      p_lng: d.pos ? d.pos.lng : null
+    }).then(function (res) {
+      if (res.error || !res.data) { console.warn('driver_upsert', res.error && res.error.message); return null; }
       try {
         var st = M.state();
         st.driver.serverId = res.data.id;
@@ -465,4 +499,35 @@
     probe: probe,
     healthState: healthState
   };
+
+  /* ---------- معاينة الحسابات: مفيش نداء للسيرفر قبل ما الجلسة تجهز ---------- */
+  var gated = {
+    createRide: gate(createRide, null),
+    setDriver: gate(setDriver, null),
+    onlineCount: gate(onlineCount, 0),
+    myRides: gate(myRides, []),
+    driverRides: gate(driverRides, []),
+    rateDriver: gate(rateDriver, false),
+    rateRider: gate(rateRider, false),
+    patchRide: gate(patchRide, null),
+    acceptRide: gate(acceptRide, null),
+    arriveRide: gate(arriveRide, { ok: false, reason: 'auth' }),
+    startRide: gate(startRide, { ok: false, reason: 'auth' }),
+    finishRide: gate(finishRide, { ok: false, reason: 'auth' }),
+    driverCancelRide: gate(driverCancelRide, { ok: false, reason: 'auth' }),
+    setRideExtras: gate(setRideExtras, { ok: false, reason: 'auth' }),
+    pingLocation: gate(pingLocation, { ok: false, reason: 'auth' }),
+    cancelRide: gate(cancelRide, null),
+    getRide: gate(getRide, null),
+    createShare: gate(createShare, ''),
+    revokeShare: gate(revokeShare, false),
+    driverStats: gate(driverStats, { trips: 0, avg: 0, rated: 0 }),
+    riderStats: gate(riderStats, null),
+    riderStatsForRide: gate(riderStatsForRide, null),
+    opsSnapshot: gate(opsSnapshot, null),
+    probe: gate(probe, false)
+  };
+  Object.keys(gated).forEach(function (k) { M.remote[k] = gated[k]; });
+  M.remote.ready = function () { return ready; };
+  M.remote.uid = uid;
 })();
