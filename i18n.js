@@ -208,6 +208,7 @@
 "بيدوّر على سائق": "Looking for a driver",
 "السائق وصل": "Driver arrived",
 "من غير سائق": "No driver",
+"سائق متعيّن": "Driver assigned",
 "خلص": "Finished",
 "اتلغى": "Cancelled",
 "متابعة مشوار": "Trip tracking",

@@ -78,7 +78,7 @@
         (live.length ? '<div class="ops-list">' + live.map(function (r) {
           return '<div class="ops-row"><span class="pill ' + (r.status === 'searching' ? 'warn' : 'live') + '">' + esc(ST[r.status] || r.status) + '</span>' +
             '<div class="grow"><b>' + esc(r.pickup_label) + ' ← ' + esc(r.dropoff_label) + '</b>' +
-            '<small>' + (r.driver_name ? esc(r.driver_name) : 'من غير سائق') + ' · ' + money((r.fare && r.fare.total) || 0) + ' ' + M.CURRENCY +
+            '<small>' + (r.driver_name ? esc(r.driver_name) : (r.status && r.status !== 'searching' ? 'سائق متعيّن' : 'من غير سائق')) + ' · ' + money((r.fare && r.fare.total) || 0) + ' ' + M.CURRENCY +
             (r.driver_cancel_reason ? ' · سائق اعتذر: ' + esc(r.driver_cancel_reason) : '') + '</small></div></div>';
         }).join('') + '</div>' : '<div class="empty">مفيش طلبات شغّالة دلوقتي.</div>') +
         '</div>';
