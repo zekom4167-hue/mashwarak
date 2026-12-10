@@ -250,7 +250,7 @@
         '<div class="owner-strip"><div class="mm">MM</div><div><b>' + OWNER_AR + '</b><small dir="ltr">' + ENG + '</small></div></div>' +
         '<p class="foot">مشوارك — نسخة ' + esc(M.VERSION) + ' · مزامنة حقيقية بين الأجهزة عبر Supabase<br>الخرائط © مساهمو OpenStreetMap</p>' +
         '<p class="foot foot-support">الدعم: <a href="tel:' + esc(M.SUPPORT.phone) + '" dir="ltr">' + esc(M.SUPPORT.local) + '</a> · <a href="mailto:' + esc(M.SUPPORT.email) + '" dir="ltr">' + esc(M.SUPPORT.email) + '</a></p>' +
-        '<p class="foot foot-apps"><a href="https://zekom4167-hue.github.io/apps/" data-notr>كل برامج محمد ماجد</a></p>' +
+        '<p class="foot foot-apps"><a href="https://zekom4167-hue.github.io/apps/">كل برامج محمد ماجد</a></p>' +
       '</div>' +
       '</div>');
     node.addEventListener('click', function (e) {
