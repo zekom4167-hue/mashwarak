@@ -3,6 +3,12 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"السائق بيتأخر": "The driver is late",
+"غيّرت رأيي": "I changed my mind",
+"لقيت مشوار تاني": "I found another ride",
+"السائق طلب إلغاء": "The driver asked to cancel",
+"حاجة تانية": "Something else",
+"مفيش طلب مستني": "No request waiting",
 "قولنا السبب — بيوصل للسائق ولوحة التشغيل عشان نظبط الخدمة.": "Tell us why — it reaches the driver and the ops panel so we can fix the service.",
 "السائق في الطريق — لو ألغيت دلوقتي هيوصله إشعار فورًا وهو شايف السبب.": "The driver is on the way — cancelling now notifies them right away, with your reason.",
 "الإلغاء مجاني في النسخة دي — مفيش رسوم إلغاء على الراكب.": "Cancelling is free in this version — there is no cancellation fee for the rider.",
@@ -517,6 +523,8 @@
     [/^([\d,]+) جنيه · ([\d,]+) مشوار$/, function (m, c, n) { return 'EGP ' + c + ' · ' + (n === '1' ? '1 trip' : n + ' trips'); }],
     [/^إجمالي ([\d,]+) جنيه$/, 'EGP $1 total'],
     [/^منها ([\d,]+) مصاريف$/, 'EGP $1 of it in extras'],
+    [/^السبب: (.+)$/, function (m, r) { var t = lookup(r); return 'Reason: ' + (t || r); }],
+    [/^آخر سبب: (.+)$/, function (m, r) { var t = lookup(r); return 'Last reason: ' + (t || r); }],
     [/^صافي السائقين ([\d,]+) جنيه$/, 'Drivers net EGP $1'],
     [/^([\d,]+) جنيه$/, 'EGP $1'],
     [/^من ([\d,]+) سائق مسجّل$/, 'out of $1 registered drivers'],
