@@ -194,7 +194,8 @@
             '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/><circle cx="8" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg>' +
           '</span></div>' +
           '<div class="radar-txt"><b>بندور على أقرب سائق ليك</b>' +
-          '<small id="nearbyTxt">بنتأكد من السائقين المتاحين على الشبكة…</small></div>' +
+          '<small id="nearbyTxt">بنتأكد من السائقين المتاحين على الشبكة…</small>' +
+          '<small class="search-elapsed" id="searchElapsed"></small></div>' +
         '</div>') +
         '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="lines"><div><span>فئة</span><b>' + esc(ride.fare.classLabel) + '</b></div>' +
@@ -1161,6 +1162,18 @@
         b.textContent = M.i18n.t('موثّق ✓');
         b.title = 'بيانات كاملة · ' + v.stats.trips + ' مشوار · تقييم ' + v.stats.avg;
       });
+    }
+
+    /* عدّاد البحث — بيعرّف الراكب إن التطبيق شغال مش واقف */
+    if (ride && ride.status === 'searching' && !window.__msSearchClock) {
+      window.__msSearchClock = setInterval(function () {
+        var s1 = M.state();
+        if (!s1.ride || s1.ride.status !== 'searching') { clearInterval(window.__msSearchClock); window.__msSearchClock = null; return; }
+        var box = document.getElementById('searchElapsed');
+        if (!box) return;
+        var sec = Math.max(0, Math.floor((Date.now() - (s1.ride.createdAt || Date.now())) / 1000));
+        box.textContent = 'بندوّر بقالنا ' + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+      }, 1000);
     }
 
     /* عدد السائقين المتاحين فعليًا على الشبكة */
