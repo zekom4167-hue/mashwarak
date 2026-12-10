@@ -202,7 +202,7 @@
         if (key !== tk.posKey) { tk.posKey = key; tk.posAt = Date.now(); }
         if (stale && tk.posAt && Date.now() - tk.posAt > 90000) {
           stale.style.display = '';
-          stale.textContent = 'موقع السائق مش بيتحدّث من ' + fmtAgo(Date.now() - tk.posAt) + ' — يمكن النت عنده ضعيف، والساعة اللي فوق تقدير.';
+          stale.textContent = M.i18n.t('موقع السائق مش بيتحدّث من ' + fmtAgo(Date.now() - tk.posAt) + ' — يمكن النت عنده ضعيف، والساعة اللي فوق تقدير.');
         } else if (stale) { stale.style.display = 'none'; }
       } else {
         if (dist) dist.textContent = '—';
@@ -227,7 +227,7 @@
           var ok = M.remote.isVerified(st, !!(r.driver_name && r.driver_car && r.driver_plate));
           tk.ver = ok;
           var b = document.getElementById('tkBadge');
-          if (ok && b) { b.className = 'cbadge'; b.textContent = 'موثّق ✓'; b.title = st.trips + ' مشوار · تقييم ' + st.avg; }
+          if (ok && b) { b.className = 'cbadge'; b.textContent = M.i18n.t('موثّق ✓'); b.title = M.i18n.t(st.trips + ' مشوار · تقييم ' + st.avg); }
         });
       }
       tk.at = Date.now();

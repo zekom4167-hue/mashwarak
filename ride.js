@@ -289,7 +289,7 @@
     if (eEl) eEl.textContent = (dM < 120 ? 'قريب جدًا' : Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة');
     if (fill && prog) fill.style.width = Math.round(prog.frac * 100) + '%';
     if (tEl) {
-      if (ride.status === 'arrived') tEl.textContent = 'مستنيك في نقطة الركوب';
+      if (ride.status === 'arrived') tEl.textContent = M.i18n.t('مستنيك في نقطة الركوب');
       else if (ride.status === 'started') tEl.textContent = M.trText('باقي ' + M.kmText(dM) + ' كم للوصول');
       else tEl.textContent = M.trText('واصل خلال ' + Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة · باقي ' + M.kmText(dM) + ' كم');
     }
@@ -366,8 +366,8 @@
           M.glide(car, pt[1], pt[0], 950);
         }
         var eta = node.querySelector('#etaText');
-        if (eta && st.status === 'accepted') eta.textContent = 'واصل خلال ' + Math.max(1, Math.round(((st.approachDur || 120000) * (1 - f)) / 60000)) + ' دقيقة تقريبًا';
-        if (eta && st.status === 'started') eta.textContent = 'باقي ' + Math.max(1, Math.round(((st.tripDur || 120000) * (1 - f)) / 60000)) + ' دقيقة للوصول';
+        if (eta && st.status === 'accepted') eta.textContent = M.i18n.t('واصل خلال ' + Math.max(1, Math.round(((st.approachDur || 120000) * (1 - f)) / 60000)) + ' دقيقة تقريبًا');
+        if (eta && st.status === 'started') eta.textContent = M.i18n.t('باقي ' + Math.max(1, Math.round(((st.tripDur || 120000) * (1 - f)) / 60000)) + ' دقيقة للوصول');
         var fill = node.querySelector('#pbarFill');
         if (fill) fill.style.width = Math.round(f * 100) + '%';
       } catch (e) {} };
@@ -974,7 +974,7 @@
         var b = document.getElementById('drvBadge');
         if (!b || !v || !v.verified) return;
         b.className = 'cbadge';
-        b.textContent = 'موثّق ✓';
+        b.textContent = M.i18n.t('موثّق ✓');
         b.title = 'بيانات كاملة · ' + v.stats.trips + ' مشوار · تقييم ' + v.stats.avg;
       });
     }
@@ -995,7 +995,7 @@
           if (!M.remote || !M.remote.enabled()) return;
           M.remote.onlineCount().then(function (n) {
             var t = document.getElementById('nearbyTxt');
-            if (t && n > 0) t.textContent = 'فيه ' + n + ' سائق متاح دلوقتي على الشبكة — أول واحد يقبل، المشوار يبدأ';
+            if (t && n > 0) t.textContent = M.i18n.t('فيه ' + n + ' سائق متاح دلوقتي على الشبكة — أول واحد يقبل، المشوار يبدأ');
           });
         }, 8000);
       }

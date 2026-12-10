@@ -529,7 +529,7 @@
     M.fetchSteps(from, target).then(function (r) {
       if (!r || !r.steps || !r.steps.length) {
         var t0 = document.getElementById('navTxt');
-        if (t0) t0.textContent = 'خطوات الطريق مش متاحة دلوقتي — استخدم خرائط جوجل';
+        if (t0) t0.textContent = M.i18n.t('خطوات الطريق مش متاحة دلوقتي — استخدم خرائط جوجل');
         return;
       }
       ride.navSteps = r.steps;
@@ -954,9 +954,9 @@
           return;
         }
         /* مع السيرفر: الكود بيتأكد في الدالة start_ride، مش في المتصفح */
-        if (okBtn) { okBtn.disabled = true; okBtn.textContent = 'بنتأكد…'; }
+        if (okBtn) { okBtn.disabled = true; okBtn.textContent = M.i18n.t('بنتأكد…'); }
         M.remote.startRide(ride.remoteId, v).then(function (res) {
-          if (okBtn) { okBtn.disabled = false; okBtn.textContent = 'ابدأ المشوار'; }
+          if (okBtn) { okBtn.disabled = false; okBtn.textContent = M.i18n.t('ابدأ المشوار'); }
           if (res && res.ok) { modal.remove(); startTrip(); return; }
           var reason = (res && res.reason) || '';
           if (reason === 'code') bad('الكود مش مظبوط — اتأكد من الراكب وجرب تاني');
