@@ -52,7 +52,7 @@ async function pickResult(page, idx) {
     await watcher.screenshot({ path: OUT + '/01-track-live.png' });
     /* نخلي الساعة كأنها عدّت دقيقتين من غير ما موقع السائق يتغيّر */
     await watcher.evaluate(() => { const real = Date.now; const shift = 150000; Date.now = () => real.call(Date) + shift; });
-    await sleep(10000);
+    await sleep(20000);
     const t2 = await watcher.evaluate(() => { const s = document.getElementById('tkStale'); return s && s.style.display !== 'none' ? s.textContent : null; });
     await watcher.screenshot({ path: OUT + '/02-track-stale.png' });
     console.log('TRACK: ' + JSON.stringify(t1) + '\nSTALE: ' + JSON.stringify(t2));

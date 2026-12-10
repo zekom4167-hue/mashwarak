@@ -90,7 +90,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     return;
   }
 
-  var map = null, markers = [];
+  var map = null, markers = [], fitted = false;
   var lastPos = null, lastPosAt = 0;
   function hav(a, b) {
     var R = 6371000, t = Math.PI / 180;
@@ -116,7 +116,11 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     if (r.driver_lat && r.driver_lng) {
       markers.push(L.circleMarker([Number(r.driver_lat), Number(r.driver_lng)], { radius: 7, color: '#7cc4ff', fillColor: '#7cc4ff', fillOpacity: 1 }).addTo(map));
     }
-    try { map.fitBounds(markers.map(function (m) { return m.getLatLng(); }), { padding: [28, 28] }); } catch (e) {}
+    /* نظبط الكادر مرة واحدة بس — بعد كده المتابع يقدر يزوّم براحته من غير ما الصفحة ترجّعه */
+    if (!fitted) {
+      fitted = true;
+      try { map.fitBounds(markers.map(function (m) { return m.getLatLng(); }), { padding: [28, 28], animate: false }); } catch (e) {}
+    }
   }
 
   function render(r) {
