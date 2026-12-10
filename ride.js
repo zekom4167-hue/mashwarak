@@ -264,7 +264,7 @@
 
     /* accepted / arrived / started */
     var d = ride.driver;
-    var codeChip = ride.code ? '<div class="code-chip"><span>كود المشوار</span><b dir="ltr">' + esc(ride.code) + '</b></div>' : '';
+    var codeChip = ride.code ? '<button type="button" class="code-chip" id="copyCode"><span>كود المشوار — اضغط للنسخ</span><b dir="ltr">' + esc(ride.code) + '</b></button>' : '';
     var arrivedCard = (ride.status === 'arrived') ?
       '<div class="arrive-card">' +
         '<div class="ac-head"><span class="ac-dot"></span>السائق وصل ومستنيك</div>' +
@@ -783,7 +783,30 @@
       if (e.target.closest('#sosBtn')) { openSOS(); return; }
       if (e.target.closest('#locBtn')) { pickMyLocation(); return; }
       if (e.target.closest('#geoRetry')) { pickMyLocation(); return; }
+      if (e.target.closest('#copyCode')) { copyTripCode(); return; }
     });
+
+    function copyTripCode() {
+      var r = M.state().ride;
+      if (!r || !r.code) return;
+      function done() { M.toast('كود المشوار اتنسخ — ' + r.code); }
+      function manual() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = r.code; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '-40px'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 9);
+          document.execCommand('copy'); ta.remove(); done();
+        } catch (e) { M.toast('مقدرناش ننسخ — كود المشوار ' + r.code); }
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(r.code).then(done, manual);
+          return;
+        }
+      } catch (e) {}
+      manual();
+    }
 
     function savePlace() {
       var st = M.state();
