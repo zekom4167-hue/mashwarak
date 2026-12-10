@@ -138,12 +138,16 @@
       var d = { lat: r.dropoff_lat, lng: r.dropoff_lng };
       L.marker([p.lat, p.lng], { icon: M.pinIcon('pick') }).addTo(tk.map);
       L.marker([d.lat, d.lng], { icon: M.pinIcon('dest') }).addTo(tk.map);
+      var passedN = (r.status === 'started') ? (r.stop_idx || 0) : 0;
       (r.stops || []).forEach(function (sp, i) {
         if (!sp) return;
+        var passed = i < passedN;
         L.marker([sp.lat, sp.lng], {
-          icon: L.divIcon({ className: '', html: '<div class="stop-marker">' + (i + 1) + '</div>', iconSize: [22, 22], iconAnchor: [11, 11] })
+          icon: L.divIcon({ className: '', html: '<div class="stop-marker' + (passed ? ' passed' : '') + '">' + (passed ? '✓' : (i + 1)) + '</div>', iconSize: [22, 22], iconAnchor: [11, 11] })
         }).addTo(tk.map);
       });
+      tk.stopCount = (r.stops || []).length;
+      tk.stopIdx = passedN;
       try { tk.map.fitBounds(L.latLngBounds([[p.lat, p.lng], [d.lat, d.lng]]), { padding: [40, 40], maxZoom: 15, animate: false }); } catch (e) {}
 
       M.fetchRoute(p, d).then(function (route) {
@@ -173,9 +177,11 @@
       if (!box) return;
       var rows = '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div>' +
         '<div class="txt"><small>الركوب</small><b>' + esc(r.pickup_label) + '</b></div></div>';
+      var passedR = (r.status === 'started') ? (r.stop_idx || 0) : 0;
       (r.stops || []).forEach(function (sp, i) {
-        rows += '<div class="row"><div class="rail"><span class="dotmark stop"></span><span class="ln"></span></div>' +
-          '<div class="txt"><small>محطة ' + (i + 1) + '</small><b>' + esc(sp.label) + '</b></div></div>';
+        var passed = i < passedR;
+        rows += '<div class="row" style="opacity:' + (passed ? '.5' : '1') + '"><div class="rail"><span class="dotmark stop"></span><span class="ln"></span></div>' +
+          '<div class="txt"><small>محطة ' + (i + 1) + (passed ? ' ✓' : '') + '</small><b>' + esc(sp.label) + '</b></div></div>';
       });
       rows += '<div class="row"><div class="rail"><span class="dotmark dest"></span></div>' +
         '<div class="txt"><small>الوصول</small><b>' + esc(r.dropoff_label) + '</b></div></div>';
@@ -222,6 +228,20 @@
       paintDriver(r);
       paintRoute(r);
       paintLive(r);
+      /* محطة اتضافت أو اتعدّت بعد ما الخريطة اترسمت — نعيد رسم العلامات */
+      if (tk.map && (tk.stopCount !== (r.stops || []).length || tk.stopIdx !== ((r.status === 'started') ? (r.stop_idx || 0) : 0))) {
+        try { tk.map.eachLayer(function (ly) { if (ly && ly.options && ly.options.icon && ly.options.icon.options && String(ly.options.icon.options.html || '').indexOf('stop-marker') >= 0) tk.map.removeLayer(ly); }); } catch (e) {}
+        var passedX = (r.status === 'started') ? (r.stop_idx || 0) : 0;
+        (r.stops || []).forEach(function (sp, i) {
+          if (!sp) return;
+          var passed = i < passedX;
+          L.marker([sp.lat, sp.lng], {
+            icon: L.divIcon({ className: '', html: '<div class="stop-marker' + (passed ? ' passed' : '') + '">' + (passed ? '✓' : (i + 1)) + '</div>', iconSize: [22, 22], iconAnchor: [11, 11] })
+          }).addTo(tk.map);
+        });
+        tk.stopCount = (r.stops || []).length;
+        tk.stopIdx = passedX;
+      }
       if (r.driver_id && !tk.ver && M.remote && M.remote.enabled()) {
         M.remote.driverStats(r.driver_id).then(function (st) {
           var ok = M.remote.isVerified(st, !!(r.driver_name && r.driver_car && r.driver_plate));
