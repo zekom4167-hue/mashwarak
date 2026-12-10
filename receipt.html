@@ -76,7 +76,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     extra: 'Extra charges', toll: 'Toll', wait: 'Waiting',
     total: 'Total', driver: 'Driver', car: 'Car', plate: 'Plate', rate: 'Your rating',
     print: 'Print or save PDF', share: 'Share receipt', copied: 'Link copied',
-    foot: 'Mohamed Maged, owner &amp; developer', saved: 'Mashwarak — receipt saved on this device',
+    receiptCanceled: 'Canceled trip', canceledPill: 'Canceled', canceledNote: 'This trip was canceled — no fare was charged.',
+    foot: 'Mohamed Maged, owner &amp; developer', saved: 'Mashwarak — this receipt opens from its link on any device',
     km: 'km', min: 'min', cur: 'EGP'
   } : {
     brand: 'Mashwarak · إيصال مشوار',
@@ -89,7 +90,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     extra: 'مصاريف إضافية', toll: 'كوبري', wait: 'انتظار',
     total: 'الإجمالي', driver: 'السائق', car: 'العربية', plate: 'اللوحة', rate: 'تقييمك',
     print: 'اطبع أو احفظ PDF', share: 'شير الإيصال', copied: 'اللينك اتنسخ',
-    foot: 'محمد ماجد، مالك ومطوّر', saved: 'مشوارك — إيصال محفوظ على الجهاز',
+    receiptCanceled: 'إيصال مشوار ملغي', canceledPill: 'ملغي', canceledNote: 'المشوار ده اتلغى — ماتحسبش عليه أجرة.',
+    foot: 'محمد ماجد، مالك ومطوّر', saved: 'مشوارك — الإيصال بيتفتح من اللينك على أي جهاز',
     km: 'كم', min: 'دقيقة', cur: 'جنيه'
   };
 
@@ -144,6 +146,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   paint();
 
   function paint() {
+  var canceled = String(trip.status || '') === 'canceled';
   var f = trip.fare || {};
   var lines = '';
   if (f.base != null) lines += '<div class="row"><span>' + T.base + '</span><b>' + money(f.base) + ' ' + T.cur + '</b></div>';
@@ -166,7 +169,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
 
   host.innerHTML = head +
     '<div class="card">' +
-      '<div class="rc-head"><div><b>' + T.receipt + '</b><small>' + esc(when(trip.finishedAt || trip.createdAt)) + '</small></div>' +
+      '<div class="rc-head"><div><b>' + (canceled ? T.receiptCanceled : T.receipt) + '</b><small>' + esc(when(trip.finishedAt || trip.createdAt)) + '</small></div>' +
         '<div class="rc-code" dir="ltr">' + esc(code) + '</div></div>' +
       '<div class="route">' +
         '<div><i>●</i><span>' + esc((trip.pickup && trip.pickup.label) || '—') + '</span></div>' +
@@ -174,9 +177,11 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
       '</div>' +
       '<div class="row"><span>' + T.dist + '</span><b>' + km(trip.distanceM) + ' ' + T.km + '</b></div>' +
       '<div class="row"><span>' + T.time + '</span><b>' + mins(trip.durationS) + ' ' + T.min + '</b></div>' +
-      '<div class="row"><span>' + T.pay + '</span><b>' + (trip.paid === 'wallet' ? T.wallet : T.cash) + '</b></div>' +
-      lines +
-      '<div class="total"><span>' + T.total + '</span><b>' + money(grand) + ' ' + T.cur + '</b></div>' +
+      (canceled
+        ? '<div class="row"><span>' + T.canceledPill + '</span><b>' + esc(T.canceledNote) + '</b></div>'
+        : ('<div class="row"><span>' + T.pay + '</span><b>' + (trip.paid === 'wallet' ? T.wallet : T.cash) + '</b></div>' +
+           lines +
+           '<div class="total"><span>' + T.total + '</span><b>' + money(grand) + ' ' + T.cur + '</b></div>')) +
     '</div>' +
     '<div class="card">' +
       '<div class="row"><span>' + T.driver + '</span><b>' + esc(d.name || '—') + '</b></div>' +
