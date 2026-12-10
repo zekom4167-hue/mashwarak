@@ -129,9 +129,9 @@
         '</div>' +
         (function () {
           var start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0);
-          var month = s.history.filter(function (t) { return Number(t.at || 0) >= start.getTime(); });
+          var month = s.history.filter(function (t) { return Number(t.finishedAt || t.createdAt || 0) >= start.getTime(); });
           var spent = month.reduce(function (a, t) { return a + Number((t.fare && t.fare.total) || 0); }, 0);
-          var km = month.reduce(function (a, t) { return a + Number(t.dist || 0); }, 0) / 1000;
+          var km = month.reduce(function (a, t) { return a + Number(t.distanceM || 0); }, 0) / 1000;
           return '<div class="card month-card">' +
             '<div class="mc-h"><b>الشهر ده</b><small>من سجل الجهاز</small></div>' +
             '<div class="mc-row">' +
