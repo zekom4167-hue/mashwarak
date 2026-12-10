@@ -73,6 +73,7 @@ end $$;
 
 -- ---------- التحديث المباشر: الراكب على مشواره بس ----------
 drop policy if exists rides_participant_update on public.rides;
+drop policy if exists rides_rider_update on public.rides;
 create policy rides_rider_update on public.rides for update
   using (rider_key = public.hdr_device_key())
   with check (rider_key = public.hdr_device_key());
