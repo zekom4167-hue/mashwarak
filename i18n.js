@@ -10,6 +10,12 @@
 /* 2.9.78: الإلغاء والوصول لما ما يوصلوش للسيرفر */
 /* 2.9.79: البقشيش لما ما يوصلش للسيرفر */
 /* 2.9.80: وضع السائق على الشبكة */
+/* 2.9.89: المصاريف الإضافية لما ما توصلش للسيرفر */
+"المصاريف الإضافية ما وصلتش للسيرفر": "The extra charges did not reach the server",
+"الراكب لسه شايف الأجرة القديمة من غير المصاريف دي. جرّب تاني.": "The rider still sees the old fare without these charges. Try again.",
+"جرّب المصاريف تاني": "Try the extra charges again",
+"المصاريف ما وصلتش للسيرفر — الراكب لسه شايف الأجرة القديمة، جرّب تاني": "The charges did not reach the server — the rider still sees the old fare, try again",
+"كل برامج محمد ماجد": "All Mohamed Maged apps",
 /* 2.9.85: صدق الأكواد التجريبية وشاشة انتظار المشوار المجدول */
 "خصم كود تجريبي": "Trial code discount",
 "· وفّرت {n}": "· saved {n}",

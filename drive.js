@@ -218,6 +218,8 @@
         : '<button class="btn" id="finishBtn">إنهاء المشوار</button>';
       return html +
         '<div class="status-card"><div class="spin"></div><div><b>' + label + '</b><small id="dEta">' + eta(ride) + '</small></div></div>' +
+        (ride.extrasUnsynced && ride.extrasUnsynced.length ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>المصاريف الإضافية ما وصلتش للسيرفر</b><small>الراكب لسه شايف الأجرة القديمة من غير المصاريف دي. جرّب تاني.</small></div></div>' +
+          '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryExtrasBtn">جرّب المصاريف تاني</button></div>' : '') +
         (ride.cancelUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>الاعتذار ما وصلش للسيرفر</b><small>الراكب لسه شايفك على المشوار. جرّب الاعتذار تاني.</small></div></div>' +
           '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryDriverCancelBtn">جرّب الاعتذار تاني</button></div>' : '') +
         (ride.finishUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>المشوار لسه مفتوح على السيرفر</b><small>السيرفر ما أكدش إن المشوار خلص، والراكب لسه شايفه شغّال. اضغط «إنهاء المشوار» تاني لما الشبكة ترجع.</small></div></div>' : '') +
@@ -347,19 +349,45 @@
       var list = [];
       if (toll > 0) list.push({ k: 'toll', amount: toll });
       if (wait > 0) list.push({ k: 'wait', amount: wait });
-      var fare = Object.assign({}, st.ride.fare, { extras: list });
-      st.ride.fare = fare;
-      M.save();
+      var prevList = M.fareExtras(st.ride.fare).map(function (x) { return { k: x.k, amount: x.amount }; });
       modal.remove();
-      M.render(true);
-      if (st.ride.remoteId && M.remote && M.remote.enabled()) {
-        M.remote.setRideExtras(st.ride.remoteId, list).then(function (res) {
-          if (!res || !res.ok) M.toast('المصاريف على الجهاز بس — السيرفر رفض: ' + ((res && res.reason) || 'خطأ'));
-        });
-      }
-      M.toast(list.length ? 'مصاريف إضافية ' + money(M.extrasTotal(fare)) + ' ' + M.CURRENCY + ' — الراكب شايفها' : 'المصاريف الإضافية اتشالت');
+      saveExtras(st.ride, list, prevList);
     });
     document.getElementById('app').appendChild(modal);
+  }
+
+  /* المصاريف الإضافية: بنقرا الأجرة اللي رجعت من السيرفر قبل ما نقول للراكب شايفها */
+  function saveExtras(ride, list, prevList) {
+    var st = M.state();
+    if (!st.ride) return;
+    var want = list || [];
+    var prev = prevList || [];
+    function applyLocal(l) {
+      var s2 = M.state();
+      if (!s2.ride) return;
+      s2.ride.fare = Object.assign({}, s2.ride.fare, { extras: l });
+      M.save(true);
+    }
+    applyLocal(want);
+    M.render(true);
+    if (!ride || !ride.remoteId || !M.remote || !M.remote.enabled()) {
+      M.toast(want.length ? 'مصاريف ' + money(M.extrasTotal({ extras: want })) + ' ' + M.CURRENCY + ' على الجهاز بس — مفيش اتصال' : 'المصاريف الإضافية اتشالت');
+      return;
+    }
+    M.remote.setRideExtras(ride.remoteId, want).then(function (res) {
+      var s2 = M.state();
+      if (res && res.ok) {
+        if (s2.ride) { s2.ride.extrasUnsynced = null; M.save(true); }
+        M.render(true);
+        M.toast(want.length ? 'مصاريف إضافية ' + money(M.extrasTotal({ extras: want })) + ' ' + M.CURRENCY + ' — الراكب شايفها' : 'المصاريف الإضافية اتشالت');
+        return;
+      }
+      applyLocal(prev);
+      var s3 = M.state();
+      if (s3.ride) { s3.ride.extrasUnsynced = want; M.save(true); }
+      M.render(true);
+      M.toast('المصاريف ما وصلتش للسيرفر — الراكب لسه شايف الأجرة القديمة، جرّب تاني');
+    });
   }
 
   /* ---------- المحطات: الهدف الجاي في المشوار ---------- */
@@ -705,6 +733,11 @@
       if (e.target.closest('#onlineSwitch')) {
         var st = M.state();
         applyOnline(!st.driver.online, !st.driver.online ? 'انت متاح دلوقتي' : 'قفلت الاستقبال');
+        return;
+      }
+      if (e.target.closest('#retryExtrasBtn')) {
+        var sx = M.state();
+        saveExtras(sx.ride, (sx.ride && sx.ride.extrasUnsynced) || [], []);
         return;
       }
       if (e.target.closest('#retryDriverCancelBtn')) {
