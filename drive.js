@@ -216,6 +216,7 @@
         : '<button class="btn" id="finishBtn">إنهاء المشوار</button>';
       return html +
         '<div class="status-card"><div class="spin"></div><div><b>' + label + '</b><small id="dEta">' + eta(ride) + '</small></div></div>' +
+        (ride.finishUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>المشوار لسه مفتوح على السيرفر</b><small>السيرفر ما أكدش إن المشوار خلص، والراكب لسه شايفه شغّال. اضغط «إنهاء المشوار» تاني لما الشبكة ترجع.</small></div></div>' : '') +
         '<div class="req" style="margin-top:10px;border-color:#2b4257;background:linear-gradient(155deg,#16263b,#111c2d)">' +
           '<div class="top"><b>الراكب: ' + esc(ride.rider.name) + '</b><span class="pill">' + esc(ride.fare.classLabel) + '</span></div>' +
           '<div class="route-line">' +
@@ -702,7 +703,10 @@
               s0.openRides = [];
               M.save();
               M.render(true);
-              M.toast('الطلب ده اتاخد من سائق تاني — بنجيب اللي بعده');
+              var sess0 = 'ok';
+              try { sess0 = (M.remote.session ? M.remote.session() : 'ok'); } catch (e) {}
+              if (sess0 !== 'ok') M.toast('مش قادر أوصل للسيرفر — الطلب ما اتقبلش، جرّب تاني');
+              else M.toast('الطلب ده اتاخد من سائق تاني — بنجيب اللي بعده');
             });
           }
           return;
@@ -798,11 +802,27 @@
         var st7 = M.state();
         if (st7.ride) {
           var fin = st7.ride;
-          if (fin.remoteId && M.remote && M.remote.enabled()) {
-            M.remote.finishRide(fin.remoteId, { invoice: fin.invoice || M.invoiceNo(), fare: fin.fare });
-          }
-          completeRide(fin);
-          M.render(true); M.toast('تم إنهاء المشوار');
+          var doneLocal = function () {
+            var s7 = M.state();
+            if (s7.ride) s7.ride.finishUnsynced = false;
+            M.save();
+            completeRide(fin);
+            M.render(true); M.toast('تم إنهاء المشوار');
+          };
+          if (!fin.remoteId || !M.remote || !M.remote.enabled()) { doneLocal(); return; }
+          M.remote.finishRide(fin.remoteId, { invoice: fin.invoice || M.invoiceNo(), fare: fin.fare }).then(function (res) {
+            if (res && res.ok) { window.__msFinishRetry = null; doneLocal(); return; }
+            var s8 = M.state();
+            if (s8.ride) { s8.ride.finishUnsynced = true; M.save(true); }
+            window.__msFinishRetry = function () {
+              var s9 = M.state();
+              if (!s9.ride || !s9.ride.finishUnsynced) { window.__msFinishRetry = null; return; }
+              var b = document.getElementById('finishBtn');
+              if (b) b.click();
+            };
+            M.render(true);
+            M.toast('السيرفر ما أكدش إن المشوار خلص — جرّب تاني');
+          });
         }
         return;
       }
@@ -1118,6 +1138,13 @@
     }, function () {}, { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 });
   }
   window.__msStartGPS = startGPS;
+
+  /* لو الشبكة رجعت بعد ما المشوار خلص محليًا، بنحاول نقفله على السيرفر لوحده */
+  window.addEventListener('mashwarak:session', function (ev) {
+    if (ev && ev.detail === 'ok' && window.__msFinishRetry) {
+      try { window.__msFinishRetry(); } catch (e) {}
+    }
+  });
 
   M.views.drive = viewDrive;
   M.completeRide = completeRide;

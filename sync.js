@@ -59,9 +59,11 @@
           return !!uidCache;
         }).catch(function (e) { console.warn('anon sign-in', e && e.message); return false; });
       }
-      /* مفيش جلسة = مفيش كتابة على السيرفر. بنحاول تاني لوحدنا بدل ما الشاشة تقول متصل وهي مش متصلة */
+      /* مفيش جلسة = مفيش كتابة على السيرفر. بنحاول تاني لوحدنا بدل ما الشاشة تقول متصل وهي مش متصلة.
+         سقف 12 محاولة و5 دقايق بين المحاولات عشان ما نستهلكش حد تسجيل الدخول المجهول. */
       function retryLater() {
-        var wait = Math.min(120000, 15000 * Math.pow(2, Math.min(retryN, 3)));
+        if (retryN >= 12) return;
+        var wait = Math.min(300000, 15000 * Math.pow(2, Math.min(retryN, 4)));
         retryN++;
         setTimeout(function () {
           if (session !== 'failed') return;
@@ -73,6 +75,14 @@
           });
         }, wait);
       }
+      /* رجوع التطبيق للشاشة = فرصة جديدة للدخول */
+      try {
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden || session !== 'failed' || retryN < 12) return;
+          retryN = 0;
+          retryLater();
+        });
+      } catch (e) {}
       ready = client.auth.getSession().then(function (res) {
         var s = res && res.data && res.data.session;
         if (s && s.user) { uidCache = s.user.id; setSession('ok'); return true; }

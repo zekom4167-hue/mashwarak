@@ -6,6 +6,11 @@
 /* نصوص كانت ناقصة من القاموس فكانت بتظهر عربي في الوضع الإنجليزي */
 /* 2.9.75: عناوين ظهرت عربي في الوضع الإنجليزي لأنها نصوص مستقلة مش جوه جملة */
 /* 2.9.76: حالة الجلسة والطلب اللي ما وصلش للسيرفر */
+/* 2.9.77: السائق لما يقفل المشوار والسيرفر ما يأكدش */
+"المشوار لسه مفتوح على السيرفر": "The trip is still open on the server",
+"السيرفر ما أكدش إن المشوار خلص، والراكب لسه شايفه شغّال. اضغط «إنهاء المشوار» تاني لما الشبكة ترجع.": "The server has not confirmed the trip ended, so the rider still sees it running. Tap End trip again once the connection is back.",
+"السيرفر ما أكدش إن المشوار خلص — جرّب تاني": "The server did not confirm the trip ended — try again",
+"مش قادر أوصل للسيرفر — الطلب ما اتقبلش، جرّب تاني": "Can't reach the server — the request was not accepted, try again",
 "مش قادر أسجّل الدخول للسيرفر — الطلبات هتتحفظ على الجهاز": "Can't sign in to the server — requests will be saved on this device",
 "بنتأكد من الاتصال بالسيرفر…": "Checking the server connection…",
 "الطلب لسه ما وصلش للسيرفر": "Your request has not reached the server yet",
