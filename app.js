@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.133';
+  var VERSION = '2.9.134';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -699,6 +699,7 @@
 
   /* ---------- عدادات الاستخدام + تنظيف دوري ---------- */
   var WHATS_NEW = [
+    { v: '2.9.134', ar: 'لما السائق يضيف كوبري أو انتظار، شاشة الراكب بتتحدث فورًا وبتقول له الرقم الجديد', en: "When the driver adds a toll or waiting charge, the rider's screen updates at once and says the new amount" },
     { v: '2.9.133', ar: 'الإيصال بالإنجليزي بقى يترجم اسم السائق والعربية التجريبية', en: 'The English receipt now translates the demo driver name and car' },
     { v: '2.9.132', ar: 'الدفع الافتراضي بقى كاش، والإيصال بيقول «محفظة (تجريبي)» لو المشوار اتحسب من المحفظة', en: 'Cash is the default payment, and a receipt says Wallet (demo) when the trip was paid from the demo wallet' },
     { v: '2.9.131', ar: 'الوضع الإنجليزي: وسوم التقييم وشاشة الفاتورة', en: 'English mode: the rating tags and the invoice screen' },

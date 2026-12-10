@@ -956,6 +956,10 @@
         var prevDriver = (s3.ride.driver || {}).name;
         var prevStop = s3.ride.stopIdx || 0;
         var prevStops = (s3.ride.stops || []).length;
+        /* الأجرة بتتغير من غير ما الحالة تتغير (السائق بيضيف كوبري أو انتظار) —
+           لازم نرندر ونقول للراكب، وإلا الرقم اللي على الشاشة يفضل قديم */
+        var prevExtras = M.extrasTotal(s3.ride.fare || {});
+        var prevFinal = M.fareFinal(s3.ride.fare || {});
         /* السائق ضاف محطة وهو ماشي: الراكب لازم يتقاله، مش بس يشوفها ظهرت */
         var addedStop = null;
         if ((merged.stops || []).length > prevStops && merged.status === 'started') {
@@ -969,7 +973,10 @@
         rememberFinished(merged);
         M.save(true);
         /* لو اللي وصل موقع السائق بس، الخريطة بتتحدّث من التيكر — مفيش داعي نرندر الشاشة كلها */
-        if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name || prevStop !== (merged.stopIdx || 0) || prevStops !== (merged.stops || []).length) M.render(true);
+        var newExtras = M.extrasTotal(merged.fare || {});
+        var newFinal = M.fareFinal(merged.fare || {});
+        if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name || prevStop !== (merged.stopIdx || 0) || prevStops !== (merged.stops || []).length || newFinal !== prevFinal || newExtras !== prevExtras) M.render(true);
+        if (newExtras > prevExtras) M.toast('السائق ضاف مصاريف إضافية — ' + money(newExtras) + ' ' + M.CURRENCY);
         if (addedStop) M.toast('السائق ضاف محطة على الطريق — شوف تفاصيل المشوار');
         if (merged.status === 'searching' && merged.driverCancelReason && prevStatus && prevStatus !== 'searching') {
           M.toast('السائق اعتذر عن المشوار — بندوّر على سائق تاني');
