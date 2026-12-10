@@ -775,6 +775,10 @@
 "• مفيش دفع فلوس ولا محفظة ولا تحويل للسائق.": "• No real payments: no wallet and no transfer to the driver.",
 "• مفيش سيرفر ومفيش حسابات: الطلبات بتتخزن على الجهاز، والسائق اللي بيظهر هو السائق التجريبي في التطبيق.": "• No accounts yet: requests are stored on the device, and the driver you see is the app's demo driver.",
 "✓ في السائقين المفضلين": "✓ In favourite drivers",
+/* 2.9.132: الإيصال مايقولش «المحفظة» كأنها فلوس حقيقية */
+"المحفظة (تجريبي)": "Wallet (demo)",
+"محفظة مشوارك (تجريبي)": "Mashwarak wallet (demo)",
+
 /* 2.9.131: وسوم التقييم والإيصال كانوا لسه عربي في الوضع الإنجليزي */
 "وسوم التقييم": "Rating tags",
 "نظافة": "Cleanliness",

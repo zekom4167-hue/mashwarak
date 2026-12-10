@@ -245,7 +245,7 @@
         '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة النهائية</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="lines"><div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
         '<div><span>الوقت</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
-        '<div><span>طريقة الدفع</span><b>' + (ride.paid === 'wallet' ? 'المحفظة' : 'كاش') + '</b></div>' +
+        '<div><span>طريقة الدفع</span><b>' + (ride.paid === 'wallet' ? 'المحفظة (تجريبي)' : 'كاش') + '</b></div>' +
         (M.fareExtras(ride.fare).length ? '<div style="color:#ffd166"><span>مصاريف إضافية</span><b>' + money(M.extrasTotal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' : '') +
         '<div><span>رقم الفاتورة</span><b dir="ltr">' + esc(ride.invoice || '—') + '</b></div></div></div>' +
         (r === 5 ? '<div class="btn-row" style="margin-top:10px"><button class="btn soft" id="favBtn">' +
