@@ -42,10 +42,16 @@
         return;
       }
       var staleBefore = Date.now() - 10 * 60 * 1000;
+      var deadBefore = Date.now() - 30 * 60 * 1000;
+      function lastMove(r) {
+        return Math.max(new Date(r.updated_at || 0).getTime() || 0, new Date(r.created_at || 0).getTime() || 0);
+      }
       var live = snap.rides.filter(function (r) {
         if (LIVE.indexOf(r.status) < 0) return false;
         /* طلب من غير سائق وعدّى 10 دقايق = راكب قفل التطبيق، مش طلب شغّال */
-        if (r.status === 'searching' && new Date(r.created_at).getTime() < staleBefore) return false;
+        if (r.status === 'searching' && lastMove(r) < staleBefore) return false;
+        /* مشوار مفتوح من غير أي حركة نص ساعة = اتساب، مش شغّال */
+        if (lastMove(r) < deadBefore) return false;
         return true;
       });
       var done = snap.rides.filter(function (r) { return r.status === 'finished'; });
@@ -77,8 +83,10 @@
           var onl = isOnline(d);
           var complete = !!(d.name && d.car && d.plate);
           var verified = M.remote.isVerified(st, complete);
+          var demo = String(d.name || '').indexOf('سائق مشوارك') === 0;
           return '<div class="ops-row"><span class="pill ' + (onl ? 'live' : '') + '">' + (onl ? 'متاح' : 'مش متاح') + '</span>' +
-            '<div class="grow"><b>' + esc(d.name || 'سائق') + (verified ? ' <span class="cbadge">موثّق ✓</span>' : '') + '</b>' +
+            '<div class="grow"><b>' + esc(d.name || 'سائق') + (verified ? ' <span class="cbadge">موثّق ✓</span>' : '') +
+            (demo ? ' <span class="pill" style="font-size:9px">تجريبي</span>' : '') + '</b>' +
             '<small>' + esc(d.car || 'من غير عربية') + (d.plate ? ' · ' + esc(d.plate) : '') + '</small>' +
             '<small>' + st.trips + ' مشوار · تقييم ' + (st.avg ? st.avg : '—') + '</small></div></div>';
         }).join('') + '</div>' : '<div class="empty">مفيش سائقين مسجّلين.</div>') +

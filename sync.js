@@ -133,7 +133,7 @@
     if (!enabled) return Promise.resolve(null);
     return client.from('drivers').upsert({
       device_key: deviceKey(),
-      name: d.name || 'سائق مشوارك',
+      name: (d.name && d.name !== 'سائق مشوارك') ? d.name : ('سائق مشوارك · ' + String(deviceKey()).slice(-4).toUpperCase()),
       car: d.car || '',
       plate: d.plate || '',
       online: !!d.online,
@@ -285,7 +285,7 @@
     if (!enabled) return Promise.resolve(null);
     var since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     return Promise.all([
-      client.from('rides').select('id,status,pickup_label,dropoff_label,fare,driver_name,driver_id,created_at,finished_at,rating')
+      client.from('rides').select('id,status,pickup_label,dropoff_label,fare,driver_name,driver_id,created_at,finished_at,updated_at,rating')
         .gte('created_at', since).order('created_at', { ascending: false }).limit(80),
       client.from('drivers').select('id,name,car,plate,online,lat,lng,updated_at').limit(60),
       client.from('rides').select('driver_id,rating,status,fare').eq('status', 'finished').limit(600)
