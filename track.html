@@ -115,6 +115,12 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
       L.circleMarker([p.lat, p.lng], { radius: 8, color: '#22d3a6', fillColor: '#22d3a6', fillOpacity: 1 }).addTo(map),
       L.circleMarker([d.lat, d.lng], { radius: 8, color: '#ffd166', fillColor: '#ffd166', fillOpacity: 1 }).addTo(map)
     ];
+    var passedS = (r.status === 'started') ? (Number(r.stop_idx) || 0) : 0;
+    (r.stops || []).forEach(function (sp, i) {
+      if (!sp) return;
+      var done = i < passedS;
+      markers.push(L.circleMarker([Number(sp.lat), Number(sp.lng)], { radius: 6, color: done ? '#5b7186' : '#ffd166', fillColor: done ? '#5b7186' : '#ffd166', fillOpacity: done ? .7 : 1 }).addTo(map));
+    });
     if (r.driver_lat && r.driver_lng) {
       markers.push(L.circleMarker([Number(r.driver_lat), Number(r.driver_lng)], { radius: 7, color: '#7cc4ff', fillColor: '#7cc4ff', fillOpacity: 1 }).addTo(map));
     }
@@ -148,6 +154,14 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
         '<div class="st"><span class="dot"></span>' + esc(st) + '</div>' +
         '<div class="route">' +
           '<div><i>●</i><span>' + esc(r.pickup_label) + '</span></div>' +
+          (function () {
+            var passedN = (r.status === 'started') ? (Number(r.stop_idx) || 0) : 0;
+            return (r.stops || []).map(function (sp, i) {
+              if (!sp) return '';
+              var done = i < passedN;
+              return '<div style="opacity:' + (done ? '.55' : '1') + '"><i>◆</i><span>' + (done ? '✓ ' : '') + esc(sp.label) + '</span></div>';
+            }).join('');
+          })() +
           '<div><i>■</i><span>' + esc(r.dropoff_label) + '</span></div>' +
         '</div>' +
         '<div class="row"><span>' + T.dist + '</span><b>' + km(r.distance_m) + ' ' + T.km + '</b></div>' +
