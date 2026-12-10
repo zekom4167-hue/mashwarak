@@ -88,6 +88,7 @@
             '<div><span>إلى</span><b>' + esc(ride.dropoff.label) + '</b></div>' +
             '<div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
             '<div><span>الوقت</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
+            ((ride.stops && ride.stops.length) ? '<div><span>محطات في الطريق</span><b>' + esc((ride.stops || []).map(function (sp, i) { return (i + 1) + '. ' + (sp.label || ''); }).join(' · ')) + '</b></div>' : '') +
             '<div><span>فئة العربية</span><b>' + esc(f.classLabel || 'عادي') + '</b></div>' +
             '<div><span>السائق</span><b>' + esc(ride.driver.name) + ' · ' + esc(ride.driver.plate) + '</b></div>' +
             '<div><span>طريقة الدفع</span><b>' + (ride.paid === 'wallet' ? 'محفظة مشوارك' : 'كاش للسائق') + '</b></div>' +
