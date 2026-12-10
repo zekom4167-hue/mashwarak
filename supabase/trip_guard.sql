@@ -92,3 +92,19 @@ begin
 end $$;
 drop trigger if exists rides_touch on public.rides;
 create trigger rides_touch before update on public.rides for each row execute function public.touch_rides();
+
+-- ---------- طلبات السائق: لازم تشيل المحطات معاها ----------
+create or replace function public.list_open_rides() returns setof jsonb
+language sql stable security definer set search_path = public as $$
+  select to_jsonb(x) from (
+    select id, code, status, pickup_label, pickup_lat, pickup_lng,
+           dropoff_label, dropoff_lat, dropoff_lng, stops,
+           distance_m, duration_s, class_key, fare, pay_method, scheduled_at, created_at
+      from public.rides
+     where status = 'searching' and driver_id is null
+       and created_at > now() - interval '8 minutes'
+       and (scheduled_at is null or scheduled_at <= now())
+     order by created_at desc
+     limit 20
+  ) x;
+$$;

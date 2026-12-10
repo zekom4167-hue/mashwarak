@@ -152,7 +152,8 @@
         '<button class="pay ' + (s.rider.payMethod === 'cash' ? 'on' : '') + '" data-pay="cash"><b>كاش</b><small>للسائق</small></button>' +
       '</div>' +
       '<button class="linkbtn" id="savePlace" style="margin-top:6px">أضف «' + esc(d.label) + '» لأماكني المحفوظة</button>' +
-      '<div class="cta"><button class="btn" id="reqBtn">اطلب المشوار</button></div>';
+      '<div class="cta"><button class="btn" id="reqBtn"' + (draft.loading ? ' disabled' : '') + '>' +
+        (draft.loading ? 'بنجهّز السعر…' : 'اطلب المشوار') + '</button></div>';
     html += stopsHtml + addStop + whenHtml + sv;
     /* اختصار: نفس آخر مشوار من غير كتابة عناوين */
     html += lastTripBtn();
@@ -474,7 +475,7 @@
     } else {
       s.draft[which] = place;
     }
-    s.draft.distanceM = null;
+    /* بنسيب آخر سعر ظاهر لحد ما مسار المحطات الجديد يخلص، بدل ما الشاشة تفضى */
     s.draft.loading = !!(s.draft.pickup && s.draft.dropoff);
     M.save(true);
     M.render(true);
@@ -735,6 +736,7 @@
         M.toast('عندك مشوار شغّال بالفعل');
         return;
       }
+      if (dr && dr.loading) { M.toast('استنى ثانية — بنحسب الطريق بالمحطات'); return; }
       if (!dr || !dr.pickup || !dr.dropoff || !dr.distanceM) { M.toast('اختار نقطة الركوب والوصول الأول'); return; }
       if (st.rider.payMethod === 'wallet' && st.wallet.balance < M.quote(dr.distanceM, dr.durationS, dr).total) {
         M.toast('رصيد المحفظة مش كفاية — اختار كاش أو اشحن المحفظة');
