@@ -196,7 +196,8 @@
           '<div class="radar-txt"><b>بندور على أقرب سائق ليك</b>' +
           '<small id="nearbyTxt">بنتأكد من السائقين المتاحين على الشبكة…</small>' +
           '<small class="search-elapsed" id="searchElapsed"></small></div>' +
-        '</div>') +
+        '</div>' +
+        '<div id="searchHintBox"></div>') +
         '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="lines"><div><span>فئة</span><b>' + esc(ride.fare.classLabel) + '</b></div>' +
         '<div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
@@ -721,6 +722,7 @@
       if (e.target.closest('#receiptBtn')) { var rr = M.state().ride; if (rr) location.href = 'receipt.html?' + (rr.remoteId ? 't=' + encodeURIComponent(rr.remoteId) : 'id=' + encodeURIComponent(rr.id)) + (String(localStorage.getItem('mashwarak.lang.v1')||'ar')==='en' ? '&lang=en' : ''); return; }
       if (e.target.closest('#reqBtn')) { requestRide(); return; }
       if (e.target.closest('#cancelBtn')) { openCancelSheet(); return; }
+      if (e.target.closest('#keepWait')) { var rw = M.state().ride; if (rw) { rw.searchHintDismissed = true; M.save(true); M.render(true); } return; }
       if (e.target.closest('#retryCancelBtn')) { cancelRide((M.state().ride || {}).cancelReason); return; }
       if (e.target.closest('#resendBtn')) { if (window.__msResend) window.__msResend(); return; }
       if (e.target.closest('#doneBtn')) { var s3 = M.state(); s3.ride = null; s3.draft = null; M.save(); M.go('home'); return; }
@@ -1173,6 +1175,12 @@
         if (!box) return;
         var sec = Math.max(0, Math.floor((Date.now() - (s1.ride.createdAt || Date.now())) / 1000));
         box.textContent = 'بندوّر بقالنا ' + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+        var hb = document.getElementById('searchHintBox');
+        if (hb && sec >= 75 && !s1.ride.searchHintDismissed && !hb.innerHTML) {
+          hb.innerHTML = '<div class="status-card" style="border-color:#5a4a2f;margin-top:10px"><div><b>مفيش سائق رد لحد دلوقتي</b>' +
+            '<small>طلبك لسه شغّال وبيوصل لكل السواقين القريبين. تقدر تستنى، أو تلغي من غير أي رسوم من زرار «إلغاء الطلب» تحت.</small></div>' +
+            '<button class="btn soft sm" id="keepWait" style="margin-top:8px">سيب الطلب شغّال</button></div>';
+        }
       }, 1000);
     }
 
