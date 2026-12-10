@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.109';
+  var VERSION = '2.9.110';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -90,12 +90,9 @@
   }
   function kmText(m) { return num((Number(m) || 0) / 1000, 1); }
   /* الكيلومترات بالفيمة اللي اتضربت فعلًا في الحساب — عشان العملية تطلع صح مع الراكب */
-  function kmExact(m) {
-    var k = (Number(m) || 0) / 1000;
-    var one = num(k, 1);
-    return Number(one) === Number(num(k, 2)) ? one : num(k, 2);
-  }
-  function minExact(s) { return num((Number(s) || 0) / 60, 2); }
+  function twoDec(v) { return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); }
+  function kmExact(m) { return twoDec((Number(m) || 0) / 1000); }
+  function minExact(s) { return twoDec((Number(s) || 0) / 60); }
   function minText(s) { return String(Math.max(1, Math.round((Number(s) || 0) / 60))); }
   function loc() {
     /* أرقام لاتينية مع أسماء الشهور العربية — أوضح على الشاشات الصغيرة */
