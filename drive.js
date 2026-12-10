@@ -149,6 +149,10 @@
           '<div class="top"><b>الراكب: ' + esc(ride.rider.name) + '</b><span class="pill">' + esc(ride.fare.classLabel) + '</span></div>' +
           '<div class="route-line">' +
             '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div><div class="txt"><small>الركوب</small><b>' + esc(ride.pickup.label) + '</b></div></div>' +
+            (ride.stops || []).map(function (sp, i) {
+              var passed = ride.status === 'started' && i < ((ride.stopIdx || 0));
+              return '<div class="row" style="opacity:' + (passed ? '.45' : '1') + '"><div class="rail"><span class="dotmark stop"></span><span class="ln"></span></div><div class="txt"><small>محطة ' + (i + 1) + '</small><b>' + esc(sp.label) + '</b></div></div>';
+            }).join('') +
             '<div class="row"><div class="rail"><span class="dotmark dest"></span></div><div class="txt"><small>الوصول</small><b>' + esc(ride.dropoff.label) + '</b></div></div>' +
           '</div>' +
           '<div class="lines" style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da">' +
@@ -159,6 +163,13 @@
           '<div class="nav-ic" id="navIc">↑</div>' +
           '<div class="grow"><b id="navTxt">بنجهّز خطوات الطريق…</b><small id="navDist"></small></div>' +
         '</div>' +
+        (ride.status === 'started' && stopsLeft(ride).length
+          ? '<div class="nav-card" id="stopCard" style="border-color:#3a5a7a">' +
+              '<div class="nav-ic">◆</div>' +
+              '<div class="grow"><b>المحطة القادمة</b><small id="stopTxt">' + esc(stopsLeft(ride)[0].label) + '</small></div>' +
+              '<button class="btn sm" id="stopReachedBtn" style="width:auto;padding:8px 12px">وصلت المحطة</button>' +
+            '</div>'
+          : '') +
         '<a class="btn ghost sm" id="gmapBtn" href="#" target="_blank" rel="noopener" style="margin-top:8px">افتح في خرائط جوجل</a>' +
         '<button class="linkbtn" id="reportBtn" style="margin-top:8px">بلّغ عن مشكلة</button>' +
         btn;
@@ -220,9 +231,53 @@
           : 'فعّل «متاح» الأول، وبعدها طلبات الركاب هتظهر لك.')) + '</p>';
   }
 
+  /* ---------- المحطات: الهدف الجاي في المشوار ---------- */
+  function stopsLeft(ride) {
+    var list = (ride && ride.stops) || [];
+    var i = (ride && ride.stopIdx) || 0;
+    return list.slice(i);
+  }
+  function nextTarget(ride) {
+    if (!ride) return null;
+    if (ride.status === 'accepted' || ride.status === 'arrived') {
+      return { point: ride.pickup, label: ride.pickup.label, kind: 'pickup' };
+    }
+    var left = stopsLeft(ride);
+    if (left.length) {
+      return { point: left[0], label: left[0].label, kind: 'stop', index: (ride.stopIdx || 0) };
+    }
+    return { point: ride.dropoff, label: ride.dropoff.label, kind: 'dropoff' };
+  }
+  /* مسار المشوار بيمشي على المحطات بالترتيب: من نقطة الركوب لكل محطة وبعدين الوصول */
+  function buildTripRoute(ride, from) {
+    if (!ride) return Promise.resolve(null);
+    var pts = [];
+    if (from) pts.push(from);
+    else pts.push(ride.pickup);
+    stopsLeft(ride).forEach(function (sp) { if (sp) pts.push(sp); });
+    pts.push(ride.dropoff);
+    var totalD = 0, totalT = 0, geo = [], chain = Promise.resolve();
+    for (var i = 0; i < pts.length - 1; i++) {
+      (function (a, b) {
+        chain = chain.then(function () {
+          return M.fetchRoute(a, b).then(function (r) {
+            totalD += r.distanceM;
+            totalT += r.durationS;
+            geo = geo.length ? geo.concat(r.geo.slice(1)) : r.geo.slice();
+          });
+        });
+      })(pts[i], pts[i + 1]);
+    }
+    return chain.then(function () {
+      return { distanceM: totalD, durationS: totalT, geo: geo, source: 'osrm' };
+    });
+  }
+
   function eta(ride) {
     if (ride.status === 'accepted') return 'المسافة لنقطة الركوب: ' + M.kmText(ride.approachM || 0) + ' كم';
     if (ride.status === 'arrived') return 'اضغط «بدأت المشوار» لما الراكب يركب';
+    var nt = nextTarget(ride);
+    if (nt && nt.kind === 'stop') return 'المحطة القادمة: ' + nt.label;
     return 'باقي ' + M.kmText(ride.distanceM) + ' كم للوصول';
   }
 
@@ -260,8 +315,11 @@
         var st = M.state();
         var pos = st.driver.pos;
         if (pos) M.glide(me, pos.lat, pos.lng, 950);
-        var target = ride.status === 'started' ? ride.dropoff : ride.pickup;
+        var nt = nextTarget(ride);
+        var target = nt ? nt.point : ride.pickup;
         var dM = M.haversine(pos, target);
+        var stTxt = node.querySelector('#stopTxt');
+        if (stTxt && nt && nt.kind === 'stop') stTxt.textContent = nt.label + ' · باقي ' + M.kmText(dM) + ' كم';
         /* وصلت تلقائيًا لما يبقى قريب من نقطة الركوب */
         if (ride.status === 'accepted' && dM < 80 && !window.__msAutoArrived) {
           window.__msAutoArrived = true;
@@ -560,6 +618,24 @@
         M.render(true);
         return;
       }
+      if (e.target.closest('#stopReachedBtn')) {
+        var stS = M.state();
+        var rs0 = stS.ride;
+        if (!rs0) return;
+        rs0.stopIdx = (rs0.stopIdx || 0) + 1;
+        M.save();
+        var fromPt = stS.driver.pos || null;
+        buildTripRoute(rs0, fromPt).then(function (t) {
+          var stS2 = M.state();
+          if (!stS2.ride || stS2.ride.id !== rs0.id) return;
+          if (t) { stS2.ride.tripGeo = t.geo; stS2.ride.tripDur = Math.min(180000, Math.max(90000, t.durationS * 1000)); }
+          M.save(true);
+          M.render(true);
+        });
+        M.render(true);
+        M.toast('تمام، وصلت المحطة — بنكمل');
+        return;
+      }
       if (e.target.closest('#finishBtn')) {
         var st7 = M.state();
         if (st7.ride) {
@@ -649,7 +725,9 @@
     r5.status = 'started';
     r5.startedAt = Date.now();
     if (r5.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(r5.remoteId, { status: 'started', started_at: new Date().toISOString() });
-    M.fetchRoute(r5.pickup, r5.dropoff).then(function (t) {
+    r5.stopIdx = 0;
+    buildTripRoute(r5).then(function (t) {
+      if (!t) return;
       var st6 = M.state();
       if (!st6.ride || st6.ride.id !== r5.id) return;
       st6.ride.tripGeo = t.geo;

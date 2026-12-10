@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.8.1';
+  var VERSION = '2.8.2';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
