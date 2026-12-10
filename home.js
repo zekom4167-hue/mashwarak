@@ -383,7 +383,8 @@
         '<div class="item">' +
         '<div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/></svg></div>' +
         '<div class="info"><b>' + esc(r.pickup.label) + ' ← ' + esc(r.dropoff.label) + '</b>' +
-        '<small>' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + esc(M.clock(r.finishedAt || r.createdAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small>' +
+        '<small><span class="pill ok sm">مكتمل</span> ' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + esc(M.clock(r.finishedAt || r.createdAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم' +
+          ((r.stops && r.stops.length) ? ' · ' + r.stops.length + ' محطة' : '') + '</small>' +
         '<button class="again" data-again="' + esc(r.id) + '">نفس المشوار تاني</button>' +
         '<a class="again" href="receipt.html?' + (r.remoteId ? 't=' + encodeURIComponent(r.remoteId) : 'id=' + encodeURIComponent(r.id)) + '">الإيصال</a></div>' +
         '<div class="amount">' + money(M.fareFinal(r.fare) + Number(r.tip || 0)) + '<span style="font-size:10px;font-weight:600;color:var(--muted)"> ' + esc(M.CURRENCY) + '</span></div>' +
