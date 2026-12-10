@@ -18,7 +18,7 @@
     var node = el('<div class="screen">' + bar('المحفظة', 'الرصيد والحركات', null) +
       '<div class="content">' +
         '<div class="card wallet-card">' +
-          '<small>رصيدك الحالي</small>' +
+          '<small>رصيدك الحالي <span class="pill warn sm" style="vertical-align:middle">تجريبي</span></small>' +
           '<div class="bal"><b>' + money(s.wallet.balance) + '</b><span>' + esc(M.CURRENCY) + '</span></div>' +
           '<div class="btn-row" style="margin-top:12px">' +
             '<button class="btn soft" data-top="100">شحن 100</button>' +

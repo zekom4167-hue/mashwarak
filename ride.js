@@ -174,7 +174,7 @@
           : '<input id="couponInput" placeholder="كود خصم تجريبي (اختياري)" autocomplete="off"><button class="btn ghost sm" id="couponBtn">تطبيق</button>') +
       '</div>' +
       '<div class="pay-row">' +
-        '<button class="pay ' + (s.rider.payMethod === 'wallet' ? 'on' : '') + '" data-pay="wallet"><b>المحفظة' + (s.wallet.balance < q.total ? ' · اشحن' : '') + '</b><small>' + money(s.wallet.balance) + ' ' + esc(M.CURRENCY) + '</small></button>' +
+        '<button class="pay ' + (s.rider.payMethod === 'wallet' ? 'on' : '') + '" data-pay="wallet"><b>المحفظة · تجريبي</b><small>الدفع الفعلي كاش مع السائق</small></button>' +
         '<button class="pay ' + (s.rider.payMethod === 'cash' ? 'on' : '') + '" data-pay="cash"><b>كاش</b><small>للسائق</small></button>' +
       '</div>' +
       '<button class="linkbtn" id="savePlace" style="margin-top:6px">أضف «' + esc(d.label) + '» لأماكني المحفوظة</button>' +
