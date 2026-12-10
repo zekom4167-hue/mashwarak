@@ -775,6 +775,21 @@
 "• مفيش دفع فلوس ولا محفظة ولا تحويل للسائق.": "• No real payments: no wallet and no transfer to the driver.",
 "• مفيش سيرفر ومفيش حسابات: الطلبات بتتخزن على الجهاز، والسائق اللي بيظهر هو السائق التجريبي في التطبيق.": "• No accounts yet: requests are stored on the device, and the driver you see is the app's demo driver.",
 "✓ في السائقين المفضلين": "✓ In favourite drivers",
+/* 2.9.129: شاشة «عن التطبيق» كانت بتقول مفيش سيرفر ومفيش حسابات، وده مش صح */
+"أندرويد + ويب على سيرفر مجاني": "Android + web on a free server",
+"اللي شغّال فعلاً": "What really works",
+"اللي تجريبي ومش حقيقي": "What is demo, not real",
+"• خريطة حقيقية بنقط الركوب والوصول (OpenStreetMap).": "• A real map with the pickup and destination points (OpenStreetMap).",
+"• مسافة وزمن من OSRM، والأجرة بتتحسب عليهم بالكيلو والدقيقة.": "• Distance and time from OSRM, with the fare calculated per kilometre and per minute.",
+"• الطلبات بتتزامن بين جهازين على السيرفر، وأول سائق يقبل هو اللي يكسب الطلب.": "• Requests sync between two devices through the server, and the first driver to accept wins the request.",
+"• متابعة موقع السائق لحظة بلحظة، ولينك مشاركة يفتحه أي حد من غير حساب.": "• The driver's position updates live, and a share link anyone can open without an account.",
+"• إيصال وفاتورة لكل مشوار، وسجل وأرباح للسائق على الجهاز.": "• A receipt and invoice for every ride, plus history and driver earnings on the device.",
+"• كود بدء المشوار، وتحقق انتقالات الحالة على السيرفر، وزر طوارئ.": "• A trip start code, server-side status checks, and an emergency button.",
+"• مفيش سائقين حقيقيين مسجلين: السائق اللي بيظهر مكتوب عليه «تجريبي»، ومفيش تحقق هوية أو رخصة.": "• No real drivers are registered: the driver you see is marked demo, with no ID or licence check.",
+"• المحفظة وهمية — الدفع كاش بينك وبين السائق، ومفيش دفع أونلاين ولا تحويل فلوس.": "• The wallet is not real — you pay the driver in cash, and there is no online payment or money transfer.",
+"• مفيش تتبع لسائق على الأرض غير اللي بيتحسب من موقع جهازه.": "• There is no tracking of a driver on the ground beyond what is calculated from the phone's position.",
+"• حسابات برقم موبايل وتوثيق السائقين لسه مش موجودين.": "• Phone-number accounts and driver verification do not exist yet.",
+
 /* 2.9.128: نصوص النسخ الخمسة عشر الجديدة كانت بتظهر عربي في الوضع الإنجليزي */
 "الخدمة شغالة · متزامن لحظيًا": "Service is live · synced in real time",
 "وضع محلي — مش متصل بالخدمة": "Local mode — not connected to the service",
