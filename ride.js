@@ -157,6 +157,12 @@
     html += '<div class="ccards">' + cards + '</div>' +
       '<div class="fare" style="margin-top:10px">' +
         '<div class="total"><span>الأجرة المتوقعة · ' + esc(q.classLabel) + '</span><b>' + money(q.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div class="fare-math">' + (q.discount
+          ? money(q.subtotal) + ' − ' + money(q.discount) + ' كوبون = ' + money(q.total) + ' ' + esc(M.CURRENCY)
+          : money(q.base) + ' أساسي + ' + money(q.kmCost) + ' مسافة + ' + money(q.minCost) + ' وقت'
+            + ((q.classMult && q.classMult !== 1) ? ' × ' + q.classMult + ' فئة' : '')
+            + ((q.surge && q.surge !== 1) ? ' × ' + q.surge + ' ذروة' : '')
+            + ' = ' + money(q.total) + ' ' + esc(M.CURRENCY)) + '</div>' +
         '<div class="quick"><span>' + esc(M.kmText(draft.distanceM)) + ' كم على الطريق</span><span>·</span><span>' + esc(M.minText(draft.durationS)) + ' دقيقة</span>' +
         ((draft.stops && draft.stops.length) ? '<span class="ok">· شامل ' + draft.stops.length + ' محطة في الطريق</span>' : '') +
         (q.discount ? '<span class="ok">' + esc(M.i18n.t('· وفّرت {n}').replace('{n}', money(q.discount))) + '</span>' : '') + '</div>' +

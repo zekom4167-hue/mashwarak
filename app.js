@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.122';
+  var VERSION = '2.9.123';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -495,11 +495,12 @@
     var surge = Number(opts.surge != null ? opts.surge : f.surge) || 1;
     var km = (Number(distanceM) || 0) / 1000;
     var mins = (Number(durationS) || 0) / 60;
-    var base = Number(f.base) || 0;
-    var kmCost = km * (Number(f.perKm) || 0);
-    var minCost = mins * (Number(f.perMin) || 0);
-    var subtotal = (base + kmCost + minCost) * classMult * surge;
-    var floor = (Number(f.min) || 0) * classMult * surge;
+    /* بنقرّب كل بند لرقم صحيح الأول، عشان اللي بيتعرض على الشاشة يجمع صح */
+    var base = Math.round(Number(f.base) || 0);
+    var kmCost = Math.round(km * (Number(f.perKm) || 0));
+    var minCost = Math.round(mins * (Number(f.perMin) || 0));
+    var subtotal = Math.round((base + kmCost + minCost) * classMult * surge);
+    var floor = Math.round((Number(f.min) || 0) * classMult * surge);
     subtotal = Math.max(subtotal, floor);
     var coupon = opts.coupon || null;
     var discount = 0;
@@ -507,17 +508,18 @@
       discount = coupon.kind === 'percent' ? subtotal * (Number(coupon.value) || 0) / 100 : (Number(coupon.value) || 0);
       discount = Math.min(discount, subtotal * 0.9);
     }
+    discount = Math.round(discount);
     var total = Math.max(0, subtotal - discount);
     return {
       base: base, km: km, mins: mins,
-      kmCost: Math.round(kmCost * 100) / 100,
-      minCost: Math.round(minCost * 100) / 100,
+      kmCost: kmCost,
+      minCost: minCost,
       classKey: cls.key, classLabel: cls.label, classMult: classMult,
       surge: surge,
       subtotal: Math.round(subtotal * 100) / 100,
       coupon: coupon ? coupon.code : null,
-      discount: Math.round(discount * 100) / 100,
-      total: Math.round(total)
+      discount: discount,
+      total: total
     };
   }
   function findCoupon(code) {
