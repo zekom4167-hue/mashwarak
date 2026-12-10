@@ -150,7 +150,7 @@
           '<button class="btn ghost" id="repSave">احفظ البلاغ</button>' +
           '<button class="btn" id="repSend">ابعت لصاحب التطبيق</button>' +
         '</div>' +
-        '<p class="tiny" style="margin-top:8px">رقم الدعم: <span dir="ltr">+201003381110</span> — محمد ماجد</p>' +
+        '<p class="tiny" style="margin-top:8px">رقم الدعم: <span dir="ltr">' + esc(M.SUPPORT.phone) + '</span> — ' + esc(M.SUPPORT.name) + '</p>' +
       '</div></div></div>');
     document.getElementById('app').appendChild(modal);
     function note() { return ((modal.querySelector('#repNote') || {}).value || '').trim(); }
@@ -184,7 +184,7 @@
       if (e.target.closest('#repSave')) { save(); modal.remove(); M.toast('اتحفظ البلاغ — شكرًا'); return; }
       if (e.target.closest('#repSend')) {
         save();
-        var url = 'https://wa.me/201003381110?text=' + encodeURIComponent(text());
+        var url = 'https://wa.me/' + M.SUPPORT.phone.replace('+', '') + '?text=' + encodeURIComponent(text());
         modal.remove();
         try { window.open(url, '_blank'); } catch (er) {}
         M.toast('اتحفظ البلاغ — كمّل الإرسال من واتساب');

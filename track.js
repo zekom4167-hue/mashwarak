@@ -316,7 +316,7 @@
           }).join('') + '</div></div>';
         })() +
         '<div class="card"><h2>الدعم</h2>' +
-          '<a class="sos-line" href="tel:+201003381110"><span class="ic">☎</span><span class="name">محمد ماجد — الدعم <span dir="ltr">0100 338 1110</span></span></a>' +
+          '<a class="sos-line" href="tel:' + esc(M.SUPPORT.phone) + '"><span class="ic">☎</span><span class="name">' + esc(M.SUPPORT.name) + ' — الدعم <span dir="ltr">' + esc(M.SUPPORT.local) + '</span></span></a>' +
         '</div>' +
       '</div></div>');
 

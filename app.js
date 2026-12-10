@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.48';
+  var VERSION = '2.9.49';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -34,6 +34,13 @@
     { code: 'WELCOME15', kind: 'percent', value: 15, note: 'خصم 15% لأول مشوار' }
   ];
   var CURRENCY = 'جنيه';
+  var CFG = window.MSW_CONFIG || {};
+  var SUPPORT = {
+    phone: CFG.SUPPORT_PHONE || '+201003381110',
+    display: CFG.SUPPORT_DISPLAY || '+20 100 338 1110',
+    local: CFG.SUPPORT_DISPLAY_LOCAL || '0100 338 1110',
+    name: CFG.SUPPORT_NAME || 'محمد ماجد'
+  };
   var CAIRO = { lat: 30.0444, lng: 31.2357 };
   var KEY = 'mashwarak.v1';
   var OSRM = 'https://router.project-osrm.org/route/v1/driving/';
@@ -559,7 +566,7 @@
 
   window.MSW = {
     trText: trText,
-    VERSION: VERSION, srvBar: srvBar, FARE_DEFAULTS: FARE_DEFAULTS, CURRENCY: CURRENCY, CAIRO: CAIRO, PLACES: PLACES,
+    VERSION: VERSION, SUPPORT: SUPPORT, srvBar: srvBar, FARE_DEFAULTS: FARE_DEFAULTS, CURRENCY: CURRENCY, CAIRO: CAIRO, PLACES: PLACES,
     CLASSES: CLASSES, COUPONS: COUPONS, quote: quote, findCoupon: findCoupon, invoiceNo: invoiceNo,
     fareExtras: fareExtras, extrasTotal: extrasTotal, fareFinal: fareFinal, EXTRA_LABEL: EXTRA_LABEL, EXTRA_CAP: EXTRA_CAP,
     classOf: classOf,
