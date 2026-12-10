@@ -265,7 +265,13 @@
     /* accepted / arrived / started */
     var d = ride.driver;
     var codeChip = ride.code ? '<div class="code-chip"><span>كود المشوار</span><b dir="ltr">' + esc(ride.code) + '</b></div>' : '';
-    return html + codeChip +
+    var arrivedCard = (ride.status === 'arrived') ?
+      '<div class="arrive-card">' +
+        '<div class="ac-head"><span class="ac-dot"></span>السائق وصل ومستنيك</div>' +
+        (ride.code ? '<div class="ac-code"><small>كود المشوار — قوله للسائق قبل ما يبدأ</small><b dir="ltr">' + esc(ride.code) + '</b></div>' : '') +
+        '<div class="ac-car">' + esc(d.car || 'عربية السائق') + (d.plate ? ' · لوحة ' + esc(d.plate) : '') + '</div>' +
+      '</div>' : '';
+    return html + arrivedCard + codeChip +
       '<div class="driver-card">' +
         '<div class="avatar">' + esc((d.name || 'س').trim().charAt(0)) + '</div>' +
         '<div class="info"><b>' + esc(d.name) +
