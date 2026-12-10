@@ -628,7 +628,10 @@
         n++;
       });
       var b = document.getElementById('srvEarn');
-      if (b) b.textContent = money(sum) + ' ' + M.CURRENCY + ' · ' + n + ' مشوار';
+      var enD = false;
+      try { enD = !!(M.i18n && M.i18n.lang && M.i18n.lang() === 'en'); } catch (e) {}
+      if (b) b.textContent = enD ? (money(sum) + ' ' + M.CURRENCY + ' · ' + n + (n === 1 ? ' trip' : ' trips'))
+                                 : (money(sum) + ' ' + M.CURRENCY + ' · ' + n + ' مشوار');
     });
   }
 
