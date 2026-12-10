@@ -141,3 +141,19 @@ begin
 end $$;
 
 grant execute on function public.driver_cancel_ride(uuid, text) to anon;
+
+-- ---------- حراسة الانتقالات: السائق يقدر يعتذر ويرجّع الطلب للسيرفر ----------
+create or replace function public.ride_transition_guard() returns trigger language plpgsql as $$
+begin
+  if new.status <> old.status then
+    if not (
+      (old.status = 'searching' and new.status in ('accepted', 'canceled'))
+      or (old.status = 'accepted' and new.status in ('arrived', 'started', 'canceled', 'searching'))
+      or (old.status = 'arrived' and new.status in ('started', 'canceled', 'searching'))
+      or (old.status = 'started' and new.status in ('finished', 'canceled'))
+    ) then
+      raise exception 'invalid ride transition % -> %', old.status, new.status;
+    end if;
+  end if;
+  return new;
+end $$;

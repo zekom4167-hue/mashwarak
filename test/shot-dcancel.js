@@ -43,6 +43,7 @@ async function pickResult(page, idx) {
     const before = await rider.evaluate(() => (window.MSW.state().ride || {}).status);
     await driver.evaluate(() => { const b = document.querySelector('#driverCancelBtn'); if (b) b.click(); });
     await driver.waitForSelector('[data-dcancel]', { timeout: 15000 });
+    await sleep(1200);
     await driver.screenshot({ path: OUT + '/01-driver-cancel-sheet.png' });
     await driver.evaluate(() => { const a = document.querySelectorAll('[data-dcancel]'); (a[1] || a[0]).click(); });
     await sleep(7000);

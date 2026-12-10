@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.2';
+  var VERSION = '2.9.3';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -505,8 +505,15 @@
 
   /* ---------- التصدير المشترك ---------- */
   /* ترجمة نص متغيّر قبل ما يتحط على الشاشة */
-  function trText(s) { try { return (M_i18n_tr && M_i18n_tr(s)) || s; } catch (e) { return s; } }
-  function M_i18n_tr(s) { return (window.MSW && window.MSW.i18n && window.MSW.i18n.tr) ? window.MSW.i18n.tr(s) : s; }
+  function trText(s) {
+    try {
+      var i = window.MSW && window.MSW.i18n;
+      if (!i || !i.tr) return s;
+      /* الترجمة للنصوص المتغيّرة بالإنجليزي بس — العربي بيفضل زي ما هو */
+      if (typeof i.lang === 'function' && i.lang() !== 'en') return s;
+      return i.tr(s) || s;
+    } catch (e) { return s; }
+  }
 
   window.MSW = {
     trText: trText,
