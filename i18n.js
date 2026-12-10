@@ -3,6 +3,28 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+/* فئات الأجرة وخطوات الطريق — كانوا ناقصين من القاموس فكانوا بيظهروا عربي في الوضع الإنجليزي */
+"أرخص فئة": "Lowest fare",
+"عربية مكيفة": "Air-conditioned car",
+"لعائلة أو شنط كتير": "Family or extra bags",
+"اتجه": "Head out",
+"وصلت": "Arrived",
+"خد الدوران": "Take the roundabout",
+"ادخل الطريق": "Merge onto the road",
+"اطلع المنحدر": "Take the ramp",
+"انزل المنحدر": "Take the exit ramp",
+"خد الفرع الشمال": "Keep left at the fork",
+"خد الفرع اليمين": "Keep right at the fork",
+"لفة شمال في آخر الطريق": "Turn left at the end of the road",
+"لفة يمين في آخر الطريق": "Turn right at the end of the road",
+"لفة يمين حادة": "Sharp right",
+"لفة شمال حادة": "Sharp left",
+"ميل بسيط يمين": "Slight right",
+"ميل بسيط شمال": "Slight left",
+"لفة رجوع": "Make a U-turn",
+"لفة يمين": "Turn right",
+"لفة شمال": "Turn left",
+"كمّل": "Continue",
 "الوصول المتوقع": "Expected arrival",
 "السيرفر مش بيرد — بنحاول": "Server not responding — retrying",
 "السيرفر مش بيرد — الطلبات هتستنى لحد ما يرجع": "The server is not responding — requests will wait until it is back",
