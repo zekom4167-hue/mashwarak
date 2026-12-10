@@ -728,10 +728,12 @@
         merged.geo = s3.ride.geo;
         merged.approachGeo = s3.ride.approachGeo;
         merged.tripGeo = s3.ride.tripGeo;
+        var prevStatus = s3.ride.status;
         s3.ride = merged;
         rememberFinished(merged);
         M.save(true);
         M.render(true);
+        M.rideNotice(prevStatus, merged.status);
       });
     }
     function cancelRide() {

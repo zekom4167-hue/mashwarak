@@ -76,6 +76,20 @@
           '<span style="flex:1;min-width:0"><b>حمّل تطبيق مشوارك للأندرويد</b><small>APK مجاني — نفس التطبيق اللي على الموقع، وبيتحدّث مع كل نسخة</small></span>' +
           '<span class="btn">تحميل</span>' +
         '</a>' +
+        (function () {
+          if (M.isStandalone && M.isStandalone()) return '';
+          if (M.canInstall && M.canInstall()) {
+            return '<button class="install-row" id="installBtn"><span class="si">⬇</span>' +
+              '<span style="flex:1;min-width:0"><b>ثبّت مشوارك على شاشتك</b><small>يفتح زي التطبيق، ويشتغل من غير نت في الحاجات الأساسية</small></span>' +
+              '<span class="pill live">تثبيت</span></button>';
+          }
+          var ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+          if (ios) {
+            return '<div class="install-row"><span class="si">ⓘ</span>' +
+              '<span style="flex:1;min-width:0"><b>ثبّت مشوارك على الآيفون</b><small>من سفاري: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية»</small></span></div>';
+          }
+          return '';
+        })() +
         '<a class="support-row" href="tel:+201003381110">' +
           '<span class="si"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A17 17 0 014.5 5.7 2 2 0 016.5 3.5z"/></svg></span>' +
           '<span style="flex:1;min-width:0"><b>الدعم والمكالمات</b><small>+20 100 338 1110</small></span>' +
@@ -102,6 +116,10 @@
       '</div>' +
       '</div>');
     node.addEventListener('click', function (e) {
+      if (e.target.closest('#installBtn')) {
+        M.installApp().then(function (ok) { if (ok) M.toast('تمام — مشوارك بقى على شاشتك'); });
+        return;
+      }
       var t = e.target.closest('[data-go]');
       if (t) M.go(t.getAttribute('data-go'));
     });

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.9.0';
+  var VERSION = '2.0.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -155,7 +155,7 @@
       netBar(!on);
       if (on) {
         render(true);
-        M.toast('رجع الاتصال — بنحدّث المشوار');
+        toast('رجع الاتصال — بنحدّث المشوار');
       }
     }
     window.addEventListener('online', upd);
@@ -483,6 +483,8 @@
     classOf: classOf,
     views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
     clock: clock, dayText: dayText, todayISO: todayISO, toast: toast, connBadge: connBadge,
+    canInstall: canInstall, installApp: installApp, isStandalone: isStandalone,
+    rideNotice: rideNotice,
     state: function () { return state; },
     setState: function (s) { state = s; },
     reload: function () { state = load(); },
@@ -494,6 +496,93 @@
   };
 
   /* ---------- تشغيل ---------- */
+  /* ---------- Service Worker: أوفلاين + تحديث ---------- */
+  var swReg = null;
+  function showUpdateBar() {
+    if (document.getElementById('updBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'updBar';
+    bar.className = 'updbar';
+    bar.innerHTML = '<span>فيه تحديث جديد لمشوارك</span><button id="updGo">حدّث</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#updGo').addEventListener('click', function () {
+      try { if (swReg && swReg.waiting) swReg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+      setTimeout(function () { location.reload(); }, 150);
+    });
+  }
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    var secure = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (!secure) return;
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      swReg = reg;
+      if (reg.waiting && hadController) showUpdateBar();
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar();
+        });
+      });
+      setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) reg.update().catch(function () {});
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- تثبيت التطبيق على الشاشة ---------- */
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installEvt = e;
+    if (currentRoute() === 'home') render(true);
+  });
+  function canInstall() { return !!installEvt; }
+  function installApp() {
+    if (!installEvt) return Promise.resolve(false);
+    var ev = installEvt;
+    installEvt = null;
+    try { ev.prompt(); } catch (e) { return Promise.resolve(false); }
+    return ev.userChoice.then(function () { return true; }).catch(function () { return false; });
+  }
+  function isStandalone() {
+    try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; }
+  }
+
+  /* ---------- تنبيه تغيّر حالة المشوار ---------- */
+  function rideNotice(prev, next) {
+    if (!prev || !next || prev === next) return;
+    var msg = {
+      accepted: 'السائق قبل مشوارك — جاي عليك',
+      arrived: 'السائق وصل نقطة الركوب',
+      started: 'المشوار بدأ',
+      finished: 'وصلت بالسلامة — المشوار خلص',
+      canceled: 'المشوار اتلغى'
+    }[next];
+    if (!msg) return;
+    /* تنبيه ثابت فوق الشاشة — بيفضل ظاهر حتى لو الشاشة اتعملها رندر تاني */
+    var prevNote = document.getElementById('rideNotice');
+    if (prevNote) prevNote.remove();
+    var note = document.createElement('div');
+    note.id = 'rideNotice';
+    note.className = 'ridenotice';
+    note.textContent = msg;
+    document.body.appendChild(note);
+    setTimeout(function () { if (note.parentNode) note.remove(); }, 4200);
+    try { if (navigator.vibrate) navigator.vibrate(next === 'finished' ? [80, 60, 80] : 120); } catch (e) {}
+    if (window.Notification && Notification.permission === 'granted') {
+      try { new Notification('مشوارك', { body: msg, icon: 'icon.svg' }); } catch (e) {}
+    }
+  }
+
   function boot() {
     app = document.getElementById('app');
     var first = false;
@@ -504,6 +593,7 @@
     render();
   }
   watchNet();
+  registerSW();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
