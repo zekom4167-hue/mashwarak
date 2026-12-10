@@ -174,6 +174,10 @@
     }).join('');
 
     var html = '<div class="handle"></div>';
+    if (ride.cancelUnsynced) {
+      html += '<div class="status-card" style="border-color:#7a4a2f"><div><b>الإلغاء ما وصلش للسيرفر</b><small>السائق لسه شايف المشوار شغّال وممكن يكون في الطريق. جرّب الإلغاء تاني.</small></div></div>' +
+        '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryCancelBtn">جرّب الإلغاء تاني</button></div>';
+    }
 
     if (ride.status === 'searching') {
       return html +
@@ -654,6 +658,7 @@
       if (e.target.closest('#receiptBtn')) { var rr = M.state().ride; if (rr) location.href = 'receipt.html?' + (rr.remoteId ? 't=' + encodeURIComponent(rr.remoteId) : 'id=' + encodeURIComponent(rr.id)) + (String(localStorage.getItem('mashwarak.lang.v1')||'ar')==='en' ? '&lang=en' : ''); return; }
       if (e.target.closest('#reqBtn')) { requestRide(); return; }
       if (e.target.closest('#cancelBtn')) { openCancelSheet(); return; }
+      if (e.target.closest('#retryCancelBtn')) { cancelRide((M.state().ride || {}).cancelReason); return; }
       if (e.target.closest('#resendBtn')) { if (window.__msResend) window.__msResend(); return; }
       if (e.target.closest('#doneBtn')) { var s3 = M.state(); s3.ride = null; s3.draft = null; M.save(); M.go('home'); return; }
       var inv = e.target.closest('[data-invoice]');
@@ -815,6 +820,8 @@
       window.__msResendBound = true;
       window.addEventListener('mashwarak:session', function (e) {
         if (!e || !e.detail || e.detail !== 'ok') return;
+        var sc = M.state();
+        if (sc.ride && sc.ride.cancelUnsynced) { try { cancelRide(sc.ride.cancelReason); } catch (err) {} return; }
         try { if (window.__msResend) window.__msResend(); } catch (err) {}
       });
     }
@@ -884,10 +891,25 @@
         st.reports.unshift({ kind: 'cancel', reason: reason, code: (r && (r.invoice || r.code)) || '', at: Date.now() });
         st.reports = st.reports.slice(0, 50);
       }
+      function clearLocal() {
+        var s = M.state();
+        s.ride = null; s.draft = null;
+        M.save(); M.render(); M.toast('تم إلغاء المشوار');
+      }
       /* الإلغاء لازم يوصل للسيرفر — من غيره الطلب يفضل ظاهر للسواقين */
-      if (r && r.remoteId && M.remote && M.remote.enabled()) M.remote.cancelRide(r.remoteId, reason);
-      st.ride = null; st.draft = null;
-      M.save(); M.render(); M.toast('تم إلغاء المشوار');
+      if (!r || !r.remoteId || !M.remote || !M.remote.enabled()) { clearLocal(); return; }
+      r.cancelReason = reason || '';
+      M.save(true);
+      M.remote.cancelRide(r.remoteId, reason).then(function (row) {
+        if (row) { clearLocal(); return; }
+        var s = M.state();
+        if (!s.ride || s.ride.remoteId !== r.remoteId) { clearLocal(); return; }
+        s.ride.cancelUnsynced = true;
+        s.ride.cancelReason = reason || '';
+        M.save(true);
+        M.render(true);
+        M.toast('الإلغاء ما وصلش للسيرفر — جرّب تاني');
+      });
     }
     /* ---- مشاركة المشوار: لينك متابعة حي يفتحه أي حد ---- */
     function shareRide() {

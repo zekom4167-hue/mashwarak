@@ -7,6 +7,14 @@
 /* 2.9.75: عناوين ظهرت عربي في الوضع الإنجليزي لأنها نصوص مستقلة مش جوه جملة */
 /* 2.9.76: حالة الجلسة والطلب اللي ما وصلش للسيرفر */
 /* 2.9.77: السائق لما يقفل المشوار والسيرفر ما يأكدش */
+/* 2.9.78: الإلغاء والوصول لما ما يوصلوش للسيرفر */
+"الإلغاء ما وصلش للسيرفر": "The cancellation did not reach the server",
+"السائق لسه شايف المشوار شغّال وممكن يكون في الطريق. جرّب الإلغاء تاني.": "The driver still sees the trip running and may already be on the way. Try the cancellation again.",
+"جرّب الإلغاء تاني": "Try the cancellation again",
+"الإلغاء ما وصلش للسيرفر — جرّب تاني": "The cancellation did not reach the server — try again",
+"الوصول ما وصلش للسيرفر": "The arrival did not reach the server",
+"الراكب لسه شايفك في الطريق. اضغط «وصلت لنقطة الركوب» تاني لما الشبكة ترجع.": "The rider still sees you on the way. Tap «I reached the pickup» again once the connection is back.",
+"الوصول ما وصلش للسيرفر — جرّب تاني": "The arrival did not reach the server — try again",
 "المشوار لسه مفتوح على السيرفر": "The trip is still open on the server",
 "السيرفر ما أكدش إن المشوار خلص، والراكب لسه شايفه شغّال. اضغط «إنهاء المشوار» تاني لما الشبكة ترجع.": "The server has not confirmed the trip ended, so the rider still sees it running. Tap End trip again once the connection is back.",
 "السيرفر ما أكدش إن المشوار خلص — جرّب تاني": "The server did not confirm the trip ended — try again",

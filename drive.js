@@ -217,6 +217,7 @@
       return html +
         '<div class="status-card"><div class="spin"></div><div><b>' + label + '</b><small id="dEta">' + eta(ride) + '</small></div></div>' +
         (ride.finishUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>المشوار لسه مفتوح على السيرفر</b><small>السيرفر ما أكدش إن المشوار خلص، والراكب لسه شايفه شغّال. اضغط «إنهاء المشوار» تاني لما الشبكة ترجع.</small></div></div>' : '') +
+        (ride.arriveUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>الوصول ما وصلش للسيرفر</b><small>الراكب لسه شايفك في الطريق. اضغط «وصلت لنقطة الركوب» تاني لما الشبكة ترجع.</small></div></div>' : '') +
         '<div class="req" style="margin-top:10px;border-color:#2b4257;background:linear-gradient(155deg,#16263b,#111c2d)">' +
           '<div class="top"><b>الراكب: ' + esc(ride.rider.name) + '</b><span class="pill">' + esc(ride.fare.classLabel) + '</span></div>' +
           '<div class="route-line">' +
@@ -745,7 +746,15 @@
         M.save(); M.render(true);
         if (st4.ride.remoteId && M.remote && M.remote.enabled()) {
           M.remote.arriveRide(st4.ride.remoteId).then(function (ar) {
-            if (ar && !ar.ok && ar.reason && ar.reason !== 'offline') M.toast('مش عارف أعلن الوصول للسيرفر — جرّب تاني');
+            if (ar && ar.ok) {
+              var sOk = M.state();
+              if (sOk.ride) { sOk.ride.arriveUnsynced = false; M.save(true); }
+              return;
+            }
+            var sN = M.state();
+            if (sN.ride) { sN.ride.arriveUnsynced = true; M.save(true); }
+            M.render(true);
+            M.toast('الوصول ما وصلش للسيرفر — جرّب تاني');
           });
         }
         return;
