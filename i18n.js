@@ -3,6 +3,10 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"إلغاءات وبلاغات": "Cancels and reports",
+"مفيش إلغاءات أو بلاغات مسجّلة.": "No cancels or reports recorded.",
+"سبب الإلغاء بيوصل للسائق ولوحة التشغيل. البلاغات بتتحفظ على الجهاز، وبتتبعت لصاحب التطبيق على واتساب لما تختار تبعت.": "A cancel reason reaches the driver and the ops panel. Reports stay on the device and go to the app owner on WhatsApp when you choose to send them.",
+"بلاغ": "Report",
 "بقشيش من الراكب": "Tip from the rider",
 "بقشيش من الركاب": "Tips from riders",
 "مفيش طلبات شغّالة دلوقتي.": "No active requests right now.",

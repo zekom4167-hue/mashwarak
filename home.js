@@ -361,15 +361,28 @@
         '<small>' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + esc(M.clock(r.finishedAt || r.createdAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small>' +
         '<button class="again" data-again="' + esc(r.id) + '">نفس المشوار تاني</button>' +
         '<a class="again" href="receipt.html?id=' + encodeURIComponent(r.id) + '">الإيصال</a></div>' +
-        '<div class="amount">' + money(r.fare.total) + '<span style="font-size:10px;font-weight:600;color:var(--muted)"> ' + esc(M.CURRENCY) + '</span></div>' +
+        '<div class="amount">' + money(M.fareFinal(r.fare) + Number(r.tip || 0)) + '<span style="font-size:10px;font-weight:600;color:var(--muted)"> ' + esc(M.CURRENCY) + '</span></div>' +
         '</div>';
     }).join('') : '<div class="empty">مفيش مشاوير في السجل لسه.<br>أول ما تخلص مشوار، هيظهر هنا.</div>';
+
+    var logs = (s.reports || []).slice(0, 12);
+    var logBody = logs.length ? logs.map(function (x) {
+      var isCancel = x.kind === 'cancel';
+      return '<div class="item"><div class="ic">' + (isCancel ? '✕' : '!') + '</div>' +
+        '<div class="info"><b>' + (isCancel ? 'إلغاء' : 'بلاغ') + ' — ' + esc(x.reason || '—') + '</b>' +
+        '<small>' + esc(M.dayText(x.at)) + ' · ' + esc(M.clock(x.at)) + (x.code || x.rideId ? ' · كود ' + esc(x.code || String(x.rideId).slice(0, 6)) : '') + '</small>' +
+        (x.note ? '<small>' + esc(String(x.note).slice(0, 120)) + '</small>' : '') + '</div></div>';
+    }).join('') : '<div class="empty">مفيش إلغاءات أو بلاغات مسجّلة.</div>';
 
     var node = el('' +
       '<div class="screen">' +
       bar('رحلاتي', 'سجل المشاوير', '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>') +
       '<div class="content"><div class="hist">' + body + '</div>' +
-      '<p class="foot">السجل محفوظ على الجهاز نفسه، ومش بيتبعت لأي مكان.</p></div></div>');
+      '<p class="foot">السجل محفوظ على الجهاز نفسه، ومش بيتبعت لأي مكان.</p>' +
+      '<div class="card" style="margin-top:14px"><h2>إلغاءات وبلاغات</h2>' +
+        '<div class="hist">' + logBody + '</div>' +
+        '<p class="tiny">سبب الإلغاء بيوصل للسائق ولوحة التشغيل. البلاغات بتتحفظ على الجهاز، وبتتبعت لصاحب التطبيق على واتساب لما تختار تبعت.</p>' +
+      '</div></div></div>');
     node.addEventListener('click', function (e) {
       var ag = e.target.closest('[data-again]');
       if (ag) { rideAgain(ag.getAttribute('data-again')); return; }
