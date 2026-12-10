@@ -308,8 +308,9 @@
     var eEl = document.getElementById('liveEta');
     var tEl = document.getElementById('etaText');
     var fill = document.getElementById('pbarFill');
-    if (dEl) dEl.textContent = M.kmText(dM) + ' كم';
-    if (eEl) eEl.textContent = (dM < 120 ? 'قريب جدًا' : Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة');
+    /* الوحدات بتتترجم: في الوضع الإنجليزي كانت بتفضل «كم» و«دقيقة» */
+    if (dEl) dEl.textContent = M.trText(M.kmText(dM) + ' كم');
+    if (eEl) eEl.textContent = (dM < 120 ? M.i18n.t('قريب جدًا') : M.trText(Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة'));
     if (fill && prog) fill.style.width = Math.round(prog.frac * 100) + '%';
     if (tEl) {
       if (ride.status === 'arrived') tEl.textContent = M.i18n.t('مستنيك في نقطة الركوب');
