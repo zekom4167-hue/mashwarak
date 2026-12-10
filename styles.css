@@ -809,3 +809,5 @@ html[dir="ltr"] .kv b{text-align:right}
 .inv-msg{margin:10px 0;padding:13px 14px;border-radius:14px;background:#0e1a2b;border:1px dashed #2b4257;
   font-size:12.5px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
 .inv-code{font-family:ui-monospace,monospace;font-weight:900;color:var(--accent);letter-spacing:1px}
+html[dir="ltr"] .support-row,html[dir="ltr"] .support-row span,html[dir="ltr"] .item .info,
+html[dir="ltr"] .break-row,html[dir="ltr"] .status-card{text-align:left}
