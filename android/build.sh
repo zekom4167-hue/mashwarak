@@ -8,7 +8,21 @@ SDK=/home/sandbox/sdk
 BT=$SDK/build-tools/33.0.2
 PLAT=$SDK/platforms/android-33/android.jar
 KS=/home/sandbox/keys/mashwarak.jks
-KSPASS=mashwarak2026
+# كلمة سر المفتاح مش في الريبو ولا في أي ملف متدفيعه.
+# بتتجاب من متغيرات بيئة: STORE_PASS و KEY_PASS
+#   STORE_PASS=... KEY_PASS=... bash build.sh 2.9.134 109
+# أو من ملف محلي بره الريبو:  KSPASS_FILE=/path/to/kspass
+# الكلمة محفوظة في الخزنة تحت اسم "Mashwarak Android signing key".
+STORE_PASS="${STORE_PASS:-${KSPASS:-}}"
+KEY_PASS="${KEY_PASS:-${STORE_PASS}}"
+if [ -z "$STORE_PASS" ] && [ -f "${KSPASS_FILE:-/home/sandbox/keys/kspass}" ]; then
+  STORE_PASS="$(cat "${KSPASS_FILE:-/home/sandbox/keys/kspass}")"
+  KEY_PASS="$STORE_PASS"
+fi
+if [ -z "$STORE_PASS" ]; then
+  echo "مفيش كلمة سر للمفتاح: حط STORE_PASS و KEY_PASS أو KSPASS_FILE" >&2
+  exit 1
+fi
 VERSION=${1:-1.1.0}
 VCODE=${2:-2}
 OUT=${3:-/home/sandbox/work/mashwarak-android/out}
@@ -43,7 +57,7 @@ cp build/app-unsigned.apk build/app.apk
 "$BT/zipalign" -f -p 4 build/app.apk build/app-aligned.apk
 
 "$BT/apksigner" sign \
-  --ks "$KS" --ks-pass "pass:$KSPASS" --key-pass "pass:$KSPASS" --ks-key-alias mashwarak \
+  --ks "$KS" --ks-pass "pass:$STORE_PASS" --key-pass "pass:$KEY_PASS" --ks-key-alias mashwarak \
   --min-sdk-version 23 \
   --out "$OUT/Mashwarak-$VERSION.apk" \
   build/app-aligned.apk

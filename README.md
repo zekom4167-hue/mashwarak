@@ -55,3 +55,5 @@ BASE=https://zekom4167-hue.github.io/mashwarak/ node test/two-device.js
 
 ### اختبار اللغة الإنجليزية
 `shot/en-scan.js` (خارج الريبو) بيلف على كل الشاشات والشيتات في الوضع الإنجليزي ويجمع أي نص عربي فاضل. النتيجة المطلوبة: صفر.
+
+> مفتاح توقيع الـAPK وكلمة سرّه: الملف على Google Drive (`mashwarak-signing-key.jks`)، والكلمة في الخزنة تحت اسم **"Mashwarak Android signing key"**. الكلمة مش في الريبو، وبناء الـAPK بياخدها من `STORE_PASS` / `KEY_PASS`. تفاصيل البناء في `android/README.md`.
