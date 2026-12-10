@@ -83,6 +83,10 @@
         }).join('') + '</div>' : '<div class="empty">مفيش طلبات شغّالة دلوقتي.</div>') +
         '</div>';
 
+      html += '<div class="card"><h2>الدعم والتواصل</h2>' +
+        '<a class="sos-line" href="tel:' + esc(M.SUPPORT.phone) + '"><span class="ic">☎</span><span class="name">اتصال <span dir="ltr">' + esc(M.SUPPORT.display) + '</span></span></a>' +
+        '<a class="sos-line" href="mailto:' + esc(M.SUPPORT.email) + '"><span class="ic">✉</span><span class="name">إيميل <span dir="ltr">' + esc(M.SUPPORT.email) + '</span></span></a>' +
+        '</div>';
       html += '<div class="card"><h2>السائقين</h2>' +
         (snap.drivers.length ? '<div class="ops-list">' + snap.drivers.map(function (d) {
           var st = snap.stats[d.id] || { trips: 0, avg: 0 };

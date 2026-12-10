@@ -21,6 +21,13 @@
 "السائق طلب إلغاء": "The driver asked to cancel",
 "حاجة تانية": "Something else",
 "مفيش طلب مستني": "No request waiting",
+"ابعت البلاغ بالإيميل": "Send the report by email",
+"اتحفظ البلاغ — كمّل الإرسال من الإيميل": "Report saved — finish sending it by email",
+"الإيميل": "Email",
+"إيميل": "Email",
+"الدعم والتواصل": "Support and contact",
+"اتصال": "Call",
+
 "كلهم مع سائق": "All with a driver",
 "قولنا السبب — بيوصل للسائق ولوحة التشغيل عشان نظبط الخدمة.": "Tell us why — it reaches the driver and the ops panel so we can fix the service.",
 "السائق في الطريق — لو ألغيت دلوقتي هيوصله إشعار فورًا وهو شايف السبب.": "The driver is on the way — cancelling now notifies them right away, with your reason.",

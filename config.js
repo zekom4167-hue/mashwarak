@@ -5,10 +5,11 @@ window.MSW_CONFIG = {
      شيله (false) بس بعد ما تتأكد إن كل حد بيشوف مشواره هو بس. */
   DEMO_LOCK: false,
   /* رقم الدعم الظاهر للركاب والسائقين — بيتغيّر من هنا وبس */
-  SUPPORT_PHONE: '+201003381110',
-  SUPPORT_DISPLAY: '+20 100 338 1110',
-  SUPPORT_DISPLAY_LOCAL: '0100 338 1110',
+  SUPPORT_PHONE: '+201110123046',
+  SUPPORT_DISPLAY: '+20 110 123 046',
+  SUPPORT_DISPLAY_LOCAL: '0110 123 046',
   SUPPORT_NAME: 'محمد ماجد',
+  SUPPORT_EMAIL: 'zekom4167@gmail.com',
   SUPABASE_URL: 'https://jngbvbvdeldvrezjdkht.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_DGd0ohi0d71uzkWD3ACKvQ_LZSAK6YY'
 };

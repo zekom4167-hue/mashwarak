@@ -249,6 +249,7 @@
         '</div>' +
         '<div class="owner-strip"><div class="mm">MM</div><div><b>' + OWNER_AR + '</b><small dir="ltr">' + ENG + '</small></div></div>' +
         '<p class="foot">مشوارك — نسخة ' + esc(M.VERSION) + ' · مزامنة حقيقية بين الأجهزة عبر Supabase<br>الخرائط © مساهمو OpenStreetMap</p>' +
+        '<p class="foot foot-support">الدعم: <a href="tel:' + esc(M.SUPPORT.phone) + '" dir="ltr">' + esc(M.SUPPORT.local) + '</a> · <a href="mailto:' + esc(M.SUPPORT.email) + '" dir="ltr">' + esc(M.SUPPORT.email) + '</a></p>' +
         '<p class="foot foot-apps"><a href="https://zekom4167-hue.github.io/apps/" data-notr>كل برامج محمد ماجد</a></p>' +
       '</div>' +
       '</div>');
@@ -550,6 +551,10 @@
           '<p class="muted">افتح الرابط من متصفح كروم على الأندرويد، من القائمة اختار «إضافة إلى الشاشة الرئيسية»، وهيفتح زي التطبيق.</p>' +
         '</div>' +
         '<div class="owner-strip"><div class="mm">MM</div><div><b>' + OWNER_AR + '</b><small dir="ltr">' + ENG + '</small></div></div>' +
+        '<div class="card"><h2>الدعم والتواصل</h2>' +
+          '<a class="sos-line" href="tel:' + esc(M.SUPPORT.phone) + '"><span class="ic">☎</span><span class="name">اتصال <span dir="ltr">' + esc(M.SUPPORT.display) + '</span></span></a>' +
+          '<a class="sos-line" href="mailto:' + esc(M.SUPPORT.email) + '"><span class="ic">✉</span><span class="name">إيميل <span dir="ltr">' + esc(M.SUPPORT.email) + '</span></span></a>' +
+        '</div>' +
         '<p class="foot">© 2026 محمد ماجد — جميع الحقوق محفوظة.<br>خرائط وبيانات: © مساهمو OpenStreetMap</p>' +
       '</div></div>');
     node.addEventListener('click', function (e) {

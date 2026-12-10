@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.66';
+  var VERSION = '2.9.68';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -36,10 +36,11 @@
   var CURRENCY = 'جنيه';
   var CFG = window.MSW_CONFIG || {};
   var SUPPORT = {
-    phone: CFG.SUPPORT_PHONE || '+201003381110',
-    display: CFG.SUPPORT_DISPLAY || '+20 100 338 1110',
-    local: CFG.SUPPORT_DISPLAY_LOCAL || '0100 338 1110',
-    name: CFG.SUPPORT_NAME || 'محمد ماجد'
+    phone: CFG.SUPPORT_PHONE || '+201110123046',
+    display: CFG.SUPPORT_DISPLAY || '+20 110 123 046',
+    local: CFG.SUPPORT_DISPLAY_LOCAL || '0110 123 046',
+    name: CFG.SUPPORT_NAME || 'محمد ماجد',
+    email: CFG.SUPPORT_EMAIL || 'zekom4167@gmail.com'
   };
   var CAIRO = { lat: 30.0444, lng: 31.2357 };
   var KEY = 'mashwarak.v1';

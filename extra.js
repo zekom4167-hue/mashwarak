@@ -148,9 +148,9 @@
         '<textarea id="repNote" rows="3" style="width:100%;margin-top:10px;padding:11px;border-radius:13px;background:#0e1a2b;border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:12.5px" placeholder="تفاصيل أكتر (اختياري)"></textarea>' +
         '<div class="btn-row" style="margin-top:12px">' +
           '<button class="btn ghost" id="repSave">احفظ البلاغ</button>' +
-          '<button class="btn" id="repSend">ابعت لصاحب التطبيق</button>' +
+          '<button class="btn" id="repSend">ابعت البلاغ بالإيميل</button>' +
         '</div>' +
-        '<p class="tiny" style="margin-top:8px">رقم الدعم: <span dir="ltr">' + esc(M.SUPPORT.phone) + '</span> — ' + esc(M.SUPPORT.name) + '</p>' +
+        '<p class="tiny" style="margin-top:8px">الدعم: <a dir="ltr" href="tel:' + esc(M.SUPPORT.phone) + '">' + esc(M.SUPPORT.display) + '</a> · <a dir="ltr" href="mailto:' + esc(M.SUPPORT.email) + '">' + esc(M.SUPPORT.email) + '</a></p>' +
       '</div></div></div>');
     document.getElementById('app').appendChild(modal);
     function note() { return ((modal.querySelector('#repNote') || {}).value || '').trim(); }
@@ -184,10 +184,11 @@
       if (e.target.closest('#repSave')) { save(); modal.remove(); M.toast('اتحفظ البلاغ — شكرًا'); return; }
       if (e.target.closest('#repSend')) {
         save();
-        var url = 'https://wa.me/' + M.SUPPORT.phone.replace('+', '') + '?text=' + encodeURIComponent(text());
+        var subject = 'بلاغ مشوارك — ' + picked;
+        var url = 'mailto:' + M.SUPPORT.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text());
         modal.remove();
-        try { window.open(url, '_blank'); } catch (er) {}
-        M.toast('اتحفظ البلاغ — كمّل الإرسال من واتساب');
+        try { window.location.href = url; } catch (er) {}
+        M.toast('اتحفظ البلاغ — كمّل الإرسال من الإيميل');
       }
     });
   };

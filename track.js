@@ -317,6 +317,7 @@
         })() +
         '<div class="card"><h2>الدعم</h2>' +
           '<a class="sos-line" href="tel:' + esc(M.SUPPORT.phone) + '"><span class="ic">☎</span><span class="name">' + esc(M.SUPPORT.name) + ' — الدعم <span dir="ltr">' + esc(M.SUPPORT.local) + '</span></span></a>' +
+          '<a class="sos-line" href="mailto:' + esc(M.SUPPORT.email) + '"><span class="ic">✉</span><span class="name">الإيميل <span dir="ltr">' + esc(M.SUPPORT.email) + '</span></span></a>' +
         '</div>' +
       '</div></div>');
 
