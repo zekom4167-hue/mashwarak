@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.130';
+  var VERSION = '2.9.131';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -699,6 +699,7 @@
 
   /* ---------- عدادات الاستخدام + تنظيف دوري ---------- */
   var WHATS_NEW = [
+    { v: '2.9.131', ar: 'الوضع الإنجليزي: وسوم التقييم وشاشة الفاتورة', en: 'English mode: the rating tags and the invoice screen' },
     { v: '2.9.129', ar: 'شاشة «عن التطبيق» بقت تقول الحقيقة: إيه اللي شغّال فعلاً وإيه اللي لسه تجريبي', en: 'The About screen now tells the truth about what works and what is still demo' },
     { v: '2.9.128', ar: 'الوضع الإنجليزي اتغطّى على كل الشاشات الجديدة', en: 'English mode covers every new screen' },
     { v: '2.9.113', ar: 'حالات الشاشة بقت واضحة: مفيش مشاوير، بحث بيحمّل، بحث فشل، مفيش سائق، إلغاء، إذن الموقع، وصول السائق، وحساب الأجرة ظاهر', en: 'Screen states are clear now: empty, loading, a failed search, no driver, cancellation, location permission, driver arrival, and the fare arithmetic in the open' },

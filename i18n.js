@@ -775,6 +775,15 @@
 "• مفيش دفع فلوس ولا محفظة ولا تحويل للسائق.": "• No real payments: no wallet and no transfer to the driver.",
 "• مفيش سيرفر ومفيش حسابات: الطلبات بتتخزن على الجهاز، والسائق اللي بيظهر هو السائق التجريبي في التطبيق.": "• No accounts yet: requests are stored on the device, and the driver you see is the app's demo driver.",
 "✓ في السائقين المفضلين": "✓ In favourite drivers",
+/* 2.9.131: وسوم التقييم والإيصال كانوا لسه عربي في الوضع الإنجليزي */
+"وسوم التقييم": "Rating tags",
+"نظافة": "Cleanliness",
+"التزام بالمواعيد": "On time",
+"سواقة هادية": "Smooth driving",
+"عربية مريحة": "Comfortable car",
+"كلام حلو": "Friendly",
+"الفاتورة مش موجودة على الجهاز ده.": "No invoice with this number on this device.",
+
 /* 2.9.129: شاشة «عن التطبيق» كانت بتقول مفيش سيرفر ومفيش حسابات، وده مش صح */
 "أندرويد + ويب على سيرفر مجاني": "Android + web on a free server",
 "اللي شغّال فعلاً": "What really works",
