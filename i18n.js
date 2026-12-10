@@ -10,6 +10,11 @@
 /* 2.9.78: الإلغاء والوصول لما ما يوصلوش للسيرفر */
 /* 2.9.79: البقشيش لما ما يوصلش للسيرفر */
 /* 2.9.80: وضع السائق على الشبكة */
+/* 2.9.82: بيانات السائق لما ما توصلش للسيرفر */
+"بياناتك ما وصلتش للسيرفر": "Your details did not reach the server",
+"الراكب لسه شايف البيانات القديمة. جرّب تحفظ تاني.": "The rider still sees your old details. Try saving again.",
+"جرّب حفظ البيانات تاني": "Try saving the details again",
+"بياناتك ما وصلتش للسيرفر — جرّب تاني": "Your details did not reach the server — try again",
 /* 2.9.81: التقييم ولينك المتابعة لما ما يوصلوش للسيرفر */
 "تقييمك ما وصلش للسيرفر": "Your rating did not reach the server",
 "التقييم اتسجل على جهازك بس. جرّب تبعته تاني.": "The rating is saved on your phone only. Try sending it again.",

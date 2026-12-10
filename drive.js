@@ -295,6 +295,8 @@
       '</div>' +
       (s.driver.onlineUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>الوضع على الشبكة ما اتغيّرش</b><small>السيرفر لسه شايفك على الوضع القديم، والراكب مش شايف التغيير. جرّب تاني.</small></div></div>' +
         '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryOnlineBtn">جرّب تاني</button></div>' : '') +
+      (s.driver.profileUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>بياناتك ما وصلتش للسيرفر</b><small>الراكب لسه شايف البيانات القديمة. جرّب تحفظ تاني.</small></div></div>' +
+        '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryProfileBtn">جرّب حفظ البيانات تاني</button></div>' : '') +
       '<div class="driver-self">' +
         '<div class="ds-info"><b>' + esc(s.driver.name) + '</b><small>' + esc(s.driver.car || 'من غير عربية مسجّلة') + ' · ' + esc(s.driver.plate || '—') + '</small>' +
         '<small class="ver-note">حالة التوثيق: غير موثّق — التحقق من الهوية والرخصة مطلوب قبل استقبال ركاب حقيقيين</small></div>' +
@@ -666,6 +668,26 @@
     }
     window.__msRiderRatingNow = rateRiderNow;
 
+    /* حفظ بيانات السائق: بنقرا الصف اللي رجع من السيرفر قبل ما نقول اتحفظت */
+    function saveDriverProfile() {
+      var st = M.state();
+      var want = { name: st.driver.name, car: st.driver.car || '', plate: st.driver.plate || '' };
+      if (!M.remote || !M.remote.enabled()) {
+        M.toast('اتحفظت على الجهاز بس — مفيش اتصال');
+        return;
+      }
+      M.remote.setDriver({ online: st.driver.online, name: want.name, car: want.car, plate: want.plate, pos: st.driver.pos }).then(function (row) {
+        var s2 = M.state();
+        var okRow = !!row && String(row.name || '') === String(want.name || '') &&
+          String(row.car || '') === String(want.car || '') && String(row.plate || '') === String(want.plate || '');
+        s2.driver.profileUnsynced = !okRow;
+        M.save(true);
+        M.render(true);
+        M.toast(okRow ? 'اتحفظت بياناتك' : 'بياناتك ما وصلتش للسيرفر — جرّب تاني');
+      });
+    }
+    window.__msProfileNow = saveDriverProfile;
+
     function applyOnline(desired, okMsg) {
       var st = M.state();
       st.driver.online = desired;
@@ -701,6 +723,10 @@
       if (e.target.closest('#onlineSwitch')) {
         var st = M.state();
         applyOnline(!st.driver.online, !st.driver.online ? 'انت متاح دلوقتي' : 'قفلت الاستقبال');
+        return;
+      }
+      if (e.target.closest('#retryProfileBtn')) {
+        saveDriverProfile();
         return;
       }
       if (e.target.closest('#retryOnlineBtn')) {
@@ -1138,12 +1164,9 @@
         s2.driver.car = (modal.querySelector('#edCar').value || '').trim();
         s2.driver.plate = (modal.querySelector('#edPlate').value || '').trim();
         M.save();
-        if (M.remote && M.remote.enabled()) {
-          M.remote.setDriver({ online: s2.driver.online, name: s2.driver.name, car: s2.driver.car, plate: s2.driver.plate, pos: s2.driver.pos });
-        }
         modal.remove();
         M.render(true);
-        M.toast('اتحفظت بياناتك');
+        saveDriverProfile();
       }
     });
     document.body.appendChild(modal);
