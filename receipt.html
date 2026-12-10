@@ -103,6 +103,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
   function km(m) { return ((Number(m) || 0) / 1000).toFixed(1); }
+  /* الرقم اللي اتضرب فعلًا في الأجرة — عشان العملية تطلع صح لو حسبها الراكب */
+  function km2(m) { return (Math.round(((Number(m) || 0) / 1000) * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); }
+  function min2(s) { return (Math.round(((Number(s) || 0) / 60) * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); }
   function mins(s) { return String(Math.max(1, Math.round((Number(s) || 0) / 60))); }
   function when(ts) {
     try {
@@ -153,8 +156,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   var f = trip.fare || {};
   var lines = '';
   if (f.base != null) lines += '<div class="row"><span>' + T.base + '</span><b>' + money(f.base) + ' ' + T.cur + '</b></div>';
-  if (f.kmCost != null) lines += '<div class="row"><span>' + T.dist + ' (' + km(trip.distanceM) + ' ' + T.km + ')</span><b>' + money(f.kmCost) + ' ' + T.cur + '</b></div>';
-  if (f.minCost != null) lines += '<div class="row"><span>' + T.time + ' (' + mins(trip.durationS) + ' ' + T.min + ')</span><b>' + money(f.minCost) + ' ' + T.cur + '</b></div>';
+  if (f.kmCost != null) lines += '<div class="row"><span>' + T.dist + ' (' + km2(trip.distanceM) + ' ' + T.km + ')</span><b>' + money(f.kmCost) + ' ' + T.cur + '</b></div>';
+  if (f.minCost != null) lines += '<div class="row"><span>' + T.time + ' (' + min2(trip.durationS) + ' ' + T.min + ')</span><b>' + money(f.minCost) + ' ' + T.cur + '</b></div>';
   if (f.surge && Number(f.surge) !== 1) lines += '<div class="row"><span>' + T.surge + '</span><b>×' + esc(f.surge) + '</b></div>';
   if (f.mult && Number(f.mult) !== 1) lines += '<div class="row"><span>' + T.cls + '</span><b>×' + esc(f.mult) + '</b></div>';
   if (trip.tip) lines += '<div class="row"><span>' + T.tip + '</span><b>' + money(trip.tip) + ' ' + T.cur + '</b></div>';
