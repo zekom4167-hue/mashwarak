@@ -505,7 +505,7 @@
         '<div class="card">' +
           '<div class="about-id">' +
             '<div class="mark">MM</div>' +
-            '<div><b>مشوارك <span style="color:var(--accent);font-size:12px" dir="ltr">Mashwarak</span></b>' +
+            '<div><b>' + (M.i18n.en() ? 'Mashwarak' : 'مشوارك <span style="color:var(--accent);font-size:12px" dir="ltr">Mashwarak</span>') + '</b>' +
             '<small>' + OWNER_AR + '</small>' +
             '<div class="eng" dir="ltr">' + ENG + '</div></div>' +
           '</div>' +
