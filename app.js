@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.4.1';
+  var VERSION = '2.5.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -509,7 +509,7 @@
     views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
     clock: clock, dayText: dayText, todayISO: todayISO, toast: toast, connBadge: connBadge,
     canInstall: canInstall, installApp: installApp, isStandalone: isStandalone, applyUI: applyUI,
-    rideNotice: rideNotice, WHATS_NEW: WHATS_NEW, cleanup: cleanup,
+    rideNotice: rideNotice, WHATS_NEW: WHATS_NEW, cleanup: cleanup, rememberRecurring: rememberRecurring,
     bumpRideCount: bumpRideCount, usage: function () { return state.usage || { opens: 0, days: {} }; },
     state: function () { return state; },
     setState: function (s) { state = s; },
@@ -621,6 +621,8 @@
 
   /* ---------- عدادات الاستخدام + تنظيف دوري ---------- */
   var WHATS_NEW = [
+    { v: '2.5.0', ar: 'سائقين مفضلين، مشاوير متكررة كل يوم، وإيصال إنجليزي تقدر تشيره', en: 'Favourite drivers, daily recurring rides, and an English receipt you can share' },
+    { v: '2.4.0', ar: 'إيصال مشوار، تقييمات، وملخص أسبوعي', en: 'Trip receipt, ratings and a weekly summary' },
     { v: '2.3.0', ar: 'عدادات استخدام، تنظيم دوري للبيانات، ومشاركة أسهل', en: 'Usage counters, automatic data cleanup, easier sharing' },
     { v: '2.2.0', ar: 'التطبيق بقى عربي وإنجليزي، وصفحة دعوة لصاحبك', en: 'Arabic and English, plus an invite page' },
     { v: '2.1.0', ar: 'تكبير الخط، تباين أعلى، ونسخة احتياطية لبياناتك', en: 'Text size, high contrast and a backup file' }
@@ -675,6 +677,19 @@
       }
       if (out.trips || out.reports || out.ride) save(true);
       console.log('[mashwarak] cleanup', JSON.stringify(out));
+    } catch (e) {}
+  }
+
+  function rememberRecurring(ride) {
+    try {
+      if (!ride || !ride.repeat) return;
+      var s = state;
+      s.recurring = s.recurring || [];
+      s.recurring.unshift({
+        pickup: ride.pickup, dropoff: ride.dropoff, when: ride.when || 0, repeat: ride.repeat, at: Date.now()
+      });
+      s.recurring = s.recurring.slice(0, 5);
+      save(true);
     } catch (e) {}
   }
 

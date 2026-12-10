@@ -154,7 +154,7 @@
         (function () {
           var places = (s.savedPlaces || []).slice(0, 8);
           if (!places.length) return '';
-          return '<div class="card book-card">' +
+          return '<div class="card book-card" style="padding:10px 14px">' +
             '<div class="mc-h"><b>أماكنك المحفوظة</b><small>عدّل الاسم أو امسح أو خلّيه البيت/الشغل</small></div>' +
             places.map(function (p, i) {
               var isHome = s.home && s.home.label === p.label;
@@ -165,6 +165,34 @@
                 '<button class="mini" data-act="work" data-idx="' + i + '">' + (isWork ? '✓ الشغل' : 'الشغل') + '</button>' +
                 '<button class="mini" data-act="rename" data-idx="' + i + '">تعديل</button>' +
                 '<button class="mini danger" data-act="del" data-idx="' + i + '">مسح</button>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+        })() +
+        (function () {
+          var favs = s.favDrivers || [];
+          if (!favs.length) return '';
+          return '<div class="card book-card" style="padding:10px 14px">' +
+            '<div class="mc-h"><b>السائقين المفضلين</b><small>اللي قيّمتهم 5 نجوم</small></div>' +
+            favs.map(function (f) {
+              return '<div class="book-row">' +
+                '<span class="grow"><b>' + esc(f.name) + ' ★</b><small>' + esc(f.car || '') + (f.plate ? ' · ' + esc(f.plate) : '') + '</small></span>' +
+                '<button class="mini" data-fav="' + esc(f.name) + '">اطلب منه تاني</button>' +
+                '<button class="mini danger" data-unfav="' + esc(f.name) + '">مسح</button>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+        })() +
+        (function () {
+          var rec = s.recurring || [];
+          if (!rec.length) return '';
+          return '<div class="card book-card" style="padding:10px 14px">' +
+            '<div class="mc-h"><b>مشاوير متكررة</b><small>بضغطة تحجز زي المرة اللي فاتت</small></div>' +
+            rec.map(function (r, i) {
+              return '<div class="book-row">' +
+                '<span class="grow"><b>' + esc(r.pickup.label) + ' ← ' + esc(r.dropoff.label) + '</b><small>كل يوم' + (r.when ? ' · بعد ' + Math.round(r.when) + ' دقيقة' : '') + '</small></span>' +
+                '<button class="mini" data-rec="' + i + '">احجز زي المرة اللي فاتت</button>' +
+                '<button class="mini danger" data-unrec="' + i + '">مسح</button>' +
               '</div>';
             }).join('') +
           '</div>';
@@ -186,6 +214,44 @@
       '</div>');
     node.addEventListener('click', function (e) {
       if (e.target.closest('#inviteBtn')) { location.href = inviteHref(); return; }
+      var fav = e.target.closest('[data-fav]');
+      if (fav) {
+        var stF = M.state();
+        var nm = fav.getAttribute('data-fav');
+        var last = (stF.history || []).slice().reverse().filter(function (t) { return t.driver && t.driver.name === nm; })[0];
+        if (!last) { M.toast('مفيش مشوار قديم مع السائق ده'); return; }
+        if (!last.pickup || last.pickup.lat == null || !last.dropoff || last.dropoff.lat == null) { M.toast('المشوار القديم مالوش مكان محفوظ — اختار العنوان من جديد'); return; }
+        stF.draft = { pickup: last.pickup, dropoff: last.dropoff, when: 0 };
+        M.save(true);
+        M.go('ride');
+        return;
+      }
+      var unf = e.target.closest('[data-unfav]');
+      if (unf) {
+        var stU = M.state();
+        var nmU = unf.getAttribute('data-unfav');
+        stU.favDrivers = (stU.favDrivers || []).filter(function (f) { return f.name !== nmU; });
+        M.save(); M.toast('اتشال من المفضلين'); M.render();
+        return;
+      }
+      var rec = e.target.closest('[data-rec]');
+      if (rec) {
+        var stR = M.state();
+        var r0 = (stR.recurring || [])[parseInt(rec.getAttribute('data-rec'), 10)];
+        if (!r0) return;
+        if (!r0.pickup || r0.pickup.lat == null || !r0.dropoff || r0.dropoff.lat == null) { M.toast('المشوار المتكرر مالوش مكان محفوظ — اختار العنوان من جديد'); return; }
+        stR.draft = { pickup: r0.pickup, dropoff: r0.dropoff, when: 0 };
+        M.save(true);
+        M.go('ride');
+        return;
+      }
+      var unrec = e.target.closest('[data-unrec]');
+      if (unrec) {
+        var stX = M.state();
+        stX.recurring = (stX.recurring || []).filter(function (_, i) { return i !== parseInt(unrec.getAttribute('data-unrec'), 10); });
+        M.save(); M.toast('اتشال من المتكررة'); M.render();
+        return;
+      }
       var ab = e.target.closest('[data-act]');
       if (ab) {
         var st = M.state();

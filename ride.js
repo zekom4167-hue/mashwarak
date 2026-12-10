@@ -94,7 +94,8 @@
     var whenHtml = '<div class="whenrow">' +
       [[0, 'دلوقتي'], [30, 'بعد ٣٠ دقيقة'], [60, 'بعد ساعة']].map(function (o) {
         return '<button class="whenbtn ' + (when === o[0] ? 'on' : '') + '" data-when="' + o[0] + '">' + o[1] + '</button>';
-      }).join('') + '</div>';
+      }).join('') +
+      '<button class="whenbtn ' + (draft.repeat === 'daily' ? 'on' : '') + '" data-repeat="daily">كل يوم</button></div>';
 
     /* احفظ مكان الوصول كبيت أو شغل بضغطة */
     var sv = '<div class="saveas">' +
@@ -189,6 +190,9 @@
         '<div><span>الوقت</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
         '<div><span>طريقة الدفع</span><b>' + (ride.paid === 'wallet' ? 'المحفظة' : 'كاش') + '</b></div>' +
         '<div><span>رقم الفاتورة</span><b dir="ltr">' + esc(ride.invoice || '—') + '</b></div></div></div>' +
+        (r === 5 ? '<div class="btn-row" style="margin-top:10px"><button class="btn soft" id="favBtn">' +
+          ((M.state().favDrivers || []).some(function (f) { return f.name === ride.driver.name && f.plate === ride.driver.plate; }) ? '✓ في السائقين المفضلين' : 'أضف للسائقين المفضلين ★') +
+          '</button></div>' : '') +
         '<div class="btn-row" style="margin-top:10px"><button class="btn ghost" id="receiptBtn">الإيصال</button>' +
         '<button class="btn soft" data-go="history">كل مشاويري</button></div>' +
         '<div class="card" style="margin-top:10px"><h2 style="text-align:center;font-size:13px">قيّم ' + esc(ride.driver.name) + '</h2>' +
@@ -214,7 +218,9 @@
     return html + codeChip +
       '<div class="driver-card">' +
         '<div class="avatar">' + esc((d.name || 'س').trim().charAt(0)) + '</div>' +
-        '<div class="info"><b>' + esc(d.name) + ' <span class="badge-demo" id="drvBadge">تجريبي</span></b>' +
+        '<div class="info"><b>' + esc(d.name) +
+        ' <span class="badge-demo" id="drvBadge">تجريبي</span>' +
+        ((M.state().favDrivers || []).some(function (f) { return f.name === d.name && f.plate === d.plate; }) ? ' <span class="cbadge">مفضل ★</span>' : '') + '</b>' +
         '<small>' + esc(d.car || '—') + (d.plate ? ' · ' + esc(d.plate) : '') + '</small>' +
         '<small>' + esc(ride.fare.classLabel) + ' · <span id="etaText">' + etaText(ride) + '</span></small></div>' +
         '<div class="plate">' + esc(d.plate || '—') + '</div>' +
@@ -545,6 +551,14 @@
         }
         return;
       }
+      var rb = e.target.closest('[data-repeat]');
+      if (rb) {
+        var stR = M.state();
+        stR.draft = stR.draft || {};
+        stR.draft.repeat = stR.draft.repeat === 'daily' ? null : 'daily';
+        M.save(true); M.render(true);
+        return;
+      }
       var wb = e.target.closest('[data-when]');
       if (wb) {
         var stW = M.state();
@@ -594,7 +608,19 @@
       }
       if (e.target.closest('#couponBtn')) { applyCoupon(); return; }
       if (e.target.closest('#savePlace')) { savePlace(); return; }
-      if (e.target.closest('#receiptBtn')) { var rr = M.state().ride; if (rr) location.href = 'receipt.html?id=' + encodeURIComponent(rr.id); return; }
+      if (e.target.closest('#favBtn')) {
+        var stF = M.state(), rd0 = stF.ride;
+        if (rd0 && rd0.driver) {
+          stF.favDrivers = stF.favDrivers || [];
+          var exists = stF.favDrivers.some(function (f) { return f.name === rd0.driver.name && f.plate === rd0.driver.plate; });
+          if (!exists) stF.favDrivers.unshift({ name: rd0.driver.name, car: rd0.driver.car, plate: rd0.driver.plate, at: Date.now() });
+          stF.favDrivers = stF.favDrivers.slice(0, 6);
+          M.save(); M.toast(exists ? 'السائق في المفضلين بالفعل' : 'اتضاف للسائقين المفضلين');
+          M.render();
+        }
+        return;
+      }
+      if (e.target.closest('#receiptBtn')) { var rr = M.state().ride; if (rr) location.href = 'receipt.html?id=' + encodeURIComponent(rr.id) + (String(localStorage.getItem('mashwarak.lang.v1')||'ar')==='en' ? '&lang=en' : ''); return; }
       if (e.target.closest('#reqBtn')) { requestRide(); return; }
       if (e.target.closest('#cancelBtn')) { cancelRide(); return; }
       if (e.target.closest('#doneBtn')) { var s3 = M.state(); s3.ride = null; s3.draft = null; M.save(); M.go('home'); return; }
@@ -696,6 +722,7 @@
         geo: dr.geo, source: dr.source,
         stops: dr.stops || [],
         scheduledAt: dr.when ? Date.now() + dr.when * 60000 : null,
+        repeat: dr.repeat || null,
         fare: M.quote(dr.distanceM, dr.durationS, dr),
         payMethod: st.rider.payMethod,
         status: 'searching',
@@ -706,6 +733,7 @@
       st.draft = null;
       window.__msCreating = true;
       try { if (M.bumpRideCount) M.bumpRideCount(); } catch (e) {}
+      try { if (M.rememberRecurring) M.rememberRecurring(st.ride); } catch (e) {}
       M.save();
       M.render(true);
       if (M.remote && M.remote.enabled()) {

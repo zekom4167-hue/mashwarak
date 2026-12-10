@@ -142,7 +142,7 @@
         '<textarea id="repNote" rows="3" style="width:100%;margin-top:10px;padding:11px;border-radius:13px;background:#0e1a2b;border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:12.5px" placeholder="تفاصيل أكتر (اختياري)"></textarea>' +
         '<div class="btn-row" style="margin-top:12px">' +
           '<button class="btn ghost" id="repSave">احفظ البلاغ</button>' +
-          '<button class="btn" id="repSend">ابعت على واتساب</button>' +
+          '<button class="btn" id="repSend">ابعت لصاحب التطبيق</button>' +
         '</div>' +
         '<p class="tiny" style="margin-top:8px">رقم الدعم: <span dir="ltr">+201003381110</span> — محمد ماجد</p>' +
       '</div></div></div>');
@@ -153,6 +153,7 @@
       return 'بلاغ من مشوارك (' + (role === 'driver' ? 'سائق' : 'راكب') + ')\n' +
         'السبب: ' + picked + '\n' +
         (note() ? 'تفاصيل: ' + note() + '\n' : '') +
+        (r.code || r.invoice ? 'كود المشوار: ' + (r.invoice || r.code) + '\n' : '') +
         (r.remoteId ? 'رقم المشوار: ' + r.remoteId + '\n' : '') +
         (r.pickup ? 'المسار: ' + r.pickup.label + ' ← ' + r.dropoff.label + '\n' : '') +
         (r.driver && r.driver.name ? 'السائق: ' + r.driver.name + '\n' : '') +

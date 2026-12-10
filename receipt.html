@@ -57,64 +57,113 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   var host = document.getElementById('rc');
   var st = {};
   try { st = JSON.parse(localStorage.getItem('mashwarak.v1') || '{}'); } catch (e) {}
+  var LANG = q.get('lang') || st['mashwarak.lang.v1'] || 'ar';
+  var EN = LANG === 'en';
+  document.documentElement.lang = EN ? 'en' : 'ar';
+  document.documentElement.dir = EN ? 'ltr' : 'rtl';
+  document.title = EN ? 'Mashwarak — Trip receipt' : 'مشوارك — إيصال مشوار';
+
+  var T = EN ? {
+    brand: 'Mashwarak · trip receipt',
+    none: 'No trip with this number on this device.',
+    noneHint: 'Open the receipt from your trip history.',
+    back: 'Back to history',
+    receipt: 'Trip receipt',
+    base: 'Base fare', dist: 'Distance', time: 'Time', surge: 'Peak time', cls: 'Car class',
+    tip: 'Tip', disc: 'Discount', pay: 'Payment method', cash: 'Cash', wallet: 'Wallet',
+    total: 'Total', driver: 'Driver', car: 'Car', plate: 'Plate', rate: 'Your rating',
+    print: 'Print or save PDF', share: 'Share receipt', copied: 'Link copied',
+    foot: 'Mohamed Maged, owner &amp; developer', saved: 'Mashwarak — receipt saved on this device',
+    km: 'km', min: 'min', cur: 'EGP'
+  } : {
+    brand: 'Mashwarak · إيصال مشوار',
+    none: 'مفيش مشوار بالرقم ده على الجهاز.',
+    noneHint: 'افتح الإيصال من سجل المشاوير.',
+    back: 'رجوع للسجل',
+    receipt: 'إيصال مشوار',
+    base: 'الأجرة الأساسية', dist: 'المسافة', time: 'الوقت', surge: 'وقت الذروة', cls: 'فئة العربية',
+    tip: 'بقشيش', disc: 'خصم', pay: 'طريقة الدفع', cash: 'كاش', wallet: 'المحفظة',
+    total: 'الإجمالي', driver: 'السائق', car: 'العربية', plate: 'اللوحة', rate: 'تقييمك',
+    print: 'اطبع أو احفظ PDF', share: 'شير الإيصال', copied: 'اللينك اتنسخ',
+    foot: 'محمد ماجد، مالك ومطوّر', saved: 'مشوارك — إيصال محفوظ على الجهاز',
+    km: 'كم', min: 'دقيقة', cur: 'جنيه'
+  };
+
   var trip = (st.history || []).filter(function (r) { return String(r.id) === id; })[0];
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
-  function cur() { return 'جنيه'; }
   function km(m) { return ((Number(m) || 0) / 1000).toFixed(1); }
   function mins(s) { return String(Math.max(1, Math.round((Number(s) || 0) / 60))); }
   function when(ts) {
-    try { return new Date(ts).toLocaleString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
-    catch (e) { return ''; }
+    try {
+      return new Date(ts).toLocaleString(EN ? 'en-GB' : 'ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
   }
 
-  var head = '<div class="bar"><div class="mm">MM</div><div><h1>مشوارك</h1><p class="sub">Mashwarak · إيصال مشوار</p></div></div>';
+  var head = '<div class="bar"><div class="mm">MM</div><div><h1>' + (EN ? 'Mashwarak' : 'مشوارك') +
+    '</h1><p class="sub">' + T.brand + '</p></div></div>';
 
   if (!trip) {
-    host.innerHTML = head + '<div class="card"><div class="empty">مفيش مشوار بالرقم ده على الجهاز.<br>افتح الإيصال من سجل المشاوير.</div>' +
-      '<a class="btn ghost" href="index.html#/history">رجوع للسجل</a></div>';
+    host.innerHTML = head + '<div class="card"><div class="empty">' + T.none + '<br>' + T.noneHint + '</div>' +
+      '<a class="btn ghost" href="index.html#/history">' + T.back + '</a></div>';
     return;
   }
 
   var f = trip.fare || {};
   var lines = '';
-  if (f.base != null) lines += '<div class="row"><span>الأجرة الأساسية</span><b>' + money(f.base) + ' ' + cur() + '</b></div>';
-  if (f.kmCost != null) lines += '<div class="row"><span>المسافة (' + km(trip.distanceM) + ' كم)</span><b>' + money(f.kmCost) + ' ' + cur() + '</b></div>';
-  if (f.minCost != null) lines += '<div class="row"><span>الوقت (' + mins(trip.durationS) + ' دقيقة)</span><b>' + money(f.minCost) + ' ' + cur() + '</b></div>';
-  if (f.surge && Number(f.surge) !== 1) lines += '<div class="row"><span>وقت الذروة</span><b>×' + esc(f.surge) + '</b></div>';
-  if (f.mult && Number(f.mult) !== 1) lines += '<div class="row"><span>فئة العربية</span><b>×' + esc(f.mult) + '</b></div>';
-  if (trip.tip) lines += '<div class="row"><span>بقشيش</span><b>' + money(trip.tip) + ' ' + cur() + '</b></div>';
-  if (trip.discount) lines += '<div class="row"><span>خصم</span><b>-' + money(trip.discount) + ' ' + cur() + '</b></div>';
+  if (f.base != null) lines += '<div class="row"><span>' + T.base + '</span><b>' + money(f.base) + ' ' + T.cur + '</b></div>';
+  if (f.kmCost != null) lines += '<div class="row"><span>' + T.dist + ' (' + km(trip.distanceM) + ' ' + T.km + ')</span><b>' + money(f.kmCost) + ' ' + T.cur + '</b></div>';
+  if (f.minCost != null) lines += '<div class="row"><span>' + T.time + ' (' + mins(trip.durationS) + ' ' + T.min + ')</span><b>' + money(f.minCost) + ' ' + T.cur + '</b></div>';
+  if (f.surge && Number(f.surge) !== 1) lines += '<div class="row"><span>' + T.surge + '</span><b>×' + esc(f.surge) + '</b></div>';
+  if (f.mult && Number(f.mult) !== 1) lines += '<div class="row"><span>' + T.cls + '</span><b>×' + esc(f.mult) + '</b></div>';
+  if (trip.tip) lines += '<div class="row"><span>' + T.tip + '</span><b>' + money(trip.tip) + ' ' + T.cur + '</b></div>';
+  if (trip.discount) lines += '<div class="row"><span>' + T.disc + '</span><b>-' + money(trip.discount) + ' ' + T.cur + '</b></div>';
 
   var d = trip.driver || {};
   var code = trip.invoice || trip.code || ('MW-' + String(trip.id || '').slice(-6).toUpperCase());
 
   host.innerHTML = head +
     '<div class="card">' +
-      '<div class="rc-head"><div><b>إيصال مشوار</b><small>' + esc(when(trip.finishedAt || trip.createdAt)) + '</small></div>' +
+      '<div class="rc-head"><div><b>' + T.receipt + '</b><small>' + esc(when(trip.finishedAt || trip.createdAt)) + '</small></div>' +
         '<div class="rc-code" dir="ltr">' + esc(code) + '</div></div>' +
       '<div class="route">' +
         '<div><i>●</i><span>' + esc((trip.pickup && trip.pickup.label) || '—') + '</span></div>' +
         '<div><i>■</i><span>' + esc((trip.dropoff && trip.dropoff.label) || '—') + '</span></div>' +
       '</div>' +
-      '<div class="row"><span>المسافة</span><b>' + km(trip.distanceM) + ' كم</b></div>' +
-      '<div class="row"><span>الوقت</span><b>' + mins(trip.durationS) + ' دقيقة</b></div>' +
-      '<div class="row"><span>طريقة الدفع</span><b>' + (trip.paid === 'wallet' ? 'المحفظة' : 'كاش') + '</b></div>' +
+      '<div class="row"><span>' + T.dist + '</span><b>' + km(trip.distanceM) + ' ' + T.km + '</b></div>' +
+      '<div class="row"><span>' + T.time + '</span><b>' + mins(trip.durationS) + ' ' + T.min + '</b></div>' +
+      '<div class="row"><span>' + T.pay + '</span><b>' + (trip.paid === 'wallet' ? T.wallet : T.cash) + '</b></div>' +
       lines +
-      '<div class="total"><span>الإجمالي</span><b>' + money(f.total) + ' ' + cur() + '</b></div>' +
+      '<div class="total"><span>' + T.total + '</span><b>' + money(f.total) + ' ' + T.cur + '</b></div>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="row"><span>السائق</span><b>' + esc(d.name || '—') + '</b></div>' +
-      '<div class="row"><span>العربية</span><b>' + esc(d.car || '—') + '</b></div>' +
-      '<div class="row"><span>اللوحة</span><b>' + esc(d.plate || '—') + '</b></div>' +
-      (trip.rating ? '<div class="row"><span>تقييمك</span><b>' + esc(trip.rating) + ' ★</b></div>' : '') +
+      '<div class="row"><span>' + T.driver + '</span><b>' + esc(d.name || '—') + '</b></div>' +
+      '<div class="row"><span>' + T.car + '</span><b>' + esc(d.car || '—') + '</b></div>' +
+      '<div class="row"><span>' + T.plate + '</span><b>' + esc(d.plate || '—') + '</b></div>' +
+      (trip.rating ? '<div class="row"><span>' + T.rate + '</span><b>' + esc(trip.rating) + ' ★</b></div>' : '') +
     '</div>' +
-    '<button class="btn" id="printBtn" type="button">اطبع أو احفظ PDF</button>' +
-    '<a class="btn ghost" href="index.html#/history">رجوع للسجل</a>' +
-    '<p class="foot">محمد ماجد، مالك ومطوّر<br><span dir="ltr">ENG/ MOHAMED MAGED &middot; OWNER &amp; DEVELOPER</span><br>مشوارك — إيصال محفوظ على الجهاز</p>';
+    '<button class="btn" id="shareBtn" type="button">' + T.share + '</button>' +
+    '<button class="btn ghost" id="printBtn" type="button">' + T.print + '</button>' +
+    '<a class="btn ghost" href="index.html#/history">' + T.back + '</a>' +
+    '<p class="foot">' + T.foot + '<br><span dir="ltr">ENG/ MOHAMED MAGED &middot; OWNER &amp; DEVELOPER</span><br>' + T.saved + '</p>';
 
   document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+  document.getElementById('shareBtn').addEventListener('click', function () {
+    var url = location.origin + location.pathname + '?id=' + encodeURIComponent(id) + (EN ? '&lang=en' : '');
+    var text = (EN ? 'Mashwarak trip ' : 'مشوار مشوارك ') + code + ' — ' + money(f.total) + ' ' + T.cur;
+    if (navigator.share) {
+      navigator.share({ title: EN ? 'Mashwarak receipt' : 'إيصال مشوارك', text: text, url: url }).catch(function () {});
+      return;
+    }
+    try {
+      navigator.clipboard.writeText(text + '\n' + url);
+      var b = document.getElementById('shareBtn');
+      b.textContent = T.copied;
+      setTimeout(function () { b.textContent = T.share; }, 1800);
+    } catch (e) {}
+  });
 })();
 </script>
 </body>
