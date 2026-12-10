@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.3.2';
+  var VERSION = '2.3.3';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -197,6 +197,27 @@
   var bus = null;
   try { bus = new BroadcastChannel('mashwarak'); } catch (e) { bus = null; }
 
+  /* عربية ولوحة افتراضية مختلفة لكل جهاز — عشان صفوف السائقين التجريبية ما تبانش نسخ مكررة */
+  var DEMO_CARS = ['تويوتا كورولا — أبيض', 'سكودا أوكتافيا — رمادي', 'هيونداي إلنترا — فضي', 'نيسان صني — أبيض', 'شيفروليه أوبترا — أسود', 'فيات تيبو — أزرق'];
+  var DEMO_LETTERS = ['أ', 'ب', 'ج', 'د', 'ر', 'س', 'ص', 'ط', 'ع', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و'];
+
+  function deviceHash() {
+    var k = '';
+    try { k = localStorage.getItem('mashwarak.device') || ''; } catch (e) {}
+    if (!k) {
+      k = 'dev-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      try { localStorage.setItem('mashwarak.device', k); } catch (e) {}
+    }
+    var h = 0;
+    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 100003;
+    return h;
+  }
+
+  function demoPlate() {
+    var h = deviceHash(), L = DEMO_LETTERS;
+    return L[h % L.length] + ' ' + L[Math.floor(h / 7) % L.length] + ' ' + L[Math.floor(h / 53) % L.length] + ' ' + (1000 + (h % 9000));
+  }
+
   function defaultState() {
     return {
       v: VERSION,
@@ -206,8 +227,8 @@
       driver: {
         online: false,
         name: 'سائق مشوارك',
-        car: 'تويوتا كورولا — أبيض',
-        plate: 'أ ب ج 1234',
+        car: DEMO_CARS[deviceHash() % DEMO_CARS.length],
+        plate: demoPlate(),
         phone: '0100 000 0000',
         pos: { lat: CAIRO.lat + 0.012, lng: CAIRO.lng + 0.009 },
         today: { date: todayISO(), total: 0, trips: 0 }
