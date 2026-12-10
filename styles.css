@@ -838,3 +838,5 @@ a.again{display:inline-block;text-decoration:none;color:var(--accent);font-size:
 .rate-row b{width:22px;text-align:left;flex:none}
 .ver-note{display:block;font-size:9.5px;color:#ffd166;margin-top:3px}
 .ver-note.ok{color:var(--accent)}
+#cancelChips .chip{flex:0 0 auto;width:auto}
+.modal .chips .chip{flex:0 0 auto}
