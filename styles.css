@@ -316,6 +316,19 @@ a{color:var(--accent);text-decoration:none}
 .hist .item small{display:block;font-size:12px;color:#9fb2c9;margin-top:3px}
 .hist .item .amount{font-weight:900;font-size:14px;white-space:nowrap}
 .empty{text-align:center;padding:26px 16px;color:var(--muted);font-size:12px;line-height:1.9}
+.empty-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;
+  padding:24px 18px;border-radius:18px;background:linear-gradient(180deg,#101c2e,#0c1626);
+  border:1px dashed #2a3d57}
+.empty-card .ec-ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;
+  background:#0d2136;border:1px solid #24374f;color:var(--accent);margin-bottom:6px}
+.empty-card b{font-size:13.5px;line-height:1.6}
+.empty-card p{margin:0;font-size:12px;color:var(--muted);line-height:1.9;max-width:36ch}
+.empty-card .btn{margin-top:10px;width:auto;padding:9px 20px;font-size:12.5px}
+.skel-row{height:52px;border-radius:14px;margin:6px 2px;
+  background:linear-gradient(90deg,#12203a 25%,#1b2e4c 37%,#12203a 63%);background-size:400% 100%;
+  animation:shimmer 1.15s linear infinite}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.search-elapsed{color:var(--accent);font-weight:800;font-size:11px;margin-top:5px;display:block;letter-spacing:.3px}
 
 /* ---------- منتقي الأماكن ---------- */
 .modal{

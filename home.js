@@ -388,7 +388,7 @@
         '<a class="again" href="receipt.html?' + (r.remoteId ? 't=' + encodeURIComponent(r.remoteId) : 'id=' + encodeURIComponent(r.id)) + '">الإيصال</a></div>' +
         '<div class="amount">' + money(M.fareFinal(r.fare) + Number(r.tip || 0)) + '<span style="font-size:10px;font-weight:600;color:var(--muted)"> ' + esc(M.CURRENCY) + '</span></div>' +
         '</div>';
-    }).join('') : '<div class="empty">مفيش مشاوير في السجل لسه.<br>أول ما تخلص مشوار، هيظهر هنا.</div>';
+    }).join('') : '<div class="empty-card"><div class="ec-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/><circle cx="8" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg></div><b>لسه مفيش مشاوير</b><p>أول مشوار تخلصه هيظهر هنا بالأجرة والوقت، ومعاه إيصال تقدر تشيره.</p><button class="btn soft" data-go="ride">اطلب أول مشوار</button></div>';
 
     var logs = (s.reports || []).slice(0, 12);
     var logBody = logs.length ? logs.map(function (x) {
@@ -397,7 +397,7 @@
         '<div class="info"><b>' + (isCancel ? 'إلغاء' : 'بلاغ') + ' — ' + esc(x.reason || '—') + '</b>' +
         '<small>' + esc(M.dayText(x.at)) + ' · ' + esc(M.clock(x.at)) + (x.code || x.rideId ? ' · كود ' + esc(x.code || String(x.rideId).slice(0, 6)) : '') + '</small>' +
         (x.note ? '<small>' + esc(String(x.note).slice(0, 120)) + '</small>' : '') + '</div></div>';
-    }).join('') : '<div class="empty">مفيش إلغاءات أو بلاغات مسجّلة.</div>';
+    }).join('') : '<div class="empty-card" style="padding:20px 16px"><div class="ec-ic" style="width:42px;height:42px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M6 4h11l-2.4 3.4L17 11H6"/></svg></div><b>مفيش إلغاءات أو بلاغات</b><p>لو حصلت مشكلة في مشوار، ابلّغ عنها من شاشة المشوار وهتظهر هنا.</p></div>';
 
     var node = el('' +
       '<div class="screen">' +

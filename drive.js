@@ -133,7 +133,7 @@
         return '<div class="item"><div class="ic">✓</div><div class="info"><b>' + esc(r.dropoff.label) + '</b>' +
           '<small>' + esc(M.clock(r.finishedAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small></div>' +
           '<div class="amount">' + money(M.fareFinal(r.fare)) + '</div></div>';
-      }).join('') + '</div>' : '<p class="tiny" style="margin-top:10px">لسه مفيش مشاوير مكتملة النهارده.</p>') +
+      }).join('') + '</div>' : '<div class="empty-card" style="margin-top:10px;padding:20px 16px"><div class="ec-ic" style="width:42px;height:42px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/><circle cx="8" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg></div><b>لسه مفيش مشاوير مكتملة النهارده</b><p>أول مشوار تكمله هيظهر هنا بأجره ومسافته.</p></div>') +
       '<p class="foot">الأرباح دي محسوبة من المشاوير اللي خلصتها في التطبيق على الجهاز ده.</p>' +
       '</div>';
   }
