@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.71';
+  var VERSION = '2.9.72';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -673,7 +673,7 @@
     setTimeout(function () { if (note.parentNode) note.remove(); }, 4200);
     try { if (navigator.vibrate) navigator.vibrate(next === 'finished' ? [80, 60, 80] : 120); } catch (e) {}
     if (window.Notification && Notification.permission === 'granted') {
-      try { new Notification('مشوارك', { body: msg, icon: 'icon.svg' }); } catch (e) {}
+      try { new Notification('مشوارك', { body: msg, icon: 'icon-192.png' }); } catch (e) {}
     }
   }
 

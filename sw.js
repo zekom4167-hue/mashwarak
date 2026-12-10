@@ -5,10 +5,10 @@
    ========================================================== */
 'use strict';
 
-var VERSION = '2.9.71';
+var VERSION = '2.9.72';
 var CACHE = 'mashwarak-' + VERSION;
 var ASSETS = [
-  './', './index.html', './styles.css', './manifest.webmanifest', './icon.svg',
+  './', './index.html', './styles.css', './manifest.webmanifest', './icon-192.png', './icon-512.png', './maskable-icon-512.png', './favicon-32.png', './apple-touch-icon-180.png',
   './config.js', './app.js', './sync.js', './home.js', './ride.js',
   './drive.js', './extra.js', './track.js', './ops.js', './i18n.js', './receipt.html', './track.html'
 ];
