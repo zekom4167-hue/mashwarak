@@ -68,13 +68,16 @@
   }
   function kmText(m) { return num((Number(m) || 0) / 1000, 1); }
   function minText(s) { return String(Math.max(1, Math.round((Number(s) || 0) / 60))); }
+  function loc() {
+    try { return (window.MSW && MSW.i18n && MSW.i18n.lang() === 'en') ? 'en-GB' : 'ar-EG'; } catch (e) { return 'ar-EG'; }
+  }
   function clock(ts) {
-    try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
+    try { return new Date(ts).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); }
     catch (e) { return ''; }
   }
   function dayText(ts) {
     try {
-      return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+      return new Date(ts).toLocaleDateString(loc(), { day: 'numeric', month: 'long' });
     } catch (e) { return ''; }
   }
   function todayISO() {

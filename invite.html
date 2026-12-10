@@ -51,8 +51,11 @@
   var q = new URLSearchParams(location.search);
   var ref = (q.get('ref') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16) || 'MASHWARAK';
   var name = (q.get('name') || '').trim().slice(0, 40);
+  var nameEn = (q.get('name_en') || '').trim().slice(0, 40);
   var appUrl = location.origin + location.pathname.replace(/invite\.html$/, '');
   var who = name && name !== 'راكب مشوارك' ? name : '';
+  if (!nameEn && who && !/[\u0600-\u06FF]/.test(who)) nameEn = who;
+  var whoEn = nameEn || '';
 
   var title = document.getElementById('invTitle');
   var sub = document.getElementById('invSub');
@@ -68,7 +71,7 @@
     'كود الدعوة: ' + ref;
 
   var enMsg =
-    (who ? who + ' invited you to Mashwarak — ' : 'Try Mashwarak — ') +
+    (whoEn ? whoEn + ' invited you to Mashwarak — ' : 'You are invited to Mashwarak — ') +
     'an Egyptian ride app: see the fare before you confirm and follow the driver on the map.\n' +
     appUrl + '\n' +
     'Invite code: ' + ref;

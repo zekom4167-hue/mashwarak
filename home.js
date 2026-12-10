@@ -20,7 +20,9 @@
       var st = JSON.parse(localStorage.getItem('mashwarak.v1') || '{}');
       name = (st.rider && st.rider.name) || '';
     } catch (e) {}
-    return 'invite.html?ref=' + encodeURIComponent(refCode()) + '&name=' + encodeURIComponent(name);
+    var latin = /^[\x20-\x7E]+$/.test(name) ? name : '';
+    return 'invite.html?ref=' + encodeURIComponent(refCode()) + '&name=' + encodeURIComponent(name) +
+      (latin ? '&name_en=' + encodeURIComponent(latin) : '');
   }
 
   function langLabel() {
