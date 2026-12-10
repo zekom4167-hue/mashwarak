@@ -3,6 +3,9 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"قولنا السبب — بيوصل للسائق ولوحة التشغيل عشان نظبط الخدمة.": "Tell us why — it reaches the driver and the ops panel so we can fix the service.",
+"السائق في الطريق — لو ألغيت دلوقتي هيوصله إشعار فورًا وهو شايف السبب.": "The driver is on the way — cancelling now notifies them right away, with your reason.",
+"الإلغاء مجاني في النسخة دي — مفيش رسوم إلغاء على الراكب.": "Cancelling is free in this version — there is no cancellation fee for the rider.",
 "الراكب ألغى المشوار": "The rider canceled the trip",
 "إلغاءات الركاب (24 ساعة)": "Rider cancellations (24h)",
 "مفيش إلغاءات": "No cancellations",

@@ -811,13 +811,17 @@
     var CANCEL_REASONS = ['السائق بيتأخر', 'غيّرت رأيي', 'لقيت مشوار تاني', 'السائق طلب إلغاء', 'حاجة تانية'];
 
     function openCancelSheet() {
+      var stc = M.state(), rc = stc.ride;
+      var live = rc && (rc.status === 'accepted' || rc.status === 'arrived' || rc.status === 'started');
+      var warn = live ? '<p class="tiny" style="margin:0 0 10px;color:#ffd166">السائق في الطريق — لو ألغيت دلوقتي هيوصله إشعار فورًا وهو شايف السبب.</p>' : '';
       var modal = el('<div class="modal"><div class="panel">' +
         '<div class="head"><b>إلغاء المشوار</b><button class="icon-btn" id="closeCancel" aria-label="إغلاق">✕</button></div>' +
         '<div class="results" style="padding:0 14px 14px">' +
-          '<p class="tiny" style="margin:6px 0 10px">قولنا السبب — بيساعدنا نظبط الخدمة، وبيتحفظ عندك بس.</p>' +
+          '<p class="tiny" style="margin:6px 0 10px">قولنا السبب — بيوصل للسائق ولوحة التشغيل عشان نظبط الخدمة.</p>' + warn +
           '<div class="chips" id="cancelChips" style="display:flex;flex-wrap:wrap;gap:7px">' +
             CANCEL_REASONS.map(function (c, i) { return '<button class="chip ' + (i === 0 ? 'on' : '') + '" data-creason="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') +
           '</div>' +
+          '<p class="tiny" style="margin:10px 0 0">الإلغاء مجاني في النسخة دي — مفيش رسوم إلغاء على الراكب.</p>' +
           '<div class="btn-row" style="margin-top:14px"><button class="btn ghost" id="cancelKeep">رجوع</button>' +
           '<button class="btn danger" id="cancelDo">إلغاء المشوار</button></div>' +
         '</div></div></div>');
