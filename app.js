@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.132';
+  var VERSION = '2.9.133';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -699,6 +699,7 @@
 
   /* ---------- عدادات الاستخدام + تنظيف دوري ---------- */
   var WHATS_NEW = [
+    { v: '2.9.133', ar: 'الإيصال بالإنجليزي بقى يترجم اسم السائق والعربية التجريبية', en: 'The English receipt now translates the demo driver name and car' },
     { v: '2.9.132', ar: 'الدفع الافتراضي بقى كاش، والإيصال بيقول «محفظة (تجريبي)» لو المشوار اتحسب من المحفظة', en: 'Cash is the default payment, and a receipt says Wallet (demo) when the trip was paid from the demo wallet' },
     { v: '2.9.131', ar: 'الوضع الإنجليزي: وسوم التقييم وشاشة الفاتورة', en: 'English mode: the rating tags and the invoice screen' },
     { v: '2.9.129', ar: 'شاشة «عن التطبيق» بقت تقول الحقيقة: إيه اللي شغّال فعلاً وإيه اللي لسه تجريبي', en: 'The About screen now tells the truth about what works and what is still demo' },

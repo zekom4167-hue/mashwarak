@@ -97,6 +97,22 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     km: 'كم', min: 'دقيقة', cur: 'جنيه'
   };
 
+  /* 2.9.133: السائق والعربية قيم تجريبية مكتوبة بالعربي — تتترجم في الوضع الإنجليزي */
+  var DEMO_EN = [
+    ['سائق مشوارك', 'Mashwarak driver'],
+    ['تويوتا كورولا', 'Toyota Corolla'], ['سكودا أوكتافيا', 'Skoda Octavia'],
+    ['هيونداي إلنترا', 'Hyundai Elantra'], ['نيسان صني', 'Nissan Sunny'],
+    ['شيفروليه أوبترا', 'Chevrolet Optra'], ['فيات تيبو', 'Fiat Tipo'],
+    ['أبيض', 'white'], ['أسود', 'black'], ['رمادي', 'grey'], ['فضي', 'silver'],
+    ['أحمر', 'red'], ['أزرق', 'blue']
+  ];
+  function demoText(v) {
+    if (!EN) return v;
+    var t = String(v == null ? '' : v);
+    DEMO_EN.forEach(function (p) { t = t.split(p[0]).join(p[1]); });
+    return t;
+  }
+
   var trip = (st.history || []).filter(function (r) { return String(r.id) === id || (sid && String(r.remoteId || '') === sid); })[0];
   var serverOnly = false;
 
@@ -193,8 +209,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
            '<div class="total"><span>' + T.total + '</span><b>' + money(grand) + ' ' + T.cur + '</b></div>')) +
     '</div>' +
     '<div class="card">' +
-      '<div class="row"><span>' + T.driver + '</span><b>' + esc(d.name || '—') + '</b></div>' +
-      '<div class="row"><span>' + T.car + '</span><b>' + esc(d.car || '—') + '</b></div>' +
+      '<div class="row"><span>' + T.driver + '</span><b>' + esc(demoText(d.name) || '—') + '</b></div>' +
+      '<div class="row"><span>' + T.car + '</span><b>' + esc(demoText(d.car) || '—') + '</b></div>' +
       '<div class="row"><span>' + T.plate + '</span><b>' + esc(d.plate || '—') + '</b></div>' +
       (trip.rating ? '<div class="row"><span>' + T.rate + '</span><b>' + esc(trip.rating) + ' ★</b></div>' : '') +
     '</div>' +
