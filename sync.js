@@ -340,9 +340,12 @@
     if (!enabled) return Promise.resolve({ ok: false, reason: 'offline' });
     return client.rpc(name, args).then(function (res) {
       if (res.error) {
-        /* الدالة لسه ما اتنشرتش على السيرفر: نرجع للطريقة القديمة بدل ما الشاشة تقف */
-        if (fallback) return Promise.resolve(fallback()).then(function () { return { ok: true, reason: '', legacy: true }; });
-        return { ok: false, reason: res.error.message };
+        /* نرجع للطريقة القديمة بس لو الدالة نفسها مش موجودة على السيرفر.
+           أي خطأ تاني بيترجع للشاشة بدل ما نعمل نفسنا نجحنا. */
+        var msg = res.error.message || '';
+        var missing = res.error.code === 'PGRST202' || /42883|does not exist/i.test(msg);
+        if (fallback && missing) return Promise.resolve(fallback()).then(function () { return { ok: true, reason: '', legacy: true }; });
+        return { ok: false, reason: msg || 'rpc_error' };
       }
       var d = res.data || {};
       return { ok: !!d.ok, reason: d.reason || '', legacy: false };

@@ -81,3 +81,13 @@ grant execute on function public.arrive_ride(uuid) to anon;
 grant execute on function public.start_ride(uuid, text) to anon;
 grant execute on function public.finish_ride(uuid, text, jsonb) to anon;
 grant execute on function public.ping_ride(uuid, double precision, double precision) to anon;
+
+-- ---------- عمود updated_at + تريجر: لوحة التشغيل بتحتاجه تعرف المشوار لسه شغّال ----------
+alter table public.rides add column if not exists updated_at timestamptz not null default now();
+create or replace function public.touch_rides() returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+drop trigger if exists rides_touch on public.rides;
+create trigger rides_touch before update on public.rides for each row execute function public.touch_rides();
