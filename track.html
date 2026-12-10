@@ -143,8 +143,17 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     var grand = Math.round((Number(f.total) || 0) + exTotal + tipTotal);
     var etaRow = '';
     if (posKey && live) {
-      var target = r.status === 'started' ? { lat: Number(r.dropoff_lat), lng: Number(r.dropoff_lng) } : { lat: Number(r.pickup_lat), lng: Number(r.pickup_lng) };
-      var m = hav({ lat: Number(r.driver_lat), lng: Number(r.driver_lng) }, target);
+      var m;
+      if (r.status === 'started') {
+        /* المحطات اللي لسه جاية بتدخل في حساب الوقت الباقي */
+        var pts = [{ lat: Number(r.driver_lat), lng: Number(r.driver_lng) }]
+          .concat((r.stops || []).filter(Boolean).slice(Number(r.stop_idx) || 0))
+          .concat([{ lat: Number(r.dropoff_lat), lng: Number(r.dropoff_lng) }]);
+        m = 0;
+        for (var i = 1; i < pts.length; i++) m += hav(pts[i - 1], pts[i]);
+      } else {
+        m = hav({ lat: Number(r.driver_lat), lng: Number(r.driver_lng) }, { lat: Number(r.pickup_lat), lng: Number(r.pickup_lng) });
+      }
       var minsLeft = Math.max(1, Math.round((m / 1000 / 25) * 60));
       etaRow = '<div class="row"><span>' + T.arrive + '</span><b>' + esc(clock(Date.now() + minsLeft * 60000)) + ' · ' + minsLeft + ' ' + T.min + '</b></div>';
     }

@@ -293,6 +293,20 @@
   }
 
   /* أرقام حقيقية من موقع السائق اللي جاي من السيرفر */
+  /* المسافة الباقية لازم تعدّي على المحطات اللي لسه ما وصلنهاش، مش للوصول على طول */
+  function stopsLeftCount(ride) {
+    if (!ride || ride.status !== 'started') return 0;
+    var n = (ride.stops || []).filter(Boolean).length;
+    return Math.max(0, n - (ride.stopIdx || 0));
+  }
+  function remainThroughStops(ride, pos) {
+    var left = (ride.stops || []).filter(Boolean).slice(ride.stopIdx || 0);
+    var pts = [pos].concat(left).concat([ride.dropoff]);
+    var total = 0;
+    for (var i = 1; i < pts.length; i++) { if (pts[i] && pts[i - 1]) total += M.haversine(pts[i - 1], pts[i]); }
+    return total;
+  }
+
   function paintLive(ride) {
     var pos = ride.driverPos;
     if (!pos) return;
@@ -300,7 +314,11 @@
     if (!target) return;
     var dM = M.haversine(pos, target);
     var prog = null;
-    if (ride.status === 'started' && ride.tripGeo && ride.tripGeo.length > 1) {
+    var stopLeft = stopsLeftCount(ride);
+    if (stopLeft > 0) {
+      /* فيه محطة لسه جاية: المسافة والوقت بيتحسبوا من موقع السائق للمحطة وبعدها للوصول */
+      dM = remainThroughStops(ride, pos);
+    } else if (ride.status === 'started' && ride.tripGeo && ride.tripGeo.length > 1) {
       prog = M.routeProgress(ride.tripGeo, pos);
       if (prog) dM = prog.remainM;
     }
@@ -314,7 +332,7 @@
     if (fill && prog) fill.style.width = Math.round(prog.frac * 100) + '%';
     if (tEl) {
       if (ride.status === 'arrived') tEl.textContent = M.i18n.t('مستنيك في نقطة الركوب');
-      else if (ride.status === 'started') tEl.textContent = M.trText('باقي ' + M.kmText(dM) + ' كم للوصول');
+      else if (ride.status === 'started') tEl.textContent = M.trText('باقي ' + M.kmText(dM) + ' كم للوصول' + (stopLeft ? ' · فيه ' + stopLeft + ' محطة على الطريق' : ''));
       else tEl.textContent = M.trText('واصل خلال ' + Math.max(1, Math.round(M.etaSec(dM) / 60)) + ' دقيقة · باقي ' + M.kmText(dM) + ' كم');
     }
   }
