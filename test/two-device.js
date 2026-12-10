@@ -73,11 +73,32 @@ async function pick(page, which, text) {
     await driver.waitForSelector('#acceptBtn', { timeout: 30000 });
     check('driver received the request over the network', true);
 
+    const accDbg = await driver.evaluate(async () => {
+      const M = window.MSW;
+      const c = M.remote.client();
+      const rid = (M.state().openRides && M.state().openRides[0] && M.state().openRides[0].id) || null;
+      const did = (await c.rpc('my_driver_id')).data;
+      return { rid: rid, serverId: M.state().driver.serverId || null, myDriverId: did, devKey: M.remote.deviceKey() };
+    });
+    console.log('DRIVER DEBUG:', JSON.stringify(accDbg));
     await driver.evaluate(() => document.querySelector('#acceptBtn').click());
     await sleep(9000);
+    const accErr = await driver.evaluate(() => (window.MSW.state().ride || {}).remoteId || null);
+    console.log('DRIVER RIDE REMOTE:', accErr);
     const driverStatus = await driver.evaluate(() => (window.MSW.state().ride || {}).status);
     check('driver accepted', driverStatus === 'accepted' || driverStatus === 'arrived', 'status=' + driverStatus);
 
+    const riderDbg = await rider.evaluate(async () => {
+      const M = window.MSW;
+      const rid = (M.state().ride || {}).remoteId;
+      let read = null, err = null;
+      try {
+        const res = await M.remote.client().from('rides').select('id,status').eq('id', rid).maybeSingle();
+        read = res.data; err = res.error && res.error.message;
+      } catch (e) { err = String(e && e.message); }
+      return { rid: rid, read: read, err: err, stateStatus: (M.state().ride || {}).status, sw: !!navigator.serviceWorker.controller };
+    });
+    console.log('RIDER DEBUG:', JSON.stringify(riderDbg));
     const riderSees = await rider.evaluate(() => ({
       status: (window.MSW.state().ride || {}).status,
       name: ((document.querySelector('.driver-card .info b') || {}).textContent || '').trim(),

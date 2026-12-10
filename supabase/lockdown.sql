@@ -78,7 +78,7 @@ language sql stable security definer set search_path = public as $$
            distance_m, duration_s, class_key, fare, pay_method, scheduled_at, created_at
       from public.rides
      where status = 'searching' and driver_id is null
-       and created_at > now() - interval '20 minutes'
+       and created_at > now() - interval '8 minutes'
        and (scheduled_at is null or scheduled_at <= now())
      order by created_at desc
      limit 20

@@ -137,7 +137,7 @@
     var ch = client.channel('open-rides')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rides' }, function () { pull(); })
       .subscribe();
-    var timer = setInterval(pull, 8000);
+    var timer = setInterval(pull, 4000);
     return function () { stopped = true; clearInterval(timer); try { client.removeChannel(ch); } catch (e) {} };
   }
 
