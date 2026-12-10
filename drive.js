@@ -14,6 +14,56 @@
       '</header>';
   }
 
+  function weekStats(s, fromDaysAgo, toDaysAgo) {
+    var now = Date.now(), a = now - fromDaysAgo * 86400000, b = now - toDaysAgo * 86400000;
+    var list = (s.history || []).filter(function (r) {
+      var t = Number(r.finishedAt || r.createdAt || 0);
+      return t >= a && t < b;
+    });
+    var total = list.reduce(function (x, r) { return x + Number((r.fare && r.fare.total) || 0); }, 0);
+    return { trips: list.length, total: total, avg: list.length ? Math.round(total / list.length) : 0 };
+  }
+
+  function weeklyCard(s) {
+    var now = weekStats(s, 7, 0), prev = weekStats(s, 14, 7);
+    function delta(a, b) {
+      if (!b) return a ? 'جديد' : '—';
+      var d = Math.round(((a - b) / b) * 100);
+      return (d > 0 ? '+' : '') + d + '%';
+    }
+    return '<div class="card"><h2>الأسبوع ده مقابل اللي فات</h2>' +
+      '<div class="earn">' +
+        '<div class="box"><b>' + money(now.total) + '</b><small>كسبت آخر 7 أيام</small></div>' +
+        '<div class="box"><b>' + now.trips + '</b><small>مشاوير آخر 7 أيام</small></div>' +
+      '</div>' +
+      '<div class="lines" style="margin-top:10px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>الأسبوع اللي فات</span><b>' + money(prev.total) + ' ' + esc(M.CURRENCY) + ' · ' + prev.trips + ' مشوار</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>التغيير في الأرباح</span><b>' + delta(now.total, prev.total) + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>متوسط المشوار (7 أيام)</span><b>' + money(now.avg) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+      '</div></div>';
+  }
+
+  function ratingsCard(s) {
+    var rated = (s.history || []).filter(function (r) { return Number(r.rating) >= 1; });
+    var counts = [0, 0, 0, 0, 0];
+    rated.forEach(function (r) { var n = Math.min(5, Math.max(1, Math.round(Number(r.rating)))); counts[n - 1] += 1; });
+    var avg = rated.length ? (rated.reduce(function (a, r) { return a + Number(r.rating); }, 0) / rated.length) : 0;
+    var max = Math.max(1, Math.max.apply(null, counts));
+    var comments = (s.history || []).filter(function (r) { return r.comment || r.note; }).slice(-5).reverse();
+    return '<div class="card"><h2>تقييمات الركاب</h2>' +
+      '<div class="lines" style="display:grid;gap:6px">' +
+        [5, 4, 3, 2, 1].map(function (n) {
+          var c = counts[n - 1];
+          return '<div class="rate-row"><span>' + n + ' ★</span><i style="width:' + Math.round((c / max) * 100) + '%"></i><b>' + c + '</b></div>';
+        }).join('') +
+      '</div>' +
+      '<p class="tiny" style="margin-top:10px">' + (rated.length ? 'متوسط ' + avg.toFixed(1) + ' من ' + rated.length + ' تقييم' : 'لسه مفيش تقييمات — التقييمات بتيجي من الركاب بعد كل مشوار.') + '</p>' +
+      (comments.length ? '<div class="hist" style="margin-top:8px">' + comments.map(function (r) {
+        return '<div class="item"><div class="ic">★</div><div class="info"><b>' + esc(String(r.comment || r.note).slice(0, 90)) + '</b><small>' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + (Number(r.rating) || 0) + ' ★</small></div></div>';
+      }).join('') + '</div>' : '') +
+    '</div>';
+  }
+
   function earnings(s) {
     var today = s.driver.today;
     var list = s.history.filter(function (r) {
@@ -31,6 +81,8 @@
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>أرباح مسجّلة على السيرفر</span><b id="srvEarn">—</b></div>' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>حالة المحفظة</span><b>' + (s.driver.online ? 'شغّال' : 'واقف') + '</b></div>' +
       '</div>' +
+      weeklyCard(s) +
+      ratingsCard(s) +
       (list.length ? '<div class="hist" style="margin-top:12px">' + list.slice().reverse().slice(0, 4).map(function (r) {
         return '<div class="item"><div class="ic">✓</div><div class="info"><b>' + esc(r.dropoff.label) + '</b>' +
           '<small>' + esc(M.clock(r.finishedAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small></div>' +

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مشوارك — إيصال مشوار · Mashwarak receipt</title>
+<meta name="theme-color" content="#0a1020">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap">
+<style>
+:root{--bg:#0a1020;--panel:#101d2f;--line:#24374f;--text:#eaf3fb;--muted:#8ba3bd;--accent:#22d3a6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif;font-size:14px;line-height:1.7}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.mm{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:15px;
+  color:var(--accent);background:linear-gradient(150deg,#12302f,#0f1c2e);border:1px solid #1f6f5e}
+.bar h1{margin:0;font-size:19px;font-weight:900}
+.bar .sub{margin:0;font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px dashed #2b4257;padding-bottom:12px;margin-bottom:12px}
+.rc-head b{font-size:15px}
+.rc-head small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.rc-code{font-family:ui-monospace,monospace;font-size:12px;color:var(--accent);font-weight:800}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:12.5px}
+.row span{color:var(--muted)}
+.row b{font-weight:800;text-align:left}
+.route{padding:10px 12px;border-radius:14px;background:#0e1a2b;border:1px solid #1c2c40;margin:6px 0 12px;font-size:13px}
+.route div{display:flex;gap:8px;align-items:flex-start;padding:3px 0}
+.route i{font-style:normal;color:var(--accent)}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:12px;border-top:1px solid #24374f}
+.total b{font-size:22px;font-weight:900}
+.tiny{font-size:10.5px;color:var(--muted);line-height:1.9}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;border:0;font-family:inherit;font-size:13px;font-weight:900;
+  background:var(--accent);color:#08121f;cursor:pointer;margin-top:10px;text-align:center;text-decoration:none}
+.btn.ghost{background:#122132;color:var(--text);border:1px solid #26405a}
+.foot{text-align:center;color:var(--muted);font-size:10px;line-height:1.9;margin-top:18px}
+.empty{padding:26px 10px;text-align:center;color:var(--muted)}
+@media print{
+  body{background:#fff;color:#000}
+  .wrap{max-width:none;padding:0}
+  .btn,.noprint{display:none!important}
+  .card{border:1px solid #ccc;background:#fff;break-inside:avoid}
+  .route{background:#f6f6f6;border-color:#ddd}
+  .rc-code,.route i{color:#0a7a5f}
+  .total b{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="rc"></div>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var id = q.get('id') || '';
+  var host = document.getElementById('rc');
+  var st = {};
+  try { st = JSON.parse(localStorage.getItem('mashwarak.v1') || '{}'); } catch (e) {}
+  var trip = (st.history || []).filter(function (r) { return String(r.id) === id; })[0];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+  function cur() { return 'جنيه'; }
+  function km(m) { return ((Number(m) || 0) / 1000).toFixed(1); }
+  function mins(s) { return String(Math.max(1, Math.round((Number(s) || 0) / 60))); }
+  function when(ts) {
+    try { return new Date(ts).toLocaleString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+
+  var head = '<div class="bar"><div class="mm">MM</div><div><h1>مشوارك</h1><p class="sub">Mashwarak · إيصال مشوار</p></div></div>';
+
+  if (!trip) {
+    host.innerHTML = head + '<div class="card"><div class="empty">مفيش مشوار بالرقم ده على الجهاز.<br>افتح الإيصال من سجل المشاوير.</div>' +
+      '<a class="btn ghost" href="index.html#/history">رجوع للسجل</a></div>';
+    return;
+  }
+
+  var f = trip.fare || {};
+  var lines = '';
+  if (f.base != null) lines += '<div class="row"><span>الأجرة الأساسية</span><b>' + money(f.base) + ' ' + cur() + '</b></div>';
+  if (f.kmCost != null) lines += '<div class="row"><span>المسافة (' + km(trip.distanceM) + ' كم)</span><b>' + money(f.kmCost) + ' ' + cur() + '</b></div>';
+  if (f.minCost != null) lines += '<div class="row"><span>الوقت (' + mins(trip.durationS) + ' دقيقة)</span><b>' + money(f.minCost) + ' ' + cur() + '</b></div>';
+  if (f.surge && Number(f.surge) !== 1) lines += '<div class="row"><span>وقت الذروة</span><b>×' + esc(f.surge) + '</b></div>';
+  if (f.mult && Number(f.mult) !== 1) lines += '<div class="row"><span>فئة العربية</span><b>×' + esc(f.mult) + '</b></div>';
+  if (trip.tip) lines += '<div class="row"><span>بقشيش</span><b>' + money(trip.tip) + ' ' + cur() + '</b></div>';
+  if (trip.discount) lines += '<div class="row"><span>خصم</span><b>-' + money(trip.discount) + ' ' + cur() + '</b></div>';
+
+  var d = trip.driver || {};
+  var code = trip.invoice || trip.code || ('MW-' + String(trip.id || '').slice(-6).toUpperCase());
+
+  host.innerHTML = head +
+    '<div class="card">' +
+      '<div class="rc-head"><div><b>إيصال مشوار</b><small>' + esc(when(trip.finishedAt || trip.createdAt)) + '</small></div>' +
+        '<div class="rc-code" dir="ltr">' + esc(code) + '</div></div>' +
+      '<div class="route">' +
+        '<div><i>●</i><span>' + esc((trip.pickup && trip.pickup.label) || '—') + '</span></div>' +
+        '<div><i>■</i><span>' + esc((trip.dropoff && trip.dropoff.label) || '—') + '</span></div>' +
+      '</div>' +
+      '<div class="row"><span>المسافة</span><b>' + km(trip.distanceM) + ' كم</b></div>' +
+      '<div class="row"><span>الوقت</span><b>' + mins(trip.durationS) + ' دقيقة</b></div>' +
+      '<div class="row"><span>طريقة الدفع</span><b>' + (trip.paid === 'wallet' ? 'المحفظة' : 'كاش') + '</b></div>' +
+      lines +
+      '<div class="total"><span>الإجمالي</span><b>' + money(f.total) + ' ' + cur() + '</b></div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="row"><span>السائق</span><b>' + esc(d.name || '—') + '</b></div>' +
+      '<div class="row"><span>العربية</span><b>' + esc(d.car || '—') + '</b></div>' +
+      '<div class="row"><span>اللوحة</span><b>' + esc(d.plate || '—') + '</b></div>' +
+      (trip.rating ? '<div class="row"><span>تقييمك</span><b>' + esc(trip.rating) + ' ★</b></div>' : '') +
+    '</div>' +
+    '<button class="btn" id="printBtn" type="button">اطبع أو احفظ PDF</button>' +
+    '<a class="btn ghost" href="index.html#/history">رجوع للسجل</a>' +
+    '<p class="foot">محمد ماجد، مالك ومطوّر<br><span dir="ltr">ENG/ MOHAMED MAGED &middot; OWNER &amp; DEVELOPER</span><br>مشوارك — إيصال محفوظ على الجهاز</p>';
+
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>

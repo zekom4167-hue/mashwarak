@@ -151,6 +151,24 @@
             '</div>' +
           '</div>';
         })() +
+        (function () {
+          var places = (s.savedPlaces || []).slice(0, 8);
+          if (!places.length) return '';
+          return '<div class="card book-card">' +
+            '<div class="mc-h"><b>أماكنك المحفوظة</b><small>عدّل الاسم أو امسح أو خلّيه البيت/الشغل</small></div>' +
+            places.map(function (p, i) {
+              var isHome = s.home && s.home.label === p.label;
+              var isWork = s.work && s.work.label === p.label;
+              return '<div class="book-row">' +
+                '<span class="grow"><b>' + esc(p.label) + '</b><small>' + esc(p.area || '') + '</small></span>' +
+                '<button class="mini" data-act="home" data-idx="' + i + '">' + (isHome ? '✓ البيت' : 'البيت') + '</button>' +
+                '<button class="mini" data-act="work" data-idx="' + i + '">' + (isWork ? '✓ الشغل' : 'الشغل') + '</button>' +
+                '<button class="mini" data-act="rename" data-idx="' + i + '">تعديل</button>' +
+                '<button class="mini danger" data-act="del" data-idx="' + i + '">مسح</button>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+        })() +
         '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 14px">' +
           '<span class="pill ok"><span class="dot pulse"></span>الشبكة</span>' +
           '<span class="grow" style="font-size:11.5px;color:#b6c6da">سائقين متاحين دلوقتي: <b id="liveDrivers">—</b></span>' +
@@ -168,6 +186,22 @@
       '</div>');
     node.addEventListener('click', function (e) {
       if (e.target.closest('#inviteBtn')) { location.href = inviteHref(); return; }
+      var ab = e.target.closest('[data-act]');
+      if (ab) {
+        var st = M.state();
+        var i = parseInt(ab.getAttribute('data-idx'), 10);
+        var p = (st.savedPlaces || [])[i];
+        if (!p) return;
+        var act = ab.getAttribute('data-act');
+        if (act === 'home') { st.home = { label: p.label, lat: p.lat, lng: p.lng }; M.save(); M.toast('البيت اتحدد'); M.render(); }
+        else if (act === 'work') { st.work = { label: p.label, lat: p.lat, lng: p.lng }; M.save(); M.toast('الشغل اتحدد'); M.render(); }
+        else if (act === 'del') { st.savedPlaces.splice(i, 1); M.save(); M.toast('المكان اتمسح'); M.render(); }
+        else if (act === 'rename') {
+          var name = window.prompt('اسم المكان', p.label);
+          if (name && name.trim()) { st.savedPlaces[i].label = name.trim(); M.save(); M.render(); }
+        }
+        return;
+      }
       if (e.target.closest('#installBtn')) {
         M.installApp().then(function (ok) { if (ok) M.toast('تمام — مشوارك بقى على شاشتك'); });
         return;
@@ -220,7 +254,8 @@
         '<div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 13l1.6-4.2A2 2 0 017.5 7.5h9a2 2 0 011.9 1.3L20 13v4H4z"/></svg></div>' +
         '<div class="info"><b>' + esc(r.pickup.label) + ' ← ' + esc(r.dropoff.label) + '</b>' +
         '<small>' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + esc(M.clock(r.finishedAt || r.createdAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small>' +
-        '<button class="again" data-again="' + esc(r.id) + '">نفس المشوار تاني</button></div>' +
+        '<button class="again" data-again="' + esc(r.id) + '">نفس المشوار تاني</button>' +
+        '<a class="again" href="receipt.html?id=' + encodeURIComponent(r.id) + '">الإيصال</a></div>' +
         '<div class="amount">' + money(r.fare.total) + '<span style="font-size:10px;font-weight:600;color:var(--muted)"> ' + esc(M.CURRENCY) + '</span></div>' +
         '</div>';
     }).join('') : '<div class="empty">مفيش مشاوير في السجل لسه.<br>أول ما تخلص مشوار، هيظهر هنا.</div>';

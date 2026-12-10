@@ -189,6 +189,8 @@
         '<div><span>الوقت</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
         '<div><span>طريقة الدفع</span><b>' + (ride.paid === 'wallet' ? 'المحفظة' : 'كاش') + '</b></div>' +
         '<div><span>رقم الفاتورة</span><b dir="ltr">' + esc(ride.invoice || '—') + '</b></div></div></div>' +
+        '<div class="btn-row" style="margin-top:10px"><button class="btn ghost" id="receiptBtn">الإيصال</button>' +
+        '<button class="btn soft" data-go="history">كل مشاويري</button></div>' +
         '<div class="card" style="margin-top:10px"><h2 style="text-align:center;font-size:13px">قيّم ' + esc(ride.driver.name) + '</h2>' +
         '<div class="stars" id="stars">' + [1, 2, 3, 4, 5].map(function (n) {
           return '<button data-star="' + n + '" class="' + (r && n <= r ? 'on' : '') + '">★</button>';
@@ -592,6 +594,7 @@
       }
       if (e.target.closest('#couponBtn')) { applyCoupon(); return; }
       if (e.target.closest('#savePlace')) { savePlace(); return; }
+      if (e.target.closest('#receiptBtn')) { var rr = M.state().ride; if (rr) location.href = 'receipt.html?id=' + encodeURIComponent(rr.id); return; }
       if (e.target.closest('#reqBtn')) { requestRide(); return; }
       if (e.target.closest('#cancelBtn')) { cancelRide(); return; }
       if (e.target.closest('#doneBtn')) { var s3 = M.state(); s3.ride = null; s3.draft = null; M.save(); M.go('home'); return; }

@@ -5,12 +5,12 @@
    ========================================================== */
 'use strict';
 
-var VERSION = '2.3.3';
+var VERSION = '2.4.0';
 var CACHE = 'mashwarak-' + VERSION;
 var ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest', './icon.svg',
   './config.js', './app.js', './sync.js', './home.js', './ride.js',
-  './drive.js', './extra.js', './track.js', './ops.js', './i18n.js'
+  './drive.js', './extra.js', './track.js', './ops.js', './i18n.js', './receipt.html'
 ];
 
 self.addEventListener('install', function (e) {

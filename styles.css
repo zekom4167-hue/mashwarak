@@ -821,3 +821,18 @@ html[dir="ltr"] .break-row,html[dir="ltr"] .status-card{text-align:left}
   background:linear-gradient(180deg,#22d3a6,#12886f)}
 .ubar small{font-size:9.5px;color:var(--muted)}
 .ubar b{font-size:10.5px;font-weight:900}
+
+/* ===== 2.4.0: دفتر الأماكن + التقييمات ===== */
+.book-row{display:flex;align-items:center;gap:6px;padding:9px 0;border-top:1px solid #1c2c40}
+.book-row:first-of-type{border-top:0}
+.book-row .grow{min-width:0}
+.book-row b{display:block;font-size:12.5px}
+.book-row small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.mini{padding:6px 9px;border-radius:9px;background:#122132;border:1px solid #26405a;color:var(--text);
+  font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer;flex:none}
+.mini.danger{color:#ff9b9b;border-color:#4a2430}
+a.again{display:inline-block;text-decoration:none;color:var(--accent);font-size:11px;font-weight:800;padding:6px 4px}
+.rate-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#b6c6da}
+.rate-row span{width:30px;flex:none}
+.rate-row i{height:7px;border-radius:5px;background:linear-gradient(90deg,#22d3a6,#12886f);min-width:2px;display:block}
+.rate-row b{width:22px;text-align:left;flex:none}
