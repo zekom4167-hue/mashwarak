@@ -3,6 +3,13 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"المشوار بدأ — في الطريق": "Trip started — on the way",
+"بندوّر على سائق قريب منك": "Looking for a nearby driver",
+"السائق قبل المشوار وجاي عليك": "Driver accepted and is on the way",
+"السائق وصل لنقطة الركوب": "Driver reached the pickup point",
+"المشوار خلص": "Trip finished",
+"المشوار اتلغى": "Trip canceled",
+"في الطريق": "on the way",
 "الأجرة النهائية": "Final fare",
 "وصلت بالسلامة": "You arrived safely",
 "طريقة الدفع": "Payment method",
