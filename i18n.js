@@ -3,6 +3,8 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"بقشيش من الراكب": "Tip from the rider",
+"بقشيش من الركاب": "Tips from riders",
 "مفيش طلبات شغّالة دلوقتي.": "No active requests right now.",
 "متاح": "Available",
 "السائق بيتأخر": "The driver is late",

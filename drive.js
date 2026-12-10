@@ -103,9 +103,10 @@
     var avg = list.length ? Math.round(today.total / list.length) : 0;
     /* المصاريف الإضافية (كوبري/انتظار) بتروح للسائق كاملة، والعمولة على الأجرة بس */
     var extrasToday = list.reduce(function (a, r) { return a + M.extrasTotal(r.fare); }, 0);
-    var fareToday = Math.max(0, today.total - extrasToday);
+    var tipToday = list.reduce(function (a, r) { return a + Number(r.tip || 0); }, 0);
+    var fareToday = Math.max(0, today.total - extrasToday - tipToday);
     var commissionToday = Math.round(fareToday * 0.15);
-    var netToday = fareToday - commissionToday + extrasToday;
+    var netToday = fareToday - commissionToday + extrasToday + tipToday;
     return '<div class="card" style="margin-top:0">' +
       '<h2>لوحة أرباح النهارده</h2>' +
       '<div class="earn">' +
@@ -120,6 +121,7 @@
       '<div class="lines" style="margin-top:8px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>الكاش اللي معاك النهارده</span><b>' + money(today.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         (extrasToday ? '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#ffd166"><span>مصاريف إضافية محصّلة (كوبري/انتظار)</span><b>' + money(extrasToday) + ' ' + esc(M.CURRENCY) + '</b></div>' : '') +
+        (tipToday ? '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#ffd166"><span>بقشيش من الركاب</span><b>' + money(tipToday) + ' ' + esc(M.CURRENCY) + '</b></div>' : '') +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>عمولة مشوارك 15% (على الأجرة بس)</span><b>' + money(commissionToday) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent)"><span>صافي اللي يفضل معاك</span><b>' + money(netToday) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '</div>' +
@@ -175,6 +177,8 @@
       return html +
         '<div class="status-card" style="border-color:#2f5a4e"><div class="okmark">✓</div>' +
         '<div><b>خلصت المشوار</b><small>' + esc(ride.dropoff.label) + ' · ' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + ' · ' + (ride.paid === 'wallet' ? 'دفع محفظة' : 'كاش') + '</small></div></div>' +
+        (ride.tip ? '<div class="status-card" style="border-color:#5a4a2f;margin-top:8px"><div class="okmark" style="background:#3a2f1d;color:#ffd166">★</div>' +
+          '<div><b>بقشيش من الراكب</b><small>' + money(ride.tip) + ' ' + esc(M.CURRENCY) + ' كاش</small></div></div>' : '') +
         '<div class="card" style="margin-top:10px"><h2 style="text-align:center;font-size:13px">قيّم الراكب</h2>' +
         '<div class="stars" id="rateRider">' + [1, 2, 3, 4, 5].map(function (n) {
           return '<button data-rstar="' + n + '" class="' + (ride.riderRating && n <= ride.riderRating ? 'on' : '') + '">★</button>';
@@ -458,6 +462,26 @@
       window.__msGpsWatch = null;
     }
     M.save();
+
+    /* البقشيش: الراكب بيبعته بعد ما المشوار يخلص — السائق لازم يشوفه */
+    if (ride.remoteId && M.remote && M.remote.enabled()) {
+      var stopTip = M.remote.watchRide(ride.remoteId, function (row) {
+        var t = Number((row.fare && row.fare.tip) || 0);
+        var st2 = M.state();
+        var cur = (st2.ride && st2.ride.remoteId === row.id) ? st2.ride : null;
+        if (!cur) { try { stopTip(); } catch (e) {} return; }
+        var had = Number(cur.tip || 0);
+        if (t > had) {
+          cur.tip = t;
+          st2.driver.today.total += (t - had);
+          (st2.history || []).forEach(function (h) { if (h.id === cur.id) h.tip = t; });
+          M.save();
+          M.render(true);
+          M.toast('بقشيش من الراكب: ' + money(t) + ' ' + M.CURRENCY);
+        }
+      });
+      setTimeout(function () { try { stopTip(); } catch (e) {} }, 20 * 60 * 1000);
+    }
   }
 
   /* ---------- ملاحة السائق: خطوة بخطوة + خرائط جوجل ---------- */
