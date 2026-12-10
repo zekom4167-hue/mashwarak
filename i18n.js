@@ -10,6 +10,24 @@
 /* 2.9.78: الإلغاء والوصول لما ما يوصلوش للسيرفر */
 /* 2.9.79: البقشيش لما ما يوصلش للسيرفر */
 /* 2.9.80: وضع السائق على الشبكة */
+/* 2.9.81: التقييم ولينك المتابعة لما ما يوصلوش للسيرفر */
+"تقييمك ما وصلش للسيرفر": "Your rating did not reach the server",
+"التقييم اتسجل على جهازك بس. جرّب تبعته تاني.": "The rating is saved on your phone only. Try sending it again.",
+"جرّب التقييم تاني": "Try the rating again",
+"التقييم ما وصلش للسيرفر — جرّب تاني": "The rating did not reach the server — try again",
+"شكرًا لتقييمك — اتسجل على السيرفر": "Thanks for your rating — saved on the server",
+"تقييمك للراكب ما وصلش للسيرفر": "Your rating of the rider did not reach the server",
+"تم تقييم الراكب — اتسجل على السيرفر": "Rider rated — saved on the server",
+"لينك المتابعة مش جاهز": "The tracking link is not ready",
+"السيرفر ما رجعش لينك، فالرسالة هتوصل من غير خريطة.": "The server did not return a link, so the message arrives without a map.",
+"جرّب تجيب لينك المتابعة": "Try getting the tracking link",
+"بيتم الإنشاء…": "Creating…",
+"لينك المتابعة جاهز": "The tracking link is ready",
+"لسه مش قادر أجيب لينك — جرّب تاني بعد شوية": "Still can't get a link — try again in a moment",
+"ابعت بيانات المشوار على واتساب (من غير لينك)": "Send the trip details on WhatsApp (no link)",
+"ابعت رسالة ببيانات المشوار": "Send a message with the trip details",
+" (من غير لينك)": " (no link)",
+"لينك المتابعة لسه مش جاهز، والرسالة هتوصل ببيانات المشوار بس.": "The tracking link is not ready yet, so the message carries the trip details only.",
 "الوضع على الشبكة ما اتغيّرش": "Your status on the network did not change",
 "السيرفر لسه شايفك على الوضع القديم، والراكب مش شايف التغيير. جرّب تاني.": "The server still sees your previous status, so riders cannot see the change. Try again.",
 "مش قادر أوصل للسيرفر — الوضع ما اتغيّرش، جرّب تاني": "Can't reach the server — your status did not change, try again",

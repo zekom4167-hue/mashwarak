@@ -205,6 +205,8 @@
       return html +
         (ride.tipUnsynced ? '<div class="status-card" style="border-color:#7a4a2f"><div><b>البقشيش ما وصلش للسيرفر</b><small>السائق مش شايف البقشيش في المشوار. جرّب تبعته تاني.</small></div></div>' +
           '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryTipBtn">جرّب البقشيش تاني</button></div>' : '') +
+        (ride.ratingUnsynced ? '<div class="status-card" style="border-color:#7a4a2f"><div><b>تقييمك ما وصلش للسيرفر</b><small>التقييم اتسجل على جهازك بس. جرّب تبعته تاني.</small></div></div>' +
+          '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryRatingBtn">جرّب التقييم تاني</button></div>' : '') +
         '<div class="status-card" style="border-color:#2f5a4e"><div class="okmark">✓</div>' +
         '<div><b>وصلت بالسلامة</b><small>' + esc(ride.dropoff.label) + ' · ' + esc(M.clock(ride.finishedAt || Date.now())) + '</small></div></div>' +
         '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة النهائية</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
@@ -667,20 +669,7 @@
       if (inv) { M.go('invoice?id=' + inv.getAttribute('data-invoice')); return; }
       var star = e.target.closest('[data-star]');
       if (star) {
-        var s4 = M.state();
-        var n4 = parseInt(star.getAttribute('data-star'), 10);
-        if (s4.ride) {
-          s4.ride.rating = n4;
-          M.save();
-          M.render(true);
-          if (s4.ride.remoteId && M.remote && M.remote.enabled()) {
-            M.remote.rateDriver(s4.ride.remoteId, n4).then(function (ok) {
-              M.toast(ok ? 'شكرًا لتقييمك' : 'التقييم ماتحفظش على السيرفر — جرّب تاني');
-            });
-          } else {
-            M.toast('التقييم اتحفظ على الجهاز بس — مفيش اتصال');
-          }
-        }
+        rateRide(parseInt(star.getAttribute('data-star'), 10));
         return;
       }
       var tipBtn = e.target.closest('[data-tip]');
@@ -689,6 +678,7 @@
         return;
       }
       if (e.target.closest('#retryTipBtn')) { setTip((M.state().ride || {}).pendingTip || 0); return; }
+      if (e.target.closest('#retryRatingBtn')) { rateRide((M.state().ride || {}).pendingRating || 0); return; }
       var tagBtn = e.target.closest('[data-tag]');
       if (tagBtn) {
         var s6 = M.state();
@@ -815,6 +805,7 @@
         var sc = M.state();
         if (sc.ride && sc.ride.cancelUnsynced) { try { cancelRide(sc.ride.cancelReason); } catch (err) {} return; }
         if (sc.ride && sc.ride.tipUnsynced) { try { setTip(sc.ride.pendingTip || 0); } catch (err) {} return; }
+        if (sc.ride && sc.ride.ratingUnsynced) { try { rateRide(sc.ride.pendingRating || 0); } catch (err) {} return; }
         try { if (window.__msResend) window.__msResend(); } catch (err) {}
       });
     }
@@ -878,6 +869,38 @@
     }
 
     /* البقشيش: ما نقولش إنه اتضاف غير لما السيرفر يأكد — والسيرفر بيرجّع الصف اللي اتحدّث */
+    function rateRide(v) {
+      var s = M.state();
+      if (!s.ride) return;
+      var prev = s.ride.rating || 0;
+      function applyLocal(val) {
+        var s2 = M.state();
+        if (!s2.ride) return;
+        s2.ride.rating = val;
+        (s2.history || []).forEach(function (h) { if (h.id === s2.ride.id) h.rating = val; });
+        M.save(true);
+      }
+      applyLocal(v);
+      M.render(true);
+      if (!s.ride.remoteId || !M.remote || !M.remote.enabled() || !M.remote.rateDriver) {
+        M.toast('التقييم اتحفظ على الجهاز بس — مفيش اتصال');
+        return;
+      }
+      M.remote.rateDriver(s.ride.remoteId, v).then(function (ok) {
+        if (ok) {
+          var s3 = M.state();
+          if (s3.ride) { s3.ride.ratingUnsynced = false; s3.ride.pendingRating = 0; M.save(true); }
+          M.render(true);
+          M.toast('شكرًا لتقييمك — اتسجل على السيرفر');
+          return;
+        }
+        var s4 = M.state();
+        if (s4.ride) { s4.ride.ratingUnsynced = true; s4.ride.pendingRating = v; M.save(true); }
+        M.render(true);
+        M.toast('التقييم ما وصلش للسيرفر — جرّب تاني');
+      });
+    }
+
     function setTip(v) {
       var s = M.state();
       if (!s.ride) return;
@@ -967,7 +990,7 @@
             ? '<div class="share-link" dir="ltr">' + esc(link) + '</div>' +
               '<p class="tiny" style="padding:0 12px 8px">أي حد يفتح اللينك ده يشوف المشوار على الخريطة لحظة بلحظة، من غير حساب. اللينك بيقف لوحده بعد 24 ساعة، وبيتقفل أول ما المشوار يخلص.</p>'
             : '<p class="tiny" style="padding:10px 12px">لينك المتابعة بيظهر بعد ما الطلب يتنشر على الشبكة.</p>') +
-          (ph ? '<a class="sos-line" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener"><span class="ic">↗</span><span class="name">ابعت لـ ' + esc(em.name || 'جهة الاتصال') + ' على واتساب</span></a>' : '') +
+          (ph ? '<a class="sos-line" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener"><span class="ic">↗</span><span class="name">ابعت لـ ' + esc(em.name || 'جهة الاتصال') + ' على واتساب' + (link ? '' : ' (من غير لينك)') + '</span></a>' : '') +
           (link ? '<a class="sos-line" href="sms:?body=' + encodeURIComponent(txt) + '"><span class="ic">✉</span><span class="name">ابعت رسالة فيها اللينك</span></a>' : '') +
           (link ? '<button class="sos-line" id="copyLink"><span class="ic">⧉</span><span class="name">انسخ لينك المتابعة</span></button>' : '') +
           (navigator.share ? '<button class="sos-line" id="sysShare"><span class="ic">↗</span><span class="name">مشاركة من الموبايل</span></button>' : '') +
@@ -1004,8 +1027,8 @@
 
       var contactHtml = ph
         ? '<a class="sos-line" href="tel:' + ph + '"><span class="ic">☎</span><span class="name">اتصل بـ ' + esc(em.name || 'جهة الاتصال') + '</span></a>' +
-          '<a class="sos-line" href="' + waUrl + '" target="_blank" rel="noopener"><span class="ic">↗</span><span class="name">ابعت لينك المتابعة على واتساب</span></a>' +
-          '<a class="sos-line" href="' + smsUrl + '"><span class="ic">✉</span><span class="name">ابعت رسالة فيها اللينك</span></a>'
+          '<a class="sos-line" href="' + waUrl + '" target="_blank" rel="noopener"><span class="ic">↗</span><span class="name">' + (sosLink ? 'ابعت لينك المتابعة على واتساب' : 'ابعت بيانات المشوار على واتساب (من غير لينك)') + '</span></a>' +
+          '<a class="sos-line" href="' + smsUrl + '"><span class="ic">✉</span><span class="name">' + (sosLink ? 'ابعت رسالة فيها اللينك' : 'ابعت رسالة ببيانات المشوار') + '</span></a>'
         : '<div style="padding:10px 12px">' +
             '<p class="tiny">ضيف جهة اتصال طوارئ مرة واحدة، وبعدها زرار الطوارئ يبعتلها لينك مشوارك على طول.</p>' +
             '<div class="setting"><label>الاسم</label><input id="sosName" placeholder="مثلاً: ماما"></div>' +
@@ -1018,13 +1041,25 @@
         '<div class="results">' +
           '<a class="sos-line big" href="tel:122"><span class="ic" style="color:#ff6b6b">☎</span><span class="name">اتصل بالشرطة — 122</span></a>' +
           contactHtml +
+          (sosLink ? '' : '<div class="status-card" style="border-color:#7a4a2f;margin:8px 0"><div><b>لينك المتابعة مش جاهز</b><small>السيرفر ما رجعش لينك، فالرسالة هتوصل من غير خريطة.</small></div></div>' +
+            '<div class="btn-row" style="margin-bottom:8px"><button class="btn soft" id="sosRetryLink">جرّب تجيب لينك المتابعة</button></div>') +
           '<button class="sos-line" id="copySos"><span class="ic">⧉</span><span class="name">انسخ بيانات المشوار</span></button>' +
           '<a class="sos-line" href="tel:123"><span class="ic" style="color:#ffd166">☎</span><span class="name">الإسعاف — 123</span></a>' +
-          '<p class="tiny" style="padding:10px 12px">التطبيق مش بيبعت حاجة لوحده — انت اللي بتدوس وتبعت. لينك المتابعة بيفضل شغّال طول المشوار.</p>' +
+          '<p class="tiny" style="padding:10px 12px">التطبيق مش بيبعت حاجة لوحده — انت اللي بتدوس وتبعت. ' + (sosLink ? 'لينك المتابعة بيفضل شغّال طول المشوار.' : 'لينك المتابعة لسه مش جاهز، والرسالة هتوصل ببيانات المشوار بس.') + '</p>' +
         '</div></div></div>');
       document.getElementById('app').appendChild(modal);
       modal.addEventListener('click', function (e) {
         if (e.target === modal || e.target.closest('#closeSos')) { modal.remove(); return; }
+        if (e.target.closest('#sosRetryLink')) {
+          var rl = e.target.closest('#sosRetryLink');
+          rl.textContent = 'بيتم الإنشاء…';
+          M.createShareLink(r, 24).then(function (lk) {
+            modal.remove();
+            drawSOS(M.state(), r, em, lk || '');
+            M.toast(lk ? 'لينك المتابعة جاهز' : 'لسه مش قادر أجيب لينك — جرّب تاني بعد شوية');
+          });
+          return;
+        }
         if (e.target.closest('#copySos')) {
           if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { M.toast('اتنسخت بيانات المشوار'); }, function () { M.toast('المتصفح مش سامح بالنسخ'); });
           else M.toast('المتصفح مش سامح بالنسخ');

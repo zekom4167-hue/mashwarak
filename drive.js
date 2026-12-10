@@ -205,6 +205,8 @@
         '<div class="stars" id="rateRider">' + [1, 2, 3, 4, 5].map(function (n) {
           return '<button data-rstar="' + n + '" class="' + (ride.riderRating && n <= ride.riderRating ? 'on' : '') + '">★</button>';
         }).join('') + '</div></div>' +
+        (ride.riderRatingUnsynced ? '<div class="status-card" style="border-color:#7a4a2f;margin-top:8px"><div><b>تقييمك للراكب ما وصلش للسيرفر</b><small>اتسجل على جهازك بس. جرّب تبعته تاني.</small></div></div>' +
+          '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryRiderRatingBtn">جرّب التقييم تاني</button></div>' : '') +
         '<div class="btn-row" style="margin-top:10px"><button class="btn ghost" data-invoice="' + esc(ride.id) + '">الفاتورة</button>' +
         '<button class="btn" id="nextRide">جاهز لمشوار جديد</button></div>';
     }
@@ -632,6 +634,38 @@
 
     startNav(node, ride);
 
+    function rateRiderNow(v) {
+      var st = M.state();
+      if (!st.ride) return;
+      function applyLocal(val) {
+        var s = M.state();
+        if (!s.ride) return;
+        s.ride.riderRating = val;
+        (s.history || []).forEach(function (h) { if (h.id === s.ride.id) h.riderRating = val; });
+        M.save(true);
+      }
+      applyLocal(v);
+      M.render(true);
+      if (!st.ride.remoteId || !M.remote || !M.remote.enabled() || !M.remote.rateRider) {
+        M.toast('التقييم اتحفظ على الجهاز بس — مفيش اتصال');
+        return;
+      }
+      M.remote.rateRider(st.ride.remoteId, v).then(function (ok) {
+        if (ok) {
+          var s2 = M.state();
+          if (s2.ride) { s2.ride.riderRatingUnsynced = false; s2.ride.riderRatingPending = 0; M.save(true); }
+          M.render(true);
+          M.toast('تم تقييم الراكب — اتسجل على السيرفر');
+          return;
+        }
+        var s3 = M.state();
+        if (s3.ride) { s3.ride.riderRatingUnsynced = true; s3.ride.riderRatingPending = v; M.save(true); }
+        M.render(true);
+        M.toast('التقييم ما وصلش للسيرفر — جرّب تاني');
+      });
+    }
+    window.__msRiderRatingNow = rateRiderNow;
+
     function applyOnline(desired, okMsg) {
       var st = M.state();
       st.driver.online = desired;
@@ -872,22 +906,10 @@
       }
       var rs = e.target.closest('[data-rstar]');
       if (rs) {
-        var st9 = M.state();
-        var n9 = parseInt(rs.getAttribute('data-rstar'), 10);
-        if (st9.ride) {
-          st9.ride.riderRating = n9;
-          M.save();
-          M.render(true);
-          if (st9.ride.remoteId && M.remote && M.remote.enabled()) {
-            M.remote.rateRider(st9.ride.remoteId, n9).then(function (ok) {
-              M.toast(ok ? 'تم تقييم الراكب' : 'التقييم ماتحفظش على السيرفر — جرّب تاني');
-            });
-          } else {
-            M.toast('التقييم اتحفظ على الجهاز بس — مفيش اتصال');
-          }
-        }
+        rateRiderNow(parseInt(rs.getAttribute('data-rstar'), 10));
         return;
       }
+      if (e.target.closest('#retryRiderRatingBtn')) { rateRiderNow((M.state().ride || {}).riderRatingPending || 0); return; }
       if (e.target.closest('#editDriver')) { editDriver(); return; }
       var inv = e.target.closest('[data-invoice]');
       if (inv) { M.go('invoice?id=' + inv.getAttribute('data-invoice')); return; }
@@ -1178,6 +1200,12 @@
   window.addEventListener('mashwarak:session', function (ev) {
     if (ev && ev.detail === 'ok' && window.__msFinishRetry) {
       try { window.__msFinishRetry(); } catch (e) {}
+    }
+    if (ev && ev.detail === 'ok') {
+      var sq = M.state();
+      if (sq.ride && sq.ride.riderRatingUnsynced && window.__msRiderRatingNow) {
+        try { window.__msRiderRatingNow(sq.ride.riderRatingPending || 0); } catch (e) {}
+      }
     }
   });
 
