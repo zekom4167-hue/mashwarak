@@ -159,6 +159,7 @@
 "ميل بسيط يمين": "Slight right",
 "ميل بسيط شمال": "Slight left",
 "لفة رجوع": "Make a U-turn",
+"بنجهّز خطوات الطريق…": "Preparing the route…",
 "لفة شمال في آخر الطريق": "Left at the end of the road",
 "لفة يمين في آخر الطريق": "Right at the end of the road",
 "لفة يمين": "Turn right",
