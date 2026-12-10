@@ -871,6 +871,8 @@
           addedStop = list[list.length - 1] || {};
           merged.stopNotice = { label: addedStop.label || '', at: Date.now() };
         }
+        /* المحطة خلصت أو المشوار خلص: التنبيه القديم مالوش لازمة */
+        if (merged.stopNotice && (merged.status !== 'started' || (merged.stopIdx || 0) >= (merged.stops || []).length)) merged.stopNotice = null;
         s3.ride = merged;
         rememberFinished(merged);
         M.save(true);
