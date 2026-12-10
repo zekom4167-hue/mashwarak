@@ -581,8 +581,9 @@
           var rr = remoteReq;
           rr.status = 'accepted';
           rr.acceptedAt = Date.now();
-          rr.remoteId = st1.openRides && st1.openRides[0] ? st1.openRides[0].id : null;
-          rr.code = st1.openRides && st1.openRides[0] ? st1.openRides[0].code : rr.code;
+          var src0 = (st1.openRides && st1.openRides[0]) || remoteReq || {};
+          rr.remoteId = src0.id || src0.remoteId || rr.remoteId || null;
+          rr.code = src0.code || rr.code;
           rr.driver = { name: st1.driver.name, car: st1.driver.car, plate: st1.driver.plate, phone: st1.driver.phone };
           st1.ride = rr;
           st1.openRides = [];
@@ -872,13 +873,14 @@
 
   function doDriverCancel(ride, reason) {
     var st = M.state();
+    var rid = (ride && ride.remoteId) || (st.ride && st.ride.remoteId) || null;
     st.driver.stats = st.driver.stats || { offers: 0, accepted: 0, rejected: 0, canceled: 0 };
     st.driver.stats.canceled = (st.driver.stats.canceled || 0) + 1;
     st.ride = null;
     M.save();
     M.render(true);
-    if (ride.remoteId && M.remote && M.remote.enabled()) {
-      M.remote.driverCancelRide(ride.remoteId, reason).then(function (res) {
+    if (rid && M.remote && M.remote.enabled()) {
+      M.remote.driverCancelRide(rid, reason).then(function (res) {
         if (res && res.ok) M.toast(res.back === 'searching' ? 'اعتذرت — الطلب رجع للسيرفر' : 'اتلغى المشوار — الراكب اتنبه');
         else M.toast('مش عارف أبلّغ السيرفر — جرّب تاني');
       });
