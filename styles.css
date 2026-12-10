@@ -861,3 +861,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   .pulse,.spin,.radar i{animation:none !important}
 }
+
+/* صفحة المتابعة: تنبيه إن موقع السائق مش بيتحدّث */
+.tk-stale{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#3a2f16;color:#ffd166;font-size:12px;line-height:1.6}

@@ -116,10 +116,11 @@
           '<span class="pill live"><span class="dot pulse"></span><b id="tkStatus">…</b></span>' +
           '<span class="tk-ago" id="tkAgo">…</span>' +
         '</div>' +
+        '<div class="tk-stale" id="tkStale" style="display:none"></div>' +
         '<div class="mapwrap tk-mapwrap"><div id="map"></div></div>' +
         '<div class="live-row">' +
           '<div class="live-box"><small>المسافة الباقية</small><b id="tkDist">—</b></div>' +
-          '<div class="live-box"><small>الوقت المتوقع</small><b id="tkEta">—</b></div>' +
+          '<div class="live-box"><small>الوصول المتوقع</small><b id="tkEta">—</b></div>' +
           '<div class="live-box"><small>الأجرة</small><b id="tkFare">—</b></div>' +
         '</div>' +
         '<div class="card" id="tkDrvCard"><h2>السائق</h2><div id="tkDrv"><div class="empty">لسه مفيش سائق قبل المشوار.</div></div></div>' +
@@ -185,17 +186,28 @@
       var pos = r.driver_lat && r.driver_lng ? { lat: r.driver_lat, lng: r.driver_lng } : null;
       var target = r.status === 'started' ? { lat: r.dropoff_lat, lng: r.dropoff_lng } : { lat: r.pickup_lat, lng: r.pickup_lng };
       var dist = body.querySelector('#tkDist'), eta = body.querySelector('#tkEta');
+      var stale = body.querySelector('#tkStale');
       if (pos) {
         var m = M.haversine(pos, target);
+        /* الوقت المتوقع: تقدير بسرعة 25 كم/س + الساعة اللي هيوصل فيها فعليًا */
+        var mins = Math.max(1, Math.round((m / 1000 / 25) * 60));
         if (dist) dist.textContent = M.kmText(m) + ' كم';
-        if (eta) eta.textContent = M.minText((m / 1000 / 25) * 3600) + ' دقيقة';
+        if (eta) eta.textContent = M.clock(Date.now() + mins * 60000) + ' · ' + M.minText(mins * 60) + ' دقيقة';
         if (tk.map) {
           if (!tk.car) tk.car = L.marker([pos.lat, pos.lng], { icon: M.carIcon(), zIndexOffset: 600 }).addTo(tk.map);
           else tk.car.setLatLng([pos.lat, pos.lng]);
         }
+        /* آخر مرة موقع السائق اتغيّر فعليًا */
+        var key = pos.lat.toFixed(4) + ',' + pos.lng.toFixed(4);
+        if (key !== tk.posKey) { tk.posKey = key; tk.posAt = Date.now(); }
+        if (stale && tk.posAt && Date.now() - tk.posAt > 90000) {
+          stale.style.display = '';
+          stale.textContent = 'موقع السائق مش بيتحدّث من ' + fmtAgo(Date.now() - tk.posAt) + ' — يمكن النت عنده ضعيف، والساعة اللي فوق تقدير.';
+        } else if (stale) { stale.style.display = 'none'; }
       } else {
         if (dist) dist.textContent = '—';
         if (eta) eta.textContent = '—';
+        if (stale) stale.style.display = 'none';
       }
       var fare = body.querySelector('#tkFare');
       if (fare) fare.textContent = r.fare && r.fare.total ? money(r.fare.total) + ' ' + M.CURRENCY : '—';
