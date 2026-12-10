@@ -37,8 +37,8 @@
   var CFG = window.MSW_CONFIG || {};
   var SUPPORT = {
     phone: CFG.SUPPORT_PHONE || '+201110123046',
-    display: CFG.SUPPORT_DISPLAY || '+20 110 123 046',
-    local: CFG.SUPPORT_DISPLAY_LOCAL || '0110 123 046',
+    display: CFG.SUPPORT_DISPLAY || '+20 111 012 3046',
+    local: CFG.SUPPORT_DISPLAY_LOCAL || '011 1012 3046',
     name: CFG.SUPPORT_NAME || 'محمد ماجد',
     email: CFG.SUPPORT_EMAIL || 'zekom4167@gmail.com'
   };

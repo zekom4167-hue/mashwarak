@@ -6,8 +6,8 @@ window.MSW_CONFIG = {
   DEMO_LOCK: false,
   /* رقم الدعم الظاهر للركاب والسائقين — بيتغيّر من هنا وبس */
   SUPPORT_PHONE: '+201110123046',
-  SUPPORT_DISPLAY: '+20 110 123 046',
-  SUPPORT_DISPLAY_LOCAL: '0110 123 046',
+  SUPPORT_DISPLAY: '+20 111 012 3046',
+  SUPPORT_DISPLAY_LOCAL: '011 1012 3046',
   SUPPORT_NAME: 'محمد ماجد',
   SUPPORT_EMAIL: 'zekom4167@gmail.com',
   SUPABASE_URL: 'https://jngbvbvdeldvrezjdkht.supabase.co',
