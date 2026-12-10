@@ -61,12 +61,18 @@ async function pickResult(page, idx) {
     await sleep(3500);
     await rider.waitForFunction(() => { const b = document.querySelector('#reqBtn'); return !!b && !b.disabled; }, { timeout: 30000 });
     await rider.evaluate(() => document.querySelector('#reqBtn').click());
-    /* استنى الكارت يظهر عند السائق */
+    /* استنى لحد ما طلب الراكب ده بالتحديد يوصل للسائق */
+    const myId = await rider.evaluate(() => (window.MSW.state().ride || {}).remoteId);
     let ok = false;
-    for (let i = 0; i < 12 && !ok; i++) {
+    for (let i = 0; i < 14 && !ok; i++) {
       await sleep(2500);
-      ok = await driver.evaluate(() => !!document.querySelector('.req') && !document.querySelector('#acceptBtn').disabled);
+      ok = await driver.evaluate((id) => {
+        const s = window.MSW.state();
+        const first = (s.openRides || [])[0];
+        return !!first && first.id === id && !!document.getElementById('riderScore');
+      }, myId);
     }
+    await sleep(1500);
     const dbg = await rider.evaluate(() => { const r = window.MSW.state().ride || {}; return { status: r.status, remoteId: r.remoteId || null, code: r.code || null }; });
     const dbgD = await driver.evaluate(() => { const s = window.MSW.state(); return { open: (s.openRides || []).map(function (x) { return x.code; }), online: s.driver.online, ride: s.ride ? s.ride.status : null }; });
     console.log('RIDER: ' + JSON.stringify(dbg) + '\nDRIVER: ' + JSON.stringify(dbgD));

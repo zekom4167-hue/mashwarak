@@ -822,9 +822,14 @@
         if (st9.ride) {
           st9.ride.riderRating = n9;
           M.save();
-          if (st9.ride.remoteId && M.remote && M.remote.enabled()) M.remote.rateRider(st9.ride.remoteId, n9);
           M.render(true);
-          M.toast('تم تقييم الراكب');
+          if (st9.ride.remoteId && M.remote && M.remote.enabled()) {
+            M.remote.rateRider(st9.ride.remoteId, n9).then(function (ok) {
+              M.toast(ok ? 'تم تقييم الراكب' : 'التقييم ماتحفظش على السيرفر — جرّب تاني');
+            });
+          } else {
+            M.toast('التقييم اتحفظ على الجهاز بس — مفيش اتصال');
+          }
         }
         return;
       }

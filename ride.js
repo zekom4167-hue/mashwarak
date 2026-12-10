@@ -662,9 +662,14 @@
         if (s4.ride) {
           s4.ride.rating = n4;
           M.save();
-          if (s4.ride.remoteId && M.remote && M.remote.enabled()) M.remote.rateDriver(s4.ride.remoteId, n4);
           M.render(true);
-          M.toast('شكرًا لتقييمك');
+          if (s4.ride.remoteId && M.remote && M.remote.enabled()) {
+            M.remote.rateDriver(s4.ride.remoteId, n4).then(function (ok) {
+              M.toast(ok ? 'شكرًا لتقييمك' : 'التقييم ماتحفظش على السيرفر — جرّب تاني');
+            });
+          } else {
+            M.toast('التقييم اتحفظ على الجهاز بس — مفيش اتصال');
+          }
         }
         return;
       }

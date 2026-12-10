@@ -237,12 +237,21 @@
 
   /* تقييم الراكب للسائق */
   function rateDriver(remoteId, stars) {
-    return patchRide(remoteId, { rating: Math.max(1, Math.min(5, Number(stars) || 0)) });
+    return rateSide(remoteId, stars, 'rider');
+  }
+
+  /* التقييم بيتسجل من السيرفر: الراكب يقيّم السائق والسائق يقيّم الراكب، والصلاحية متأكد منها جوه الدالة */
+  function rateSide(remoteId, stars, side) {
+    if (!enabled || !remoteId) return Promise.resolve(false);
+    var n = Math.max(1, Math.min(5, Number(stars) || 0));
+    return client.rpc('rate_ride', { p_ride: remoteId, p_stars: n, p_side: side })
+      .then(function (res) { return !res.error && !!(res.data && res.data.ok); })
+      .catch(function () { return false; });
   }
 
   /* تقييم السائق للراكب */
   function rateRider(remoteId, stars) {
-    return patchRide(remoteId, { rider_rating: Math.max(1, Math.min(5, Number(stars) || 0)) });
+    return rateSide(remoteId, stars, 'driver');
   }
 
   /* إلغاء المشوار على السيرفر — من غير كده الطلب يفضل ظاهر للسواقين */
