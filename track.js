@@ -62,6 +62,9 @@
     var out = ['مشوارك — محتاج مساعدة', 'أنا في مشوار ومحتاج حد يتابعني.'];
     if (ride) {
       out.push('من: ' + ride.pickup.label + ' إلى: ' + ride.dropoff.label);
+      /* المحطات جزء من المسار — رسالة الطوارئ لازم توصف الطريق اللي ماشي فعلًا */
+      var stopsTxt = (ride.stops || []).filter(Boolean).map(function (sp, i) { return (i + 1) + '. ' + (sp.label || ''); }).join(' · ');
+      if (stopsTxt) out.push('محطات في الطريق: ' + stopsTxt);
       if (ride.driver && ride.driver.name && ride.driver.name !== 'سائق مشوارك') {
         out.push('السائق: ' + ride.driver.name +
           (ride.driver.car ? ' — ' + ride.driver.car : '') +
