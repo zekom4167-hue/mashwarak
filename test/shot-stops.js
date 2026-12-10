@@ -53,7 +53,10 @@ async function pick(page, which, text) {
       return { stops: (d.stops || []).map((s) => s.label), km: d.distanceM };
     });
     console.log('DRAFT: ' + JSON.stringify(draft));
-    await rider.waitForFunction(() => !!document.querySelector('#reqBtn'), { timeout: 30000 });
+    /* الدفع كاش: الأجرة بعد المحطة أكبر من رصيد المحفظة التجريبي */
+    await rider.evaluate(() => { const b = document.querySelector('[data-pay="cash"]'); if (b) b.click(); });
+    await sleep(1200);
+    await rider.waitForFunction(() => { const b = document.querySelector('#reqBtn'); return !!b && !b.disabled; }, { timeout: 30000 });
     await rider.evaluate(() => document.querySelector('#reqBtn').click());
     await sleep(5000);
     await driver.waitForSelector('#acceptBtn', { timeout: 30000 });

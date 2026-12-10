@@ -60,7 +60,7 @@ async function pick(page, which, text) {
     await sleep(2000);
     await pick(rider, 'pickup', 'التحرير');
     await pick(rider, 'dropoff', 'مدينة نصر');
-    await rider.waitForFunction(() => !!document.querySelector('#reqBtn'), { timeout: 30000 });
+    await rider.waitForFunction(() => { const b = document.querySelector('#reqBtn'); return !!b && !b.disabled; }, { timeout: 30000 });
     await sleep(800);
     const quote = await rider.evaluate(() => (document.querySelector('#reqBtn') || {}).textContent);
     check('rider got a fare quote', !!quote, String(quote).slice(0, 40));
