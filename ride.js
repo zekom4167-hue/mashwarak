@@ -1000,5 +1000,6 @@
     return node;
   }
 
+  M.rideSetPoint = setPoint;
   M.views.ride = viewRide;
 })();

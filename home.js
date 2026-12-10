@@ -270,6 +270,8 @@
         if (stL.ride && (stL.ride.status === 'finished' || stL.ride.status === 'canceled')) stL.ride = null;
         M.save(true);
         M.go('ride');
+        /* من غير كده الأجرة تفضل صفر والزرار يرفض الطلب من غير ما يقول السبب */
+        if (M.rideSetPoint) M.rideSetPoint('dropoff', last.dropoff);
         return;
       }
       var fav = e.target.closest('[data-fav]');
@@ -283,6 +285,7 @@
         if (stF.ride && (stF.ride.status === 'finished' || stF.ride.status === 'canceled')) stF.ride = null;
         M.save(true);
         M.go('ride');
+        if (M.rideSetPoint) M.rideSetPoint('dropoff', last.dropoff);
         return;
       }
       var unf = e.target.closest('[data-unfav]');
