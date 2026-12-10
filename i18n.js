@@ -3,6 +3,17 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"مصاريف إضافية": "Extra charges",
+"مصاريف إضافية — كوبري": "Extra charges — Toll",
+"مصاريف إضافية — انتظار": "Extra charges — Waiting",
+"مصاريف إضافية — مصاريف تانية": "Extra charges — Other",
+"مصاريف إضافية (كوبري/انتظار)": "Extra charges (toll/waiting)",
+"كوبري": "Toll",
+"انتظار": "Waiting",
+"مصاريف تانية": "Other charges",
+"حفظ المصاريف": "Save charges",
+"الكوبري والانتظار بس، وبتتضاف لأجرة الراكب وبيشوفها قبل ما يدفع. الحد الأقصى 100 جنيه.": "Toll and waiting only. They are added to the rider's fare and shown before paying. Cap is EGP 100.",
+"الحد الأقصى للمصاريف الإضافية 100 جنيه": "Extra charges are capped at EGP 100",
 "+ إضافة محطة في الطريق": "+ Add a stop on the way",
 "1 = بدون زيادة، 1.3 = زيادة 30%": "1 = no increase, 1.3 = 30% more",
 "200 جنيه": "EGP 200",

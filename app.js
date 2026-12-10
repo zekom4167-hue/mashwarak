@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.4';
+  var VERSION = '2.9.5';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -63,6 +63,19 @@
     });
   }
   function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+
+  /* مصاريف إضافية من السائق (كوبري/انتظار) — بتتضاف على الأجرة الأساسية */
+  var EXTRA_LABEL = { toll: 'كوبري', wait: 'انتظار', other: 'مصاريف تانية' };
+  var EXTRA_CAP = 100;
+  function fareExtras(fare) {
+    return ((fare && fare.extras) || []).filter(function (x) { return x && Number(x.amount) > 0; });
+  }
+  function extrasTotal(fare) {
+    return Math.round(fareExtras(fare).reduce(function (a, x) { return a + Number(x.amount || 0); }, 0));
+  }
+  function fareFinal(fare) {
+    return Math.round((Number(fare && fare.total) || 0) + extrasTotal(fare));
+  }
   function num(n, d) {
     var v = Number(n) || 0;
     return (Math.round(v * 10) / 10).toFixed(d == null ? 1 : d).replace(/\.0$/, '');
@@ -519,6 +532,7 @@
     trText: trText,
     VERSION: VERSION, FARE_DEFAULTS: FARE_DEFAULTS, CURRENCY: CURRENCY, CAIRO: CAIRO, PLACES: PLACES,
     CLASSES: CLASSES, COUPONS: COUPONS, quote: quote, findCoupon: findCoupon, invoiceNo: invoiceNo,
+    fareExtras: fareExtras, extrasTotal: extrasTotal, fareFinal: fareFinal, EXTRA_LABEL: EXTRA_LABEL, EXTRA_CAP: EXTRA_CAP,
     classOf: classOf,
     views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
     clock: clock, dayText: dayText, todayISO: todayISO, toast: toast, connBadge: connBadge,

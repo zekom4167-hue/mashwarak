@@ -37,10 +37,13 @@
     if (q.classMult !== 1) rows += row('فئة ' + esc(q.classLabel) + ' ×' + esc(q.classMult), '+ ' + money(q.subtotal - (q.base + q.kmCost + q.minCost)) + ' ' + esc(M.CURRENCY));
     if (q.surge !== 1) rows += row('وقت الذروة ×' + esc(q.surge), 'مطبّق');
     if (q.discount) rows += row('خصم كوبون ' + esc(q.coupon || ''), '− ' + money(q.discount) + ' ' + esc(M.CURRENCY), 'disc');
+    M.fareExtras(q).forEach(function (x) {
+      rows += row('مصاريف إضافية — ' + esc(M.EXTRA_LABEL[x.k] || M.EXTRA_LABEL.other), money(x.amount) + ' ' + esc(M.CURRENCY), 'add');
+    });
     var modal = M.el('<div class="modal"><div class="box">' +
       '<h2>تفاصيل الأجرة</h2>' +
       '<div class="fsheet">' + rows +
-        '<div class="frow tot"><span>الإجمالي</span><b>' + money(q.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div class="frow tot"><span>الإجمالي</span><b>' + money(M.fareFinal(q)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '</div>' +
       '<p class="src" style="margin-top:10px">' + (draft.source === 'osrm'
         ? 'المسافة والوقت محسوبين على الطريق الفعلي من خدمة المسارات (OSRM).'
@@ -181,7 +184,7 @@
           '<div class="radar-txt"><b>بندور على أقرب سائق ليك</b>' +
           '<small id="nearbyTxt">بنتأكد من السائقين المتاحين على الشبكة…</small></div>' +
         '</div>' +
-        '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="lines"><div><span>فئة</span><b>' + esc(ride.fare.classLabel) + '</b></div>' +
         '<div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
         '<div><span>الوقت المتوقع</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
@@ -196,10 +199,11 @@
       return html +
         '<div class="status-card" style="border-color:#2f5a4e"><div class="okmark">✓</div>' +
         '<div><b>وصلت بالسلامة</b><small>' + esc(ride.dropoff.label) + ' · ' + esc(M.clock(ride.finishedAt || Date.now())) + '</small></div></div>' +
-        '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة النهائية</span><b>' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة النهائية</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
         '<div class="lines"><div><span>المسافة</span><b>' + esc(M.kmText(ride.distanceM)) + ' كم</b></div>' +
         '<div><span>الوقت</span><b>' + esc(M.minText(ride.durationS)) + ' دقيقة</b></div>' +
         '<div><span>طريقة الدفع</span><b>' + (ride.paid === 'wallet' ? 'المحفظة' : 'كاش') + '</b></div>' +
+        (M.fareExtras(ride.fare).length ? '<div style="color:#ffd166"><span>مصاريف إضافية</span><b>' + money(M.extrasTotal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' : '') +
         '<div><span>رقم الفاتورة</span><b dir="ltr">' + esc(ride.invoice || '—') + '</b></div></div></div>' +
         (r === 5 ? '<div class="btn-row" style="margin-top:10px"><button class="btn soft" id="favBtn">' +
           ((M.state().favDrivers || []).some(function (f) { return f.name === ride.driver.name && f.plate === ride.driver.plate; }) ? '✓ في السائقين المفضلين' : 'أضف للسائقين المفضلين ★') +
@@ -241,7 +245,7 @@
       '<div class="live-row">' +
         '<div class="live-box"><small>المسافة الباقية</small><b id="liveDist">—</b></div>' +
         '<div class="live-box"><small>الوقت المتوقع</small><b id="liveEta">—</b></div>' +
-        '<div class="live-box"><small>الأجرة</small><b>' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div class="live-box"><small>الأجرة</small><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '</div>' +
       '<div class="icon-actions">' +
         '<button class="ia" id="shareBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></svg>شارك الرحلة</button>' +
@@ -250,10 +254,11 @@
       '<div class="card" style="margin-top:10px"><h2>' + (ride.status === 'started' ? 'المشوار شغّال' : 'السائق في الطريق') + '</h2>' +
       (ride.status === 'started' ? '<div class="pbar"><i id="pbarFill"></i></div>' : '') +
       '<ul class="steps">' + stepsHtml + '</ul></div>' +
-      '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+      '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة المتوقعة</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '<button class="linkbtn" id="fareDetailsTrip" style="margin-top:6px">تفاصيل الأجرة</button>' +
       '<div class="lines"><div><span>من</span><b>' + esc(ride.pickup.label) + '</b></div><div><span>إلى</span><b>' + esc(ride.dropoff.label) + '</b></div>' +
-      (ride.fare.discount ? '<div style="color:var(--accent)"><span>خصم كوبون</span><b style="color:var(--accent)">- ' + money(ride.fare.discount) + '</b></div>' : '') + '</div></div>' +
+      (ride.fare.discount ? '<div style="color:var(--accent)"><span>خصم كوبون</span><b style="color:var(--accent)">- ' + money(ride.fare.discount) + '</b></div>' : '') +
+      (M.fareExtras(ride.fare).length ? '<div style="color:#ffd166"><span>مصاريف إضافية</span><b>' + money(M.extrasTotal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' : '') + '</div></div>' +
       '<button class="linkbtn" id="reportBtn" style="margin-top:10px">بلّغ عن مشكلة</button>' +
       '<button class="btn danger" id="cancelBtn" style="margin-top:10px">إلغاء المشوار</button>';
   }

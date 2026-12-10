@@ -372,6 +372,10 @@
     });
   }
 
+  function setRideExtras(remoteId, list) {
+    return rpcGuard('set_ride_extras', { p_ride: remoteId, p_extras: list || [] }, null);
+  }
+
   function driverCancelRide(remoteId, reason) {
     return rpcGuard('driver_cancel_ride', { p_ride: remoteId, p_reason: reason || null }, null);
   }
@@ -401,6 +405,7 @@
     arriveRide: arriveRide,
     startRide: startRide,
     driverCancelRide: driverCancelRide,
+    setRideExtras: setRideExtras,
     pingLocation: pingLocation,
     cancelRide: cancelRide,
     getRide: getRide,

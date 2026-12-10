@@ -71,6 +71,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     receipt: 'Trip receipt',
     base: 'Base fare', dist: 'Distance', time: 'Time', surge: 'Peak time', cls: 'Car class',
     tip: 'Tip', disc: 'Discount', pay: 'Payment method', cash: 'Cash', wallet: 'Wallet',
+    extra: 'Extra charges', toll: 'Toll', wait: 'Waiting',
     total: 'Total', driver: 'Driver', car: 'Car', plate: 'Plate', rate: 'Your rating',
     print: 'Print or save PDF', share: 'Share receipt', copied: 'Link copied',
     foot: 'Mohamed Maged, owner &amp; developer', saved: 'Mashwarak — receipt saved on this device',
@@ -83,6 +84,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     receipt: 'إيصال مشوار',
     base: 'الأجرة الأساسية', dist: 'المسافة', time: 'الوقت', surge: 'وقت الذروة', cls: 'فئة العربية',
     tip: 'بقشيش', disc: 'خصم', pay: 'طريقة الدفع', cash: 'كاش', wallet: 'المحفظة',
+    extra: 'مصاريف إضافية', toll: 'كوبري', wait: 'انتظار',
     total: 'الإجمالي', driver: 'السائق', car: 'العربية', plate: 'اللوحة', rate: 'تقييمك',
     print: 'اطبع أو احفظ PDF', share: 'شير الإيصال', copied: 'اللينك اتنسخ',
     foot: 'محمد ماجد، مالك ومطوّر', saved: 'مشوارك — إيصال محفوظ على الجهاز',
@@ -119,6 +121,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   if (f.mult && Number(f.mult) !== 1) lines += '<div class="row"><span>' + T.cls + '</span><b>×' + esc(f.mult) + '</b></div>';
   if (trip.tip) lines += '<div class="row"><span>' + T.tip + '</span><b>' + money(trip.tip) + ' ' + T.cur + '</b></div>';
   if (trip.discount) lines += '<div class="row"><span>' + T.disc + '</span><b>-' + money(trip.discount) + ' ' + T.cur + '</b></div>';
+  var exList = ((f.extras) || []).filter(function (x) { return x && Number(x.amount) > 0; });
+  var exTotal = exList.reduce(function (a, x) { return a + Number(x.amount || 0); }, 0);
+  exList.forEach(function (x) {
+    var lbl = x.k === 'toll' ? T.toll : (x.k === 'wait' ? T.wait : T.extra);
+    lines += '<div class="row"><span>' + T.extra + ' — ' + lbl + '</span><b>' + money(x.amount) + ' ' + T.cur + '</b></div>';
+  });
+  var grand = Math.round((Number(f.total) || 0) + exTotal);
 
   var d = trip.driver || {};
   var code = trip.invoice || trip.code || ('MW-' + String(trip.id || '').slice(-6).toUpperCase());
@@ -135,7 +144,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
       '<div class="row"><span>' + T.time + '</span><b>' + mins(trip.durationS) + ' ' + T.min + '</b></div>' +
       '<div class="row"><span>' + T.pay + '</span><b>' + (trip.paid === 'wallet' ? T.wallet : T.cash) + '</b></div>' +
       lines +
-      '<div class="total"><span>' + T.total + '</span><b>' + money(f.total) + ' ' + T.cur + '</b></div>' +
+      '<div class="total"><span>' + T.total + '</span><b>' + money(grand) + ' ' + T.cur + '</b></div>' +
     '</div>' +
     '<div class="card">' +
       '<div class="row"><span>' + T.driver + '</span><b>' + esc(d.name || '—') + '</b></div>' +
@@ -152,7 +161,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
 
   document.getElementById('shareBtn').addEventListener('click', function () {
     var url = location.origin + location.pathname + '?id=' + encodeURIComponent(id) + (EN ? '&lang=en' : '');
-    var text = (EN ? 'Mashwarak trip ' : 'مشوار مشوارك ') + code + ' — ' + money(f.total) + ' ' + T.cur;
+    var text = (EN ? 'Mashwarak trip ' : 'مشوار مشوارك ') + code + ' — ' + money(grand) + ' ' + T.cur;
     if (navigator.share) {
       navigator.share({ title: EN ? 'Mashwarak receipt' : 'إيصال مشوارك', text: text, url: url }).catch(function () {});
       return;

@@ -161,7 +161,7 @@
     if (ride && ride.status === 'finished') {
       return html +
         '<div class="status-card" style="border-color:#2f5a4e"><div class="okmark">✓</div>' +
-        '<div><b>خلصت المشوار</b><small>' + esc(ride.dropoff.label) + ' · ' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + ' · ' + (ride.paid === 'wallet' ? 'دفع محفظة' : 'كاش') + '</small></div></div>' +
+        '<div><b>خلصت المشوار</b><small>' + esc(ride.dropoff.label) + ' · ' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + ' · ' + (ride.paid === 'wallet' ? 'دفع محفظة' : 'كاش') + '</small></div></div>' +
         '<div class="card" style="margin-top:10px"><h2 style="text-align:center;font-size:13px">قيّم الراكب</h2>' +
         '<div class="stars" id="rateRider">' + [1, 2, 3, 4, 5].map(function (n) {
           return '<button data-rstar="' + n + '" class="' + (ride.riderRating && n <= ride.riderRating ? 'on' : '') + '">★</button>';
@@ -189,7 +189,11 @@
           '</div>' +
           '<div class="lines" style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da">' +
             '<span>' + esc(M.kmText(ride.distanceM)) + ' كم · ' + esc(M.minText(ride.durationS)) + ' دقيقة</span>' +
-            '<b style="color:var(--accent)">' + money(ride.fare.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+            '<b style="color:var(--accent)">' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+          (M.fareExtras(ride.fare).length
+            ? '<div class="lines" style="display:flex;justify-content:space-between;font-size:11px;color:#ffd166;margin-top:4px">' +
+                '<span>مصاريف إضافية</span><b>+ ' + money(M.extrasTotal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>'
+            : '') +
         '</div>' +
         '<div class="nav-card" id="navCard">' +
           '<div class="nav-ic" id="navIc">↑</div>' +
@@ -204,6 +208,7 @@
           : '') +
         '<a class="btn ghost sm" id="gmapBtn" href="#" target="_blank" rel="noopener" style="margin-top:8px">افتح في خرائط جوجل</a>' +
         '<button class="linkbtn" id="reportBtn" style="margin-top:8px">بلّغ عن مشكلة</button>' +
+        (ride.status === 'started' ? '<button class="linkbtn" id="extrasBtn" style="margin-top:8px">مصاريف إضافية (كوبري/انتظار)</button>' : '') +
         btn +
         '<button class="linkbtn" id="driverCancelBtn" style="margin-top:10px;color:#ff8f8f">مش قادر أكمل المشوار</button>';
     }
@@ -262,6 +267,48 @@
         : (ride && ride.status === 'searching'
           ? 'فيه طلب راكب مستني دلوقتي — فعّل «متاح» عشان يظهرلك.'
           : 'فعّل «متاح» الأول، وبعدها طلبات الركاب هتظهر لك.')) + '</p>';
+  }
+
+  /* ---------- مصاريف إضافية من السائق: كوبري/انتظار ---------- */
+  function openExtrasSheet(ride) {
+    if (!ride || ride.status !== 'started') return;
+    var cur = {};
+    M.fareExtras(ride.fare).forEach(function (x) { cur[x.k] = Number(x.amount) || 0; });
+    function inp(k, label) {
+      return '<label class="xrow"><span>' + label + '</span>' +
+        '<input type="number" min="0" max="' + M.EXTRA_CAP + '" step="1" inputmode="numeric" id="x-' + k + '" value="' + (cur[k] || '') + '" placeholder="0"></label>';
+    }
+    var modal = M.el('<div class="modal"><div class="box">' +
+      '<h2>مصاريف إضافية</h2>' +
+      '<p class="src" style="margin-top:0">الكوبري والانتظار بس، وبتتضاف لأجرة الراكب وبيشوفها قبل ما يدفع. الحد الأقصى ' + M.EXTRA_CAP + ' ' + M.CURRENCY + '.</p>' +
+      '<div class="xform">' + inp('toll', 'كوبري') + inp('wait', 'انتظار') + '</div>' +
+      '<div class="btn-row" style="margin-top:12px"><button class="btn ghost" id="xCancel">إلغاء</button>' +
+      '<button class="btn" id="xSave">حفظ المصاريف</button></div>' +
+      '</div></div>');
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('#xCancel')) { modal.remove(); return; }
+      if (!e.target.closest('#xSave')) return;
+      var toll = Math.max(0, Math.round(Number((document.getElementById('x-toll') || {}).value) || 0));
+      var wait = Math.max(0, Math.round(Number((document.getElementById('x-wait') || {}).value) || 0));
+      if (toll + wait > M.EXTRA_CAP) { M.toast('الحد الأقصى للمصاريف الإضافية ' + M.EXTRA_CAP + ' ' + M.CURRENCY); return; }
+      var st = M.state();
+      if (!st.ride || st.ride.id !== ride.id || st.ride.status !== 'started') { modal.remove(); return; }
+      var list = [];
+      if (toll > 0) list.push({ k: 'toll', amount: toll });
+      if (wait > 0) list.push({ k: 'wait', amount: wait });
+      var fare = Object.assign({}, st.ride.fare, { extras: list });
+      st.ride.fare = fare;
+      M.save();
+      modal.remove();
+      M.render(true);
+      if (st.ride.remoteId && M.remote && M.remote.enabled()) {
+        M.remote.setRideExtras(st.ride.remoteId, list).then(function (res) {
+          if (!res || !res.ok) M.toast('المصاريف على الجهاز بس — السيرفر رفض: ' + ((res && res.reason) || 'خطأ'));
+        });
+      }
+      M.toast(list.length ? 'مصاريف إضافية ' + money(M.extrasTotal(fare)) + ' ' + M.CURRENCY + ' — الراكب شايفها' : 'المصاريف الإضافية اتشالت');
+    });
+    document.getElementById('app').appendChild(modal);
   }
 
   /* ---------- المحطات: الهدف الجاي في المشوار ---------- */
@@ -384,11 +431,12 @@
     ride.finishedAt = Date.now();
     ride.invoice = ride.invoice || M.invoiceNo(ride.finishedAt);
     ride.paid = ride.payMethod;
+    var finalFare = M.fareFinal(ride.fare);
     if (ride.payMethod === 'wallet') {
-      st.wallet.balance = Math.max(0, st.wallet.balance - ride.fare.total);
-      st.wallet.txs.unshift({ at: ride.finishedAt, amount: -ride.fare.total, note: 'مشوار إلى ' + ride.dropoff.label });
+      st.wallet.balance = Math.max(0, st.wallet.balance - finalFare);
+      st.wallet.txs.unshift({ at: ride.finishedAt, amount: -finalFare, note: 'مشوار إلى ' + ride.dropoff.label });
     }
-    st.driver.today.total += ride.fare.total;
+    st.driver.today.total += finalFare;
     st.driver.today.trips += 1;
     st.history.push(JSON.parse(JSON.stringify(ride)));
     st.ride = ride;
@@ -709,6 +757,10 @@
         var st8 = M.state();
         st8.ride = null;
         M.save(); M.render(true); return;
+      }
+      if (e.target.closest('#extrasBtn')) {
+        openExtrasSheet(M.state().ride);
+        return;
       }
       var rs = e.target.closest('[data-rstar]');
       if (rs) {
