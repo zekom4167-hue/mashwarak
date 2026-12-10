@@ -377,6 +377,7 @@
         s.driver.breakUntil = 0;
         if (!s.ride) {
           s.driver.online = true;
+          if (M.DEMO_LOCK) { M.toast('الاتصال بالسيرفر مقفول مؤقتًا للتأمين — مفيش بيانات سائقين بتتسجل دلوقتي'); return; }
           if (M.remote && M.remote.enabled()) M.remote.setDriver({ online: true, name: s.driver.name, car: s.driver.car, plate: s.driver.plate, pos: s.driver.pos });
         }
         M.save(true);

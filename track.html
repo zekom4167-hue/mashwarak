@@ -73,6 +73,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
 
   host.innerHTML = head + '<div class="card"><div class="empty">' + T.loading + '</div></div>';
 
+  if (cfg.DEMO_LOCK) {
+    host.innerHTML = head + '<div class="card"><div class="empty">' +
+      (EN ? 'Trip links are paused while we lock down data access. They will come back with expiring links.'
+          : 'لينكات متابعة المشوار مقفولة مؤقتًا لحد ما نأمّن الوصول للبيانات. هترجع بلينكات بتنتهي لوحدها.') +
+      '</div></div>';
+    return;
+  }
   if (!id) {
     host.innerHTML = head + '<div class="card"><div class="empty">' + T.none + '</div></div>';
     return;

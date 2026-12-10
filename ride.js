@@ -726,6 +726,10 @@
     }
     function requestRide() {
       var st = M.state(), dr = st.draft;
+      if (M.DEMO_LOCK) {
+        M.toast('النسخة التجريبية مقفولة مؤقتًا للتأمين — مفيش طلبات حقيقية بتتسجل دلوقتي');
+        return;
+      }
       if (window.__msCreating) { M.toast('الطلب بيتبعت… استنى لحظة'); return; }
       if (st.ride && (st.ride.status === 'searching' || st.ride.status === 'accepted' || st.ride.status === 'arrived' || st.ride.status === 'started')) {
         M.toast('عندك مشوار شغّال بالفعل');
@@ -839,6 +843,10 @@
     function shareRide() {
       var st = M.state(), r = st.ride;
       if (!r) return;
+      if (M.DEMO_LOCK) {
+        M.toast('مشاركة المشوار مقفولة لحد ما تأمين البيانات يخلص — قريب جدًا');
+        return;
+      }
       var link = M.shareLink(r);
       var em = st.emergency || {};
       var ph = M.normPhone(em.phone || '');

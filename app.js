@@ -5,7 +5,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.7.1';
+  var VERSION = '2.7.2';
+  var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -509,7 +510,7 @@
     views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
     clock: clock, dayText: dayText, todayISO: todayISO, toast: toast, connBadge: connBadge,
     canInstall: canInstall, installApp: installApp, isStandalone: isStandalone, applyUI: applyUI,
-    rideNotice: rideNotice, WHATS_NEW: WHATS_NEW, cleanup: cleanup, rememberRecurring: rememberRecurring,
+    DEMO_LOCK: DEMO_LOCK, rideNotice: rideNotice, WHATS_NEW: WHATS_NEW, cleanup: cleanup, rememberRecurring: rememberRecurring,
     bumpRideCount: bumpRideCount, usage: function () { return state.usage || { opens: 0, days: {} }; },
     state: function () { return state; },
     setState: function (s) { state = s; },
