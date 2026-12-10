@@ -61,19 +61,22 @@
       function isOnline(d) { return !!d.online && d.updated_at && new Date(d.updated_at).getTime() > fresh; }
       var online = snap.drivers.filter(isOnline);
       var searching = snap.rides.filter(function (r) { return r.status === 'searching'; });
+      var stepBacks = snap.rides.filter(function (r) { return !!r.driver_cancel_reason; });
 
       var html = '<div class="ops-grid">' +
         stat('طلبات شغّالة دلوقتي', String(live.length), searching.length ? searching.length + ' بيدوّر على سائق' : 'مفيش طلب مستني', live.length ? 'hot' : '') +
         stat('سائقين متاحين', String(online.length), 'من ' + snap.drivers.length + ' سائق مسجّل') +
         stat('مشاوير مكتملة (24 ساعة)', String(done.length), 'إجمالي ' + money(gross) + ' ' + M.CURRENCY) +
         stat('عمولة مشوارك 15%', money(commission) + ' ' + M.CURRENCY, 'صافي السائقين ' + money(gross - commission) + ' ' + M.CURRENCY, 'money') +
+        stat('اعتذارات السائقين (24 ساعة)', String(stepBacks.length), stepBacks.length ? 'آخر سبب: ' + (stepBacks[0].driver_cancel_reason || '—') : 'مفيش اعتذارات', stepBacks.length ? 'warn' : '') +
         '</div>';
 
       html += '<div class="card"><h2>الطلبات الحالية</h2>' +
         (live.length ? '<div class="ops-list">' + live.map(function (r) {
           return '<div class="ops-row"><span class="pill ' + (r.status === 'searching' ? 'warn' : 'live') + '">' + esc(ST[r.status] || r.status) + '</span>' +
             '<div class="grow"><b>' + esc(r.pickup_label) + ' ← ' + esc(r.dropoff_label) + '</b>' +
-            '<small>' + (r.driver_name ? esc(r.driver_name) : 'من غير سائق') + ' · ' + money((r.fare && r.fare.total) || 0) + ' ' + M.CURRENCY + '</small></div></div>';
+            '<small>' + (r.driver_name ? esc(r.driver_name) : 'من غير سائق') + ' · ' + money((r.fare && r.fare.total) || 0) + ' ' + M.CURRENCY +
+            (r.driver_cancel_reason ? ' · سائق اعتذر: ' + esc(r.driver_cancel_reason) : '') + '</small></div></div>';
         }).join('') + '</div>' : '<div class="empty">مفيش طلبات شغّالة دلوقتي.</div>') +
         '</div>';
 
@@ -133,6 +136,18 @@
             }).join('') + '</div>'
           : '<div class="empty">مفيش إلغاءات متسجلة على الجهاز ده.</div>') +
         '<p class="tiny">الأسباب بتتسجل على الجهاز اللي لغى المشوار، مش على السيرفر. أول ما تبقى فيه حسابات هتتجمع في مكان واحد.</p>' +
+        '</div>';
+
+      html += '<div class="card"><h2>اعتذارات السائقين (24 ساعة)</h2>' +
+        (stepBacks.length
+          ? '<div class="ops-list">' + stepBacks.map(function (r) {
+              return '<div class="ops-row"><span class="pill warn">' + esc(r.driver_cancel_reason || 'بدون سبب') + '</span>' +
+                '<div class="grow"><b>' + esc(r.pickup_label) + ' ← ' + esc(r.dropoff_label) + '</b>' +
+                '<small>' + (r.driver_name ? esc(r.driver_name) : 'من غير سائق') + ' · ' +
+                (r.driver_canceled_at ? esc(M.clock(new Date(r.driver_canceled_at).getTime())) : '—') + '</small></div></div>';
+            }).join('') + '</div>'
+          : '<div class="empty">مفيش اعتذارات من سائقين في آخر 24 ساعة.</div>') +
+        '<p class="tiny">السبب بيتسجل على السيرفر مع المشوار نفسه، فأي جهاز بيفتح اللوحة بيشوفه.</p>' +
         '</div>';
 
       html += '<div class="card"><h2>علامة «بيانات كاملة»</h2>' +

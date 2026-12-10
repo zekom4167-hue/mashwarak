@@ -312,7 +312,7 @@
     if (!enabled) return Promise.resolve(null);
     var since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     return Promise.all([
-      client.from('rides').select('id,status,pickup_label,dropoff_label,fare,driver_name,driver_id,created_at,finished_at,updated_at,rating')
+      client.from('rides').select('id,status,pickup_label,dropoff_label,fare,driver_name,driver_id,created_at,finished_at,updated_at,rating,driver_cancel_reason,driver_canceled_at')
         .gte('created_at', since).order('created_at', { ascending: false }).limit(80),
       client.from('drivers').select('id,name,car,plate,online,lat,lng,updated_at').limit(60),
       client.from('rides').select('driver_id,rating,status,fare').eq('status', 'finished').limit(600)
