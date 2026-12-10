@@ -729,10 +729,12 @@
         merged.approachGeo = s3.ride.approachGeo;
         merged.tripGeo = s3.ride.tripGeo;
         var prevStatus = s3.ride.status;
+        var prevDriver = (s3.ride.driver || {}).name;
         s3.ride = merged;
         rememberFinished(merged);
         M.save(true);
-        M.render(true);
+        /* لو اللي وصل موقع السائق بس، الخريطة بتتحدّث من التيكر — مفيش داعي نرندر الشاشة كلها */
+        if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name) M.render(true);
         M.rideNotice(prevStatus, merged.status);
       });
     }

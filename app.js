@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.0.0';
+  var VERSION = '2.1.0';
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
   var FARE_DEFAULTS = {
@@ -236,6 +236,7 @@
   if (!state.driver.breakUntil) state.driver.breakUntil = 0;
   if (!state.driver.classes) state.driver.classes = { normal: true, ac: true, van: true };
   if (!Array.isArray(state.reports)) state.reports = [];
+  if (!state.ui) state.ui = { text: 'md', hc: false };
 
   function save(silent) {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
@@ -483,7 +484,7 @@
     classOf: classOf,
     views: views, el: el, esc: esc, money: money, num: num, kmText: kmText, minText: minText,
     clock: clock, dayText: dayText, todayISO: todayISO, toast: toast, connBadge: connBadge,
-    canInstall: canInstall, installApp: installApp, isStandalone: isStandalone,
+    canInstall: canInstall, installApp: installApp, isStandalone: isStandalone, applyUI: applyUI,
     rideNotice: rideNotice,
     state: function () { return state; },
     setState: function (s) { state = s; },
@@ -583,6 +584,16 @@
     }
   }
 
+  /* ---------- العرض والوصول: حجم النص وتباين أعلى ---------- */
+  function applyUI() {
+    var ui = state.ui || {};
+    try {
+      document.body.classList.toggle('txt-lg', ui.text === 'lg');
+      document.body.classList.toggle('txt-xl', ui.text === 'xl');
+      document.body.classList.toggle('hc', !!ui.hc);
+    } catch (e) {}
+  }
+
   function boot() {
     app = document.getElementById('app');
     var first = false;
@@ -594,6 +605,7 @@
   }
   watchNet();
   registerSW();
+  applyUI();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

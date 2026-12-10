@@ -766,3 +766,13 @@ details.det .lines{margin-top:8px;padding-top:8px}
   max-width:88vw;padding:11px 18px;border-radius:14px;background:#12304a;border:1px solid #2a5d7d;
   color:#eaf1fb;font-size:13px;font-weight:800;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.45);
   animation:slideDown .22s ease both}
+
+/* ---- العرض والوصول ---- */
+body.txt-lg .app{zoom:1.12}
+body.txt-xl .app{zoom:1.26}
+body.hc{
+  --text:#ffffff; --muted:#d3e0ef; --line:#3c5578; --panel:#16233a; --panel-2:#1d2f4a;
+  --accent:#3df0bf; --accent-dark:#0fb98c;
+}
+body.hc .hero,body.hc .card{border-color:#3c5578}
+body.hc .tiny{color:#c9d8e8}

@@ -261,6 +261,25 @@
           '<button class="btn" id="saveEm" style="margin-top:8px">حفظ جهة الاتصال</button>' +
           (em.phone ? '<p class="tiny" style="margin-top:8px">محفوظة: <b>' + esc(em.name || 'جهة الاتصال') + '</b> — <span dir="ltr">' + esc('+' + normPhone(em.phone)) + '</span></p>' : '') +
         '</div>' +
+        '<div class="card"><h2>العرض والوصول</h2>' +
+          '<p class="tiny">كبر الخط لو بتقرأ من بعيد، أو شغّل تباين أعلى لو الشاشة بتتعب عينك في الشمس.</p>' +
+          '<div class="chips" id="txtChips" style="display:flex;gap:7px;margin-top:10px">' +
+            [['md', 'خط عادي'], ['lg', 'خط كبير'], ['xl', 'خط أكبر']].map(function (o) {
+              var on = ((s.ui || {}).text || 'md') === o[0];
+              return '<button class="chip ' + (on ? 'on' : '') + '" data-text="' + o[0] + '">' + o[1] + '</button>';
+            }).join('') +
+          '</div>' +
+          '<button class="sos-line" id="hcToggle" style="margin-top:10px"><span class="ic">◐</span>' +
+            '<span class="name">تباين أعلى — ' + ((s.ui || {}).hc ? 'شغّال' : 'مقفول') + '</span></button>' +
+        '</div>' +
+        '<div class="card"><h2>نسخة احتياطية</h2>' +
+          '<p class="tiny">بياناتك (المشاوير، الأماكن المحفوظة، جهة اتصال الطوارئ، البلاغات) محفوظة على الجهاز ده. نزّل نسخة تحتفظ بيها، أو رجّعها على موبايل تاني.</p>' +
+          '<div class="btn-row" style="margin-top:10px">' +
+            '<button class="btn ghost" id="bkExport">نزّل نسخة</button>' +
+            '<button class="btn" id="bkImport">استرجاع من ملف</button>' +
+          '</div>' +
+          '<input type="file" id="bkFile" accept="application/json,.json" style="display:none">' +
+        '</div>' +
         '<div class="card"><h2>أرقام الطوارئ في مصر</h2>' +
           '<a class="sos-line" href="tel:122"><span class="ic" style="color:#ff6b6b">☎</span><span class="name">الشرطة — 122</span></a>' +
           '<a class="sos-line" href="tel:123"><span class="ic" style="color:#ffd166">☎</span><span class="name">الإسعاف — 123</span></a>' +
@@ -283,6 +302,39 @@
     node.addEventListener('click', function (e) {
       var g = e.target.closest('[data-go]');
       if (g) { M.go(g.getAttribute('data-go')); return; }
+
+      var tx = e.target.closest('[data-text]');
+      if (tx) {
+        var st0 = M.state();
+        st0.ui = st0.ui || { text: 'md', hc: false };
+        st0.ui.text = tx.getAttribute('data-text');
+        M.save(); M.applyUI(); M.render();
+        return;
+      }
+      if (e.target.closest('#hcToggle')) {
+        var st1 = M.state();
+        st1.ui = st1.ui || { text: 'md', hc: false };
+        st1.ui.hc = !st1.ui.hc;
+        M.save(); M.applyUI(); M.render();
+        M.toast(st1.ui.hc ? 'تباين أعلى شغّال' : 'رجعنا للوضع العادي');
+        return;
+      }
+      if (e.target.closest('#bkExport')) {
+        var data = JSON.stringify(M.state(), null, 2);
+        var blob = new Blob([data], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'mashwarak-backup-' + M.todayISO() + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        M.toast('نزّلنا نسخة من بياناتك');
+        return;
+      }
+      if (e.target.closest('#bkImport')) {
+        var f = node.querySelector('#bkFile');
+        if (f) f.click();
+        return;
+      }
       if (e.target.closest('#saveEm')) {
         var n = (node.querySelector('#emName') || {}).value || '';
         var p = (node.querySelector('#emPhone') || {}).value || '';
@@ -294,6 +346,33 @@
         M.render();
       }
     });
+    var fileInput = node.querySelector('#bkFile');
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var incoming = JSON.parse(String(reader.result || '{}'));
+            if (!incoming || typeof incoming !== 'object' || (!incoming.history && !incoming.savedPlaces && !incoming.wallet)) {
+              M.toast('الملف ده مش نسخة من مشوارك');
+              return;
+            }
+            var st = M.state();
+            ['history', 'savedPlaces', 'wallet', 'emergency', 'reports', 'ui', 'rider'].forEach(function (k) {
+              if (incoming[k] !== undefined) st[k] = incoming[k];
+            });
+            M.save(); M.applyUI(); M.render();
+            M.toast('تم الاسترجاع — ' + ((st.history || []).length) + ' مشوار في السجل');
+          } catch (err) {
+            M.toast('مقدرناش نقرا الملف');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
     return node;
   }
 
