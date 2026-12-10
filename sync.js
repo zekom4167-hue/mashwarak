@@ -88,6 +88,7 @@
     out.finishedAt = row.finished_at ? new Date(row.finished_at).getTime() : out.finishedAt;
     out.driverPos = (row.driver_lat != null && row.driver_lng != null) ? { lat: row.driver_lat, lng: row.driver_lng } : out.driverPos;
     out.rating = row.rating != null ? row.rating : out.rating;
+    if (row.rider_cancel_reason) out.riderCancelReason = row.rider_cancel_reason;
     out.riderRating = row.rider_rating != null ? row.rider_rating : out.riderRating;
     out.invoice = row.invoice || out.invoice;
     if (row.driver_cancel_reason) out.driverCancelReason = row.driver_cancel_reason;
@@ -229,9 +230,11 @@
   }
 
   /* إلغاء المشوار على السيرفر — من غير كده الطلب يفضل ظاهر للسواقين */
-  function cancelRide(remoteId) {
+  function cancelRide(remoteId, reason) {
     if (!enabled || !remoteId) return Promise.resolve(null);
-    return client.from('rides').update({ status: 'canceled' })
+    var patch = { status: 'canceled' };
+    if (reason) { patch.rider_cancel_reason = String(reason).slice(0, 120); patch.rider_canceled_at = new Date().toISOString(); }
+    return client.from('rides').update(patch)
       .eq('id', remoteId).in('status', ['searching', 'accepted', 'arrived'])
       .select('id,status')
       .then(function (res) {
@@ -312,7 +315,7 @@
     if (!enabled) return Promise.resolve(null);
     var since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     return Promise.all([
-      client.from('rides').select('id,status,pickup_label,dropoff_label,fare,driver_name,driver_id,created_at,finished_at,updated_at,rating,driver_cancel_reason,driver_canceled_at')
+      client.from('rides').select('id,status,pickup_label,dropoff_label,fare,driver_name,driver_id,created_at,finished_at,updated_at,rating,driver_cancel_reason,driver_canceled_at,rider_cancel_reason,rider_canceled_at')
         .gte('created_at', since).order('created_at', { ascending: false }).limit(80),
       client.from('drivers').select('id,name,car,plate,online,lat,lng,updated_at').limit(60),
       client.from('rides').select('driver_id,rating,status,fare').eq('status', 'finished').limit(600)

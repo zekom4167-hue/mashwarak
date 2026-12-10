@@ -63,6 +63,7 @@
       var online = snap.drivers.filter(isOnline);
       var searching = snap.rides.filter(function (r) { return r.status === 'searching'; });
       var stepBacks = snap.rides.filter(function (r) { return !!r.driver_cancel_reason; });
+      var riderCancels = snap.rides.filter(function (r) { return r.status === 'canceled' && !r.driver_cancel_reason; });
 
       var html = '<div class="ops-grid">' +
         stat('طلبات شغّالة دلوقتي', String(live.length), searching.length ? searching.length + ' بيدوّر على سائق' : 'مفيش طلب مستني', live.length ? 'hot' : '') +
@@ -70,6 +71,7 @@
         stat('مشاوير مكتملة (24 ساعة)', String(done.length), 'إجمالي ' + money(gross) + ' ' + M.CURRENCY + (extrasGross ? ' · منها ' + money(extrasGross) + ' مصاريف' : '')) +
         stat('عمولة مشوارك 15%', money(commission) + ' ' + M.CURRENCY, 'صافي السائقين ' + money(gross - commission) + ' ' + M.CURRENCY, 'money') +
         stat('اعتذارات السائقين (24 ساعة)', String(stepBacks.length), stepBacks.length ? 'آخر سبب: ' + (stepBacks[0].driver_cancel_reason || '—') : 'مفيش اعتذارات', stepBacks.length ? 'warn' : '') +
+        stat('إلغاءات الركاب (24 ساعة)', String(riderCancels.length), riderCancels.length ? 'آخر سبب: ' + (riderCancels[0].rider_cancel_reason || 'من غير سبب') : 'مفيش إلغاءات', riderCancels.length ? 'warn' : '') +
         '</div>';
 
       html += '<div class="card"><h2>الطلبات الحالية</h2>' +

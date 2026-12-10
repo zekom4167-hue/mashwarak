@@ -164,6 +164,13 @@
   function sheet(s, ride) {
     var html = '<div class="handle"></div>';
 
+    if (ride && ride.status === 'canceled') {
+      return html +
+        '<div class="status-card" style="border-color:#5a2f2f"><div class="okmark" style="background:#3a1d1d;color:#ff8f8f">✕</div>' +
+        '<div><b>الراكب ألغى المشوار</b><small>' + (ride.riderCancelReason ? 'السبب: ' + esc(ride.riderCancelReason) : 'من غير سبب مسجّل') + '</small></div></div>' +
+        '<button class="btn" id="nextRide" style="margin-top:10px">تمام</button>';
+    }
+
     if (ride && ride.status === 'finished') {
       return html +
         '<div class="status-card" style="border-color:#2f5a4e"><div class="okmark">✓</div>' +
@@ -804,6 +811,24 @@
         .then(function () { paintServerEarnings(); });
     }
 
+    /* الراكب ممكن يلغي وهو السائق في الطريق — لازم السائق يعرف فورًا */
+    if (ride && ride.remoteId && M.remote && M.remote.enabled() &&
+        (ride.status === 'accepted' || ride.status === 'arrived' || ride.status === 'started') &&
+        window.__msDriveRideWatch !== ride.remoteId) {
+      window.__msDriveRideWatch = ride.remoteId;
+      if (window.__msDriveUnwatch) { try { window.__msDriveUnwatch(); } catch (e) {} }
+      window.__msDriveUnwatch = M.remote.watchRide(ride.remoteId, function (row) {
+        var st0 = M.state();
+        if (!st0.ride || st0.ride.remoteId !== row.id) return;
+        if (row.status === 'canceled' && st0.ride.status !== 'canceled') {
+          st0.ride.status = 'canceled';
+          if (row.rider_cancel_reason) st0.ride.riderCancelReason = row.rider_cancel_reason;
+          M.save();
+          M.render(true);
+          M.toast('الراكب ألغى المشوار' + (row.rider_cancel_reason ? ' — ' + row.rider_cancel_reason : ''));
+        }
+      });
+    }
     if (ride && ride.status === 'searching' && s.driver.online && ride.remoteId) startRequestTimer(ride.remoteId);
     paintServerEarnings();
 

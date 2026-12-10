@@ -3,6 +3,14 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"الراكب ألغى المشوار": "The rider canceled the trip",
+"إلغاءات الركاب (24 ساعة)": "Rider cancellations (24h)",
+"مفيش إلغاءات": "No cancellations",
+"من غير سبب": "No reason given",
+"من غير سبب مسجّل": "No reason recorded",
+"السبب: ": "Reason: ",
+"السبب:": "Reason:",
+
 "مصاريف إضافية محصّلة (كوبري/انتظار)": "Extra charges collected (toll/waiting)",
 "عمولة مشوارك 15% (على الأجرة بس)": "Mashwarak commission 15% (fare only)",
 "صافي اللي يفضل معاك": "Your net",

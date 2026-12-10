@@ -847,7 +847,7 @@
         st.reports = st.reports.slice(0, 50);
       }
       /* الإلغاء لازم يوصل للسيرفر — من غيره الطلب يفضل ظاهر للسواقين */
-      if (r && r.remoteId && M.remote && M.remote.enabled()) M.remote.cancelRide(r.remoteId);
+      if (r && r.remoteId && M.remote && M.remote.enabled()) M.remote.cancelRide(r.remoteId, reason);
       st.ride = null; st.draft = null;
       M.save(); M.render(); M.toast('تم إلغاء المشوار');
     }
