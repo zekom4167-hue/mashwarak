@@ -651,7 +651,7 @@
     }],
     [/^من ([\d,]+) سائق مسجّل$/, 'out of $1 registered drivers'],
     [/^([\d,]+) بيدوّر على سائق$/, '$1 looking for a driver'],
-    [/^سائق اعتذر: (.+)$/, 'Driver stepped back: $1'],
+    [/^سائق اعتذر: (.+)$/, function (m, a) { return 'Driver stepped back: ' + tr(a); }],
     [/^([\d.,]+) كم · ([\d,]+) دقيقة$/, '$1 km · $2 min'],
     [/^([\d.,]+) كم$/, '$1 km'],
     [/^([\d,]+) دقيقة$/, '$1 min'],
