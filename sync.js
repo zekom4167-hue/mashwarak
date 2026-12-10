@@ -299,15 +299,14 @@
   }
 
   /* تقييم الراكب من مشاويره اللي خلصت — بيظهر للسائق قبل ما يقبل */
+  /* عدد مشاوير الراكب وتقييمه — من دالة على السيرفر، وبترجّع null لو ماعرفناش نجيبها */
   function riderStats(riderKey) {
-    if (!enabled || !riderKey) return Promise.resolve({ trips: 0, avg: 0, rated: 0 });
-    return client.from('rides').select('rider_rating').eq('status', 'finished').eq('rider_key', riderKey).limit(300)
-      .then(function (res) {
-        if (res.error || !res.data) return { trips: 0, avg: 0, rated: 0 };
-        var rated = res.data.filter(function (r) { return r.rider_rating > 0; });
-        var sum = rated.reduce(function (a, r) { return a + Number(r.rider_rating); }, 0);
-        return { trips: res.data.length, rated: rated.length, avg: rated.length ? Math.round((sum / rated.length) * 10) / 10 : 0 };
-      });
+    if (!enabled || !riderKey) return Promise.resolve(null);
+    return client.rpc('rider_stats', { p_key: riderKey }).then(function (res) {
+      if (res.error || !res.data) return null;
+      var d = res.data || {};
+      return { trips: Number(d.trips) || 0, rated: Number(d.rated) || 0, avg: Number(d.avg) || 0 };
+    }).catch(function () { return null; });
   }
 
   /* هل السائق موثّق؟ بيانات كاملة + 3 مشاوير خلصت + تقييم 4.5 أو أعلى */

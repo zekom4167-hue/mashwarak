@@ -241,7 +241,8 @@
             '<div class="req-head-txt"><b>طلب مشوار جديد</b>' +
               '<small>' + (distM ? 'يبعد عنك ' + esc(M.kmText(distM)) + ' كم' : 'طلب من راكب على الشبكة') +
               (ride.code ? ' · كود <span dir="ltr">' + esc(ride.code) + '</span>' : '') + '</small>' +
-              '<small id="riderScore" style="color:#9db0c9">…</small></div>' +
+              '<small style="color:#dbe6f3">' + esc(ride.rider_name || 'راكب مشوارك') + '</small>' +
+              '<small id="riderScore" style="color:#9db0c9">بنجيب بيانات الراكب…</small></div>' +
           '</div>' +
           '<div class="route-line">' +
             '<div class="row"><div class="rail"><span class="dotmark"></span><span class="ln"></span></div><div class="txt"><small>الركوب</small><b>' + esc(ride.pickup.label) + '</b></div></div>' +
@@ -603,14 +604,20 @@
     }
 
     startNav(node, ride);
-    if (remoteReq && remoteReq.riderKey && M.remote && M.remote.enabled()) {
-      M.remote.riderStats(remoteReq.riderKey).then(function (st) {
-        var el2 = document.getElementById('riderScore');
-        if (!el2) return;
-        if (!st.trips) { el2.textContent = 'راكب جديد على مشوارك'; return; }
-        el2.textContent = (st.avg ? 'تقييم الراكب ★ ' + st.avg : 'لسه من غير تقييم') + ' · ' + st.trips + ' مشوار';
+    (function () {
+      var el2 = document.getElementById('riderScore');
+      if (!el2) return;
+      var rk = remoteReq && remoteReq.riderKey;
+      if (!rk || !M.remote || !M.remote.enabled()) { el2.style.display = 'none'; return; }
+      M.remote.riderStats(rk).then(function (st) {
+        var el3 = document.getElementById('riderScore');
+        if (!el3) return;
+        /* null = ماعرفناش نجيب البيانات — مانقولش «راكب جديد» بالغلط */
+        if (!st) { el3.textContent = 'مش قادرين نجيب بيانات الراكب دلوقتي'; return; }
+        if (!st.trips) { el3.textContent = 'راكب جديد على مشوارك'; return; }
+        el3.textContent = (st.avg ? 'تقييم الراكب ★ ' + st.avg : 'لسه من غير تقييم') + ' · ' + st.trips + ' مشوار';
       });
-    }
+    })();
 
     node.addEventListener('click', function (e) {
       var g = e.target.closest('[data-go]');
