@@ -30,7 +30,7 @@
       var t = Number(r.finishedAt || r.createdAt || 0);
       return t >= a && t < b;
     });
-    var total = list.reduce(function (x, r) { return x + Number((r.fare && r.fare.total) || 0); }, 0);
+    var total = list.reduce(function (x, r) { return x + M.fareFinal(r.fare); }, 0);
     return { trips: list.length, total: total, avg: list.length ? Math.round(total / list.length) : 0 };
   }
 
@@ -101,6 +101,11 @@
       return new Date(r.finishedAt || r.createdAt).toDateString() === new Date().toDateString();
     });
     var avg = list.length ? Math.round(today.total / list.length) : 0;
+    /* المصاريف الإضافية (كوبري/انتظار) بتروح للسائق كاملة، والعمولة على الأجرة بس */
+    var extrasToday = list.reduce(function (a, r) { return a + M.extrasTotal(r.fare); }, 0);
+    var fareToday = Math.max(0, today.total - extrasToday);
+    var commissionToday = Math.round(fareToday * 0.15);
+    var netToday = fareToday - commissionToday + extrasToday;
     return '<div class="card" style="margin-top:0">' +
       '<h2>لوحة أرباح النهارده</h2>' +
       '<div class="earn">' +
@@ -114,8 +119,9 @@
       '</div>' +
       '<div class="lines" style="margin-top:8px;padding-top:10px;border-top:1px dashed #2b4257;display:grid;gap:6px">' +
         '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>الكاش اللي معاك النهارده</span><b>' + money(today.total) + ' ' + esc(M.CURRENCY) + '</b></div>' +
-        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>عمولة مشوارك 15%</span><b>' + money(Math.round(today.total * 0.15)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
-        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent)"><span>صافي اللي يفضل معاك (85%)</span><b>' + money(Math.round(today.total * 0.85)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        (extrasToday ? '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#ffd166"><span>مصاريف إضافية محصّلة (كوبري/انتظار)</span><b>' + money(extrasToday) + ' ' + esc(M.CURRENCY) + '</b></div>' : '') +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#b6c6da"><span>عمولة مشوارك 15% (على الأجرة بس)</span><b>' + money(commissionToday) + ' ' + esc(M.CURRENCY) + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent)"><span>صافي اللي يفضل معاك</span><b>' + money(netToday) + ' ' + esc(M.CURRENCY) + '</b></div>' +
       '</div>' +
       '<p class="tiny" style="margin-top:8px">الأرقام دي حساب توضيحي للأرباح. في النسخة التجريبية مفيش فلوس بتتحول ولا عمولة بتتخصم فعليًا — الدفع كاش بينك وبين الراكب.</p>' +
       perfCard(s) +
@@ -124,7 +130,7 @@
       (list.length ? '<div class="hist" style="margin-top:12px">' + list.slice().reverse().slice(0, 4).map(function (r) {
         return '<div class="item"><div class="ic">✓</div><div class="info"><b>' + esc(r.dropoff.label) + '</b>' +
           '<small>' + esc(M.clock(r.finishedAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small></div>' +
-          '<div class="amount">' + money(r.fare.total) + '</div></div>';
+          '<div class="amount">' + money(M.fareFinal(r.fare)) + '</div></div>';
       }).join('') + '</div>' : '<p class="tiny" style="margin-top:10px">لسه مفيش مشاوير مكتملة النهارده.</p>') +
       '<p class="foot">الأرباح دي محسوبة من المشاوير اللي خلصتها في التطبيق على الجهاز ده.</p>' +
       '</div>';
@@ -815,7 +821,7 @@
         if (r.status !== 'finished') return;
         var at = r.finished_at ? new Date(r.finished_at) : new Date(r.created_at);
         if (at.toDateString() !== today) return;
-        sum += (r.fare && r.fare.total) || 0;
+        sum += M.fareFinal(r.fare);
         n++;
       });
       var b = document.getElementById('srvEarn');

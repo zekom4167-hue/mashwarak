@@ -55,8 +55,9 @@
         return true;
       });
       var done = snap.rides.filter(function (r) { return r.status === 'finished'; });
-      var gross = done.reduce(function (a, r) { return a + Number((r.fare && r.fare.total) || 0); }, 0);
-      var commission = Math.round(gross * 0.15);
+      var gross = done.reduce(function (a, r) { return a + M.fareFinal(r.fare); }, 0);
+      var extrasGross = done.reduce(function (a, r) { return a + M.extrasTotal(r.fare); }, 0);
+      var commission = Math.round(Math.max(0, gross - extrasGross) * 0.15);
       var fresh = Date.now() - 3 * 60 * 1000;
       function isOnline(d) { return !!d.online && d.updated_at && new Date(d.updated_at).getTime() > fresh; }
       var online = snap.drivers.filter(isOnline);
@@ -66,7 +67,7 @@
       var html = '<div class="ops-grid">' +
         stat('طلبات شغّالة دلوقتي', String(live.length), searching.length ? searching.length + ' بيدوّر على سائق' : 'مفيش طلب مستني', live.length ? 'hot' : '') +
         stat('سائقين متاحين', String(online.length), 'من ' + snap.drivers.length + ' سائق مسجّل') +
-        stat('مشاوير مكتملة (24 ساعة)', String(done.length), 'إجمالي ' + money(gross) + ' ' + M.CURRENCY) +
+        stat('مشاوير مكتملة (24 ساعة)', String(done.length), 'إجمالي ' + money(gross) + ' ' + M.CURRENCY + (extrasGross ? ' · منها ' + money(extrasGross) + ' مصاريف' : '')) +
         stat('عمولة مشوارك 15%', money(commission) + ' ' + M.CURRENCY, 'صافي السائقين ' + money(gross - commission) + ' ' + M.CURRENCY, 'money') +
         stat('اعتذارات السائقين (24 ساعة)', String(stepBacks.length), stepBacks.length ? 'آخر سبب: ' + (stepBacks[0].driver_cancel_reason || '—') : 'مفيش اعتذارات', stepBacks.length ? 'warn' : '') +
         '</div>';

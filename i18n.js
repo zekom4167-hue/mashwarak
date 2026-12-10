@@ -3,6 +3,9 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"مصاريف إضافية محصّلة (كوبري/انتظار)": "Extra charges collected (toll/waiting)",
+"عمولة مشوارك 15% (على الأجرة بس)": "Mashwarak commission 15% (fare only)",
+"صافي اللي يفضل معاك": "Your net",
 "المشوار بدأ — في الطريق": "Trip started — on the way",
 "بندوّر على سائق قريب منك": "Looking for a nearby driver",
 "السائق قبل المشوار وجاي عليك": "Driver accepted and is on the way",
@@ -502,6 +505,7 @@
     [/^([\d,]+) مشوار$/, function (m, n) { return n === '1' ? '1 trip' : n + ' trips'; }],
     [/^([\d,]+) جنيه · ([\d,]+) مشوار$/, function (m, c, n) { return 'EGP ' + c + ' · ' + (n === '1' ? '1 trip' : n + ' trips'); }],
     [/^إجمالي ([\d,]+) جنيه$/, 'EGP $1 total'],
+    [/^منها ([\d,]+) مصاريف$/, 'EGP $1 of it in extras'],
     [/^صافي السائقين ([\d,]+) جنيه$/, 'Drivers net EGP $1'],
     [/^([\d,]+) جنيه$/, 'EGP $1'],
     [/^من ([\d,]+) سائق مسجّل$/, 'out of $1 registered drivers'],

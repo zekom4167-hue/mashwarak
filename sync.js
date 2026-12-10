@@ -325,7 +325,7 @@
         if (!r.driver_id) return;
         var b = byDriver[r.driver_id] || (byDriver[r.driver_id] = { trips: 0, rated: 0, sum: 0, gross: 0 });
         b.trips += 1;
-        b.gross += Number((r.fare && r.fare.total) || 0);
+        b.gross += Number((r.fare && r.fare.total) || 0) + (((r.fare && r.fare.extras) || []).reduce(function (t, x) { return t + Number((x && x.amount) || 0); }, 0));
         if (r.rating > 0) { b.rated += 1; b.sum += Number(r.rating); }
       });
       Object.keys(byDriver).forEach(function (k) {
