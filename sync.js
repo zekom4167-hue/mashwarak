@@ -197,9 +197,24 @@
   function patchRide(remoteId, patch) {
     if (!enabled || !remoteId) return Promise.resolve(null);
     return client.from('rides').update(patch).eq('id', remoteId).then(function (res) {
-      if (res.error) console.warn('patch ride', res.error.message);
+      if (res.error) { markFail(); console.warn('patch ride', res.error.message); return null; }
+      markOk();
       return res.data;
-    });
+    }).catch(function (e) { markFail(); console.warn('patch ride', e && e.message); return null; });
+  }
+
+  /* فحص سريع: السيرفر بيرد ولا لأ */
+  function probe() {
+    if (!enabled) return Promise.resolve(false);
+    return client.from('rides').select('id', { count: 'exact', head: true }).limit(1).then(function (res) {
+      if (res.error) { markFail(); return false; }
+      markOk();
+      return true;
+    }).catch(function () { markFail(); return false; });
+  }
+
+  function healthState() {
+    return { fails: health.fails, okAt: health.okAt, failAt: health.failAt, enabled: enabled };
   }
 
   function acceptRide(remoteId, driver) {
@@ -341,6 +356,11 @@
   }
 
   /* ---------- حراسة المشوار: السائق بيكتب من خلال دوال محمية على السيرفر ---------- */
+  /* صحة الاتصال بالسيرفر: كام محاولة ورا بعض فشلت، وآخر مرة نجحنا */
+  var health = { fails: 0, okAt: 0, failAt: 0 };
+  function markOk() { health.fails = 0; health.okAt = Date.now(); }
+  function markFail() { health.fails += 1; health.failAt = Date.now(); }
+
   function rpcGuard(name, args, fallback) {
     if (!enabled) return Promise.resolve({ ok: false, reason: 'offline' });
     return client.rpc(name, args).then(function (res) {
@@ -350,11 +370,13 @@
         var msg = res.error.message || '';
         var missing = res.error.code === 'PGRST202' || /42883|does not exist/i.test(msg);
         if (fallback && missing) return Promise.resolve(fallback()).then(function () { return { ok: true, reason: '', legacy: true }; });
+        if (missing) markFail();
         return { ok: false, reason: msg || 'rpc_error' };
       }
+      markOk();
       var d = res.data || {};
       return { ok: !!d.ok, reason: d.reason || '', legacy: false };
-    }).catch(function (e) { return { ok: false, reason: String((e && e.message) || e) }; });
+    }).catch(function (e) { markFail(); return { ok: false, reason: String((e && e.message) || e) }; });
   }
 
   function arriveRide(remoteId) {
@@ -420,6 +442,8 @@
     isVerified: isVerified,
     verifyDriverForRide: verifyDriverForRide,
     opsSnapshot: opsSnapshot,
-    finishRide: finishRide
+    finishRide: finishRide,
+    probe: probe,
+    healthState: healthState
   };
 })();

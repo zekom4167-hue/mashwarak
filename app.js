@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.20';
+  var VERSION = '2.9.21';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -160,7 +160,7 @@
     var bar = document.getElementById('netbar');
     if (!show) { if (bar) bar.remove(); return; }
     if (!bar) {
-      bar = el('<div id="netbar" class="netbar"><span class="dot"></span><span class="ntxt"></span></div>');
+      bar = el('<div id="netbar" class="netbar" role="status" aria-live="polite"><span class="dot"></span><span class="ntxt"></span></div>');
       document.body.appendChild(bar);
     }
     var t = bar.querySelector('.ntxt');
@@ -178,6 +178,32 @@
     window.addEventListener('online', upd);
     window.addEventListener('offline', upd);
     if (navigator.onLine === false) netBar(true);
+    watchServer();
+  }
+
+  /* السيرفر ساعات بيقع والنت شغّال — البار ده بيقولها بصراحة */
+  var srvTimer = null;
+  function srvBar(show) {
+    var bar = document.getElementById('srvbar');
+    if (!show) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = el('<div id="srvbar" class="netbar srv" role="status" aria-live="polite"><span class="dot"></span><span class="ntxt">السيرفر مش بيرد — الطلبات هتستنى لحد ما يرجع</span></div>');
+      document.body.appendChild(bar);
+      try { if (window.MSW && window.MSW.i18n && window.MSW.i18n.apply) window.MSW.i18n.apply(bar); } catch (e) {}
+    }
+  }
+  function watchServer() {
+    if (!(window.MSW && window.MSW.remote && window.MSW.remote.enabled())) return;
+    if (srvTimer) clearInterval(srvTimer);
+    var tick = function () {
+      if (navigator.onLine === false) { srvBar(false); return; }
+      window.MSW.remote.probe().then(function (ok) {
+        var h = window.MSW.remote.healthState ? window.MSW.remote.healthState() : { fails: ok ? 0 : 3 };
+        srvBar(!ok && h.fails >= 2);
+      });
+    };
+    srvTimer = setInterval(tick, 20000);
+    setTimeout(tick, 6000);
   }
 
   function connBadge() {
@@ -195,14 +221,14 @@
     if (prev) prev.remove();
     var sheet = document.querySelector('#sheet');
     if (sheet) {
-      var f = el('<div class="flash">' + esc(msg) + '</div>');
+      var f = el('<div class="flash" role="status" aria-live="polite">' + esc(msg) + '</div>');
       sheet.insertBefore(f, sheet.firstChild);
       setTimeout(function () { f.remove(); }, 3200);
       return;
     }
     var old = document.querySelector('.toast');
     if (old) old.remove();
-    var t = el('<div class="toast"><div>' + esc(msg) + '</div></div>');
+    var t = el('<div class="toast" role="status" aria-live="polite"><div>' + esc(msg) + '</div></div>');
     document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, 2600);
   }
@@ -530,7 +556,7 @@
 
   window.MSW = {
     trText: trText,
-    VERSION: VERSION, FARE_DEFAULTS: FARE_DEFAULTS, CURRENCY: CURRENCY, CAIRO: CAIRO, PLACES: PLACES,
+    VERSION: VERSION, srvBar: srvBar, FARE_DEFAULTS: FARE_DEFAULTS, CURRENCY: CURRENCY, CAIRO: CAIRO, PLACES: PLACES,
     CLASSES: CLASSES, COUPONS: COUPONS, quote: quote, findCoupon: findCoupon, invoiceNo: invoiceNo,
     fareExtras: fareExtras, extrasTotal: extrasTotal, fareFinal: fareFinal, EXTRA_LABEL: EXTRA_LABEL, EXTRA_CAP: EXTRA_CAP,
     classOf: classOf,

@@ -3,6 +3,7 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"السيرفر مش بيرد — الطلبات هتستنى لحد ما يرجع": "The server is not responding — requests will wait until it is back",
 "كود": "code",
 "إلغاءات وبلاغات": "Cancels and reports",
 "مفيش إلغاءات أو بلاغات مسجّلة.": "No cancels or reports recorded.",
