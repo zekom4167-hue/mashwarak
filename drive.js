@@ -4,11 +4,21 @@
   var M = window.MSW;
   var el = M.el, esc = M.esc, money = M.money;
 
+  /* العنوان الفرعي بيقول الحالة الحقيقية: في مشوار ولا مستني طلبات */
+  function subtitle(s) {
+    var r = s.ride;
+    if (r && r.status === 'accepted') return 'في طريقي لنقطة الركوب';
+    if (r && r.status === 'arrived') return 'وصلت — مستني الراكب يركب';
+    if (r && r.status === 'started') return 'مشوار شغّال دلوقتي';
+    if (s.driver.breakUntil && s.driver.breakUntil > Date.now()) return 'في بريك';
+    return s.driver.online ? 'متاح — مستني طلبات' : 'مش متاح دلوقتي';
+  }
+
   function header() {
     var s = M.state();
     return '<header class="bar">' +
       '<div class="mm">MM</div>' +
-      '<div class="grow"><h1>أنا سائق</h1><p class="sub">' + (s.driver.online ? 'متاح — مستني طلبات' : 'مش متاح دلوقتي') + '</p></div>' +
+      '<div class="grow"><h1>أنا سائق</h1><p class="sub">' + subtitle(s) + '</p></div>' +
       '<button class="icon-btn" data-go="history" aria-label="السجل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></button>' +
       '<button class="icon-btn" data-go="home" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
       '</header>';
