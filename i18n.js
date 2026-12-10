@@ -3,6 +3,7 @@
   'use strict';
   var M = window.MSW;
   var DICT = {
+"الأجرة النهائية": "Final fare",
 "وصلت بالسلامة": "You arrived safely",
 "طريقة الدفع": "Payment method",
 "رقم الفاتورة": "Invoice number",
