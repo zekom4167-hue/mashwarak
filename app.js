@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.21';
+  var VERSION = '2.9.22';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -193,9 +193,10 @@
     }
   }
   function watchServer() {
-    if (!(window.MSW && window.MSW.remote && window.MSW.remote.enabled())) return;
     if (srvTimer) clearInterval(srvTimer);
     var tick = function () {
+      /* sync.js بيحمّل بعد app.js — بنستنى لحد ما الريموت يبقى جاهز */
+      if (!(window.MSW && window.MSW.remote && window.MSW.remote.probe && window.MSW.remote.enabled())) { srvBar(false); return; }
       if (navigator.onLine === false) { srvBar(false); return; }
       window.MSW.remote.probe().then(function (ok) {
         var h = window.MSW.remote.healthState ? window.MSW.remote.healthState() : { fails: ok ? 0 : 3 };
