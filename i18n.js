@@ -102,6 +102,8 @@
 "الخريطة والمسارات (OpenStreetMap + OSRM)، حساب الأجرة، الطلبات اللي بتتزامن بين جهازين على السيرفر، متابعة الموقع، لينك مشاركة المشوار، والإيصال.": "the map and routes (OpenStreetMap + OSRM), the fare calculation, orders syncing between two devices on the server, location tracking, the trip share link, and the receipt.",
 "الدعم": "Support",
 "الدعم والمكالمات": "Support and calls",
+"الراكب": "Rider",
+"الراكب:": "Rider:",
 "الرقم": "Number",
 "الركوب": "Pickup",
 "السائق بيتأخر": "The driver is late",
@@ -407,7 +409,7 @@
 
   /* أنماط فيها أرقام أو أسماء بتتغيّر — مش بتتحفظ في القاموس */
   var RULES = [
-    [/^الراكب: (.+)$/, 'Rider: $1'],
+    [/^الراكب:\s*(.*)$/, function (m, name) { return name ? 'Rider: ' + name : 'Rider:'; }],
     [/^ميل بسيط يمين على (.+)$/, 'Slight right onto $1'],
     [/^ميل بسيط شمال على (.+)$/, 'Slight left onto $1'],
     [/^لفة يمين على (.+)$/, 'Right onto $1'],
