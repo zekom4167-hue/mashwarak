@@ -839,11 +839,12 @@
         merged.tripGeo = s3.ride.tripGeo;
         var prevStatus = s3.ride.status;
         var prevDriver = (s3.ride.driver || {}).name;
+        var prevStop = s3.ride.stopIdx || 0;
         s3.ride = merged;
         rememberFinished(merged);
         M.save(true);
         /* لو اللي وصل موقع السائق بس، الخريطة بتتحدّث من التيكر — مفيش داعي نرندر الشاشة كلها */
-        if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name) M.render(true);
+        if (prevStatus !== merged.status || prevDriver !== (merged.driver || {}).name || prevStop !== (merged.stopIdx || 0)) M.render(true);
         if (merged.status === 'searching' && merged.driverCancelReason && prevStatus && prevStatus !== 'searching') {
           M.toast('السائق اعتذر عن المشوار — بندوّر على سائق تاني');
         } else {
