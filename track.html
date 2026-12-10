@@ -104,6 +104,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     if (!node) return;
     var p = { lat: Number(r.pickup_lat), lng: Number(r.pickup_lng) };
     var d = { lat: Number(r.dropoff_lat), lng: Number(r.dropoff_lng) };
+    /* الصفحة بتعيد بناء نفسها كل 15 ثانية، فالخريطة القديمة بقت برّه الصفحة — نعمل واحدة جديدة */
+    if (map && map.getContainer() !== node) { try { map.remove(); } catch (e) {} map = null; markers = []; fitted = false; }
     if (!map) {
       map = L.map(node, { zoomControl: false, attributionControl: true });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; مساهمو OpenStreetMap' }).addTo(map);

@@ -50,11 +50,20 @@ async function pickResult(page, idx) {
     await sleep(9000);
     const t1 = await watcher.evaluate(() => ((document.querySelector('#app') || {}).innerText || '').replace(/\n+/g, ' | ').slice(0, 260));
     await watcher.screenshot({ path: OUT + '/01-track-live.png' });
+    const tiles = () => watcher.evaluate(() => {
+      const t = Array.from(document.querySelectorAll('img.leaflet-tile'));
+      return t.filter((x) => x.complete && x.naturalWidth > 0).length + '/' + t.length;
+    });
+    console.log('TILES@9s: ' + await tiles());
+    /* الخريطة تفضل ظاهرة بعد دقيقة كاملة من التحديث التلقائي */
+    await sleep(25000);
+    console.log('TILES@41s: ' + await tiles());
+    await watcher.screenshot({ path: OUT + '/02-track-after-40s.png' });
     /* نخلي الساعة كأنها عدّت دقيقتين من غير ما موقع السائق يتغيّر */
     await watcher.evaluate(() => { const real = Date.now; const shift = 150000; Date.now = () => real.call(Date) + shift; });
-    await sleep(20000);
+    await sleep(16000);
     const t2 = await watcher.evaluate(() => { const s = document.getElementById('tkStale'); return s && s.style.display !== 'none' ? s.textContent : null; });
-    await watcher.screenshot({ path: OUT + '/02-track-stale.png' });
+    await watcher.screenshot({ path: OUT + '/03-track-stale.png' });
     console.log('TRACK: ' + JSON.stringify(t1) + '\nSTALE: ' + JSON.stringify(t2));
   } catch (e) {
     console.log('shot script failed: ' + e.message.slice(0, 180));
