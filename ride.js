@@ -203,6 +203,8 @@
     if (ride.status === 'finished') {
       var r = ride.rating;
       return html +
+        (ride.tipUnsynced ? '<div class="status-card" style="border-color:#7a4a2f"><div><b>البقشيش ما وصلش للسيرفر</b><small>السائق مش شايف البقشيش في المشوار. جرّب تبعته تاني.</small></div></div>' +
+          '<div class="btn-row" style="margin-top:8px"><button class="btn soft" id="retryTipBtn">جرّب البقشيش تاني</button></div>' : '') +
         '<div class="status-card" style="border-color:#2f5a4e"><div class="okmark">✓</div>' +
         '<div><b>وصلت بالسلامة</b><small>' + esc(ride.dropoff.label) + ' · ' + esc(M.clock(ride.finishedAt || Date.now())) + '</small></div></div>' +
         '<div class="fare" style="margin-top:10px"><div class="total"><span>الأجرة النهائية</span><b>' + money(M.fareFinal(ride.fare)) + ' ' + esc(M.CURRENCY) + '</b></div>' +
@@ -683,20 +685,10 @@
       }
       var tipBtn = e.target.closest('[data-tip]');
       if (tipBtn) {
-        var s5 = M.state();
-        if (s5.ride) {
-          s5.ride.tip = parseFloat(tipBtn.getAttribute('data-tip')) || 0;
-          (s5.history || []).forEach(function (h) { if (h.id === s5.ride.id) h.tip = s5.ride.tip; });
-          M.save();
-          if (s5.ride.remoteId && M.remote && M.remote.enabled()) {
-            var fare5 = Object.assign({}, s5.ride.fare, { tip: s5.ride.tip });
-            M.remote.patchRide(s5.ride.remoteId, { fare: fare5 });
-          }
-          M.render(true);
-          M.toast(s5.ride.tip ? 'بقشيش ' + money(s5.ride.tip) + ' ' + M.CURRENCY + ' — كاش للسائق' : 'مفيش بقشيش');
-        }
+        setTip(parseFloat(tipBtn.getAttribute('data-tip')) || 0);
         return;
       }
+      if (e.target.closest('#retryTipBtn')) { setTip((M.state().ride || {}).pendingTip || 0); return; }
       var tagBtn = e.target.closest('[data-tag]');
       if (tagBtn) {
         var s6 = M.state();
@@ -822,6 +814,7 @@
         if (!e || !e.detail || e.detail !== 'ok') return;
         var sc = M.state();
         if (sc.ride && sc.ride.cancelUnsynced) { try { cancelRide(sc.ride.cancelReason); } catch (err) {} return; }
+        if (sc.ride && sc.ride.tipUnsynced) { try { setTip(sc.ride.pendingTip || 0); } catch (err) {} return; }
         try { if (window.__msResend) window.__msResend(); } catch (err) {}
       });
     }
@@ -881,6 +874,41 @@
           modal.remove();
           cancelRide(picked);
         }
+      });
+    }
+
+    /* البقشيش: ما نقولش إنه اتضاف غير لما السيرفر يأكد — والسيرفر بيرجّع الصف اللي اتحدّث */
+    function setTip(v) {
+      var s = M.state();
+      if (!s.ride) return;
+      var prev = s.ride.tip || 0;
+      function applyLocal(val) {
+        var s2 = M.state();
+        if (!s2.ride) return;
+        s2.ride.tip = val;
+        (s2.history || []).forEach(function (h) { if (h.id === s2.ride.id) h.tip = val; });
+        M.save(true);
+      }
+      applyLocal(v);
+      M.render(true);
+      if (!s.ride.remoteId || !M.remote || !M.remote.enabled() || !M.remote.setTip) {
+        M.toast(v ? 'بقشيش ' + money(v) + ' ' + M.CURRENCY + ' — كاش للسائق' : 'مفيش بقشيش');
+        return;
+      }
+      var fare = Object.assign({}, s.ride.fare, { tip: v });
+      M.remote.setTip(s.ride.remoteId, fare).then(function (row) {
+        var got = row && row.fare ? Number(row.fare.tip || 0) : null;
+        if (got !== null && got === Number(v || 0)) {
+          var s3 = M.state();
+          if (s3.ride) { s3.ride.tipUnsynced = false; s3.ride.pendingTip = 0; M.save(true); }
+          M.toast(v ? 'بقشيش ' + money(v) + ' ' + M.CURRENCY + ' — كاش للسائق' : 'مفيش بقشيش');
+          return;
+        }
+        applyLocal(prev);
+        var s4 = M.state();
+        if (s4.ride) { s4.ride.tipUnsynced = true; s4.ride.pendingTip = v; M.save(true); }
+        M.render(true);
+        M.toast('البقشيش ما وصلش للسيرفر — جرّب تاني');
       });
     }
 

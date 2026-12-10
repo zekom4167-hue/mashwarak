@@ -285,6 +285,18 @@
   }
 
   /* فحص سريع: السيرفر بيرد ولا لأ */
+  /* البقشيش: بنقرأ الصف بعد الكتابة عشان نعرف إنه وصل فعلًا مش بس إن مفيش خطأ */
+  function setTip(remoteId, fare) {
+    if (!enabled || !remoteId) return Promise.resolve(null);
+    return client.from('rides').update({ fare: fare }).eq('id', remoteId).select('id,fare').maybeSingle()
+      .then(function (res) {
+        if (res.error) { markFail(); console.warn('setTip', res.error.message); return null; }
+        markOk();
+        return res.data || null;
+      })
+      .catch(function (e) { markFail(); console.warn('setTip', e && e.message); return null; });
+  }
+
   function probe() {
     if (!enabled) return Promise.resolve(false);
     return client.from('rides').select('id', { count: 'exact', head: true }).limit(1).then(function (res) {
@@ -527,6 +539,7 @@
     rateDriver: rateDriver,
     rateRider: rateRider,
     patchRide: patchRide,
+    setTip: setTip,
     acceptRide: acceptRide,
     arriveRide: arriveRide,
     startRide: startRide,

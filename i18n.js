@@ -8,6 +8,11 @@
 /* 2.9.76: حالة الجلسة والطلب اللي ما وصلش للسيرفر */
 /* 2.9.77: السائق لما يقفل المشوار والسيرفر ما يأكدش */
 /* 2.9.78: الإلغاء والوصول لما ما يوصلوش للسيرفر */
+/* 2.9.79: البقشيش لما ما يوصلش للسيرفر */
+"البقشيش ما وصلش للسيرفر": "The tip did not reach the server",
+"السائق مش شايف البقشيش في المشوار. جرّب تبعته تاني.": "The driver cannot see the tip on this trip. Try sending it again.",
+"جرّب البقشيش تاني": "Try the tip again",
+"البقشيش ما وصلش للسيرفر — جرّب تاني": "The tip did not reach the server — try again",
 "الإلغاء ما وصلش للسيرفر": "The cancellation did not reach the server",
 "السائق لسه شايف المشوار شغّال وممكن يكون في الطريق. جرّب الإلغاء تاني.": "The driver still sees the trip running and may already be on the way. Try the cancellation again.",
 "جرّب الإلغاء تاني": "Try the cancellation again",
