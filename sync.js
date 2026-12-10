@@ -108,7 +108,8 @@
     if (!enabled || !remoteId) return function () {};
     /* قناة لحظية + سحب دوري: السحب هو اللي بيضمن التحديث
        لأن صلاحيات الصفوف بتتأكد من مفتاح الجهاز في كل قراءة. */
-    var ch = client.channel('ride-' + remoteId)
+    /* اسم قناة فريد لكل مراقب — نفس الاسم مرتين بيمنع إضافة مستمع جديد */
+    var ch = client.channel('ride-' + remoteId + '-' + Math.random().toString(36).slice(2, 8))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rides', filter: 'id=eq.' + remoteId }, function (payload) {
         if (payload.new) onRow(payload.new);
       })
