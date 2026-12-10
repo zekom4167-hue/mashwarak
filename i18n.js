@@ -27,6 +27,7 @@
 "أول ما تخلص مشوار، هيظهر هنا.": "Your first finished trip will show up here.",
 "أي حد يفتح اللينك ده يشوف المشوار على الخريطة لحظة بلحظة، من غير حساب. اللينك بيقف لوحده بعد 24 ساعة، وبيتقفل أول ما المشوار يخلص.": "Anyone with this link sees the trip on the map live, with no account. The link expires on its own after 24 hours.",
 "إعدادات الأجرة": "Fare settings",
+"إلغاء": "Cancel",
 "إلغاء الطلب": "Cancel request",
 "إلغاء المشوار": "Cancel the trip",
 "إلى": "To",
@@ -406,6 +407,7 @@
 
   /* أنماط فيها أرقام أو أسماء بتتغيّر — مش بتتحفظ في القاموس */
   var RULES = [
+    [/^الراكب: (.+)$/, 'Rider: $1'],
     [/^ميل بسيط يمين على (.+)$/, 'Slight right onto $1'],
     [/^ميل بسيط شمال على (.+)$/, 'Slight left onto $1'],
     [/^لفة يمين على (.+)$/, 'Right onto $1'],
