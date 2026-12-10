@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.9.113';
+  var VERSION = '2.9.114';
   var DEMO_LOCK = !!(window.MSW_CONFIG && window.MSW_CONFIG.DEMO_LOCK);
 
   /* ---------- ثوابت الأجرة (عدّلها من هنا أو من شاشة «إعدادات الأجرة») ---------- */
@@ -462,7 +462,7 @@
           lng: parseFloat(p.lon)
         };
       });
-    }).catch(function () { return []; });
+    }).catch(function () { return null; });
   }
 
   /* ---------- الأجرة ---------- */

@@ -483,19 +483,37 @@
     });
 
     var timer = null;
-    input.addEventListener('input', function () {
+    var searchIco = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
+    function runSearch() {
       var q = input.value.trim();
-      clearTimeout(timer);
       if (q.length < 3) { results.innerHTML = '<div class="sec">أماكن مشهورة</div>' + M.PLACES.map(row).join(''); return; }
-      results.innerHTML = '<div class="empty">بندوّر…</div>';
-      timer = setTimeout(function () {
-        var local = M.PLACES.filter(function (p) { return (p.label + ' ' + (p.area || '')).indexOf(q) >= 0; });
-        M.geocode(q).then(function (remote) {
-          var seen = {}, all = [];
-          local.concat(remote).forEach(function (p) { var k = p.label + p.lat.toFixed(3); if (!seen[k]) { seen[k] = 1; all.push(p); } });
-          results.innerHTML = '<div class="sec">نتائج البحث</div>' + (all.length ? all.slice(0, 8).map(row).join('') : '<div class="empty">مفيش نتائج. جرّب اسم تاني.</div>');
-        });
-      }, 450);
+      results.innerHTML = '<div class="sec">بندوّر على «' + esc(q) + '»…</div>' +
+        '<div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div>';
+      var local = M.PLACES.filter(function (p) { return (p.label + ' ' + (p.area || '')).indexOf(q) >= 0; });
+      M.geocode(q).then(function (remote) {
+        /* الخطأ مش زي «مفيش نتايج» — لكل واحد كلمة مختلفة */
+        if (remote === null) {
+          results.innerHTML = '<div class="empty-card"><div class="ec-ic">' + searchIco + '</div><b>مش قادر أوصل لخدمة البحث</b>' +
+            '<p>النت شكله ضعيف. جرّب تاني، أو اختار مكان من الأماكن المشهورة تحت.</p>' +
+            '<button class="btn soft" data-retry-search="1">جرّب تاني</button></div>' +
+            '<div class="sec">أماكن مشهورة</div>' + M.PLACES.map(row).join('');
+          return;
+        }
+        var seen = {}, all = [];
+        local.concat(remote).forEach(function (p) { var k = p.label + ' ' + p.lat.toFixed(3); if (!seen[k]) { seen[k] = 1; all.push(p); } });
+        results.innerHTML = '<div class="sec">نتائج البحث</div>' + (all.length ? all.slice(0, 8).map(row).join('')
+          : '<div class="empty-card"><div class="ec-ic">' + searchIco + '</div><b>مفيش نتايج لـ«' + esc(q) + '»</b>' +
+            '<p>جرّب اسم تاني، أو دوس على الخريطة واختار المكان بإيدك.</p></div>');
+      });
+    }
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      var q = input.value.trim();
+      if (q.length < 3) { runSearch(); return; }
+      timer = setTimeout(runSearch, 450);
+    });
+    results.addEventListener('click', function (e) {
+      if (e.target.closest('[data-retry-search]')) { e.stopPropagation(); runSearch(); }
     });
     setTimeout(function () { try { input.focus(); } catch (e) {} }, 120);
   }
