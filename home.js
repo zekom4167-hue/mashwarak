@@ -383,7 +383,7 @@
         '<div class="info"><b>' + esc(r.pickup.label) + ' ← ' + esc(r.dropoff.label) + '</b>' +
         '<small>' + esc(M.dayText(r.finishedAt || r.createdAt)) + ' · ' + esc(M.clock(r.finishedAt || r.createdAt)) + ' · ' + esc(M.kmText(r.distanceM)) + ' كم</small>' +
         '<button class="again" data-again="' + esc(r.id) + '">نفس المشوار تاني</button>' +
-        '<a class="again" href="receipt.html?id=' + encodeURIComponent(r.id) + '">الإيصال</a></div>' +
+        '<a class="again" href="receipt.html?' + (r.remoteId ? 't=' + encodeURIComponent(r.remoteId) : 'id=' + encodeURIComponent(r.id)) + '">الإيصال</a></div>' +
         '<div class="amount">' + money(M.fareFinal(r.fare) + Number(r.tip || 0)) + '<span style="font-size:10px;font-weight:600;color:var(--muted)"> ' + esc(M.CURRENCY) + '</span></div>' +
         '</div>';
     }).join('') : '<div class="empty">مفيش مشاوير في السجل لسه.<br>أول ما تخلص مشوار، هيظهر هنا.</div>';

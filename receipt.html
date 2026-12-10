@@ -54,6 +54,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   'use strict';
   var q = new URLSearchParams(location.search);
   var id = q.get('id') || '';
+  var sid = q.get('t') || '';
   var host = document.getElementById('rc');
   var st = {};
   try { st = JSON.parse(localStorage.getItem('mashwarak.v1') || '{}'); } catch (e) {}
@@ -91,7 +92,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
     km: 'كم', min: 'دقيقة', cur: 'جنيه'
   };
 
-  var trip = (st.history || []).filter(function (r) { return String(r.id) === id; })[0];
+  var trip = (st.history || []).filter(function (r) { return String(r.id) === id || (sid && String(r.remoteId || '') === sid); })[0];
+  var serverOnly = false;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
@@ -106,12 +108,41 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   var head = '<div class="bar"><div class="mm">MM</div><div><h1>' + (EN ? 'Mashwarak' : 'مشوارك') +
     '</h1><p class="sub">' + T.brand + '</p></div></div>';
 
-  if (!trip) {
+  function notFound() {
     host.innerHTML = head + '<div class="card"><div class="empty">' + T.none + '<br>' + T.noneHint + '</div>' +
       '<a class="btn ghost" href="index.html#/history">' + T.back + '</a></div>';
+  }
+
+  /* مش موجود على الجهاز؟ نجيبه من السيرفر بلينك الإيصال (من غير بيانات شخصية) */
+  if (!trip && sid) {
+    host.innerHTML = head + '<div class="card"><div class="empty">بنجيب الإيصال…</div></div>';
+    var cfg = window.MSW_CONFIG || {};
+    fetch((cfg.SUPABASE_URL || '') + '/rest/v1/rpc/receipt_ride', {
+      method: 'POST',
+      headers: { apikey: cfg.SUPABASE_ANON_KEY || '', Authorization: 'Bearer ' + (cfg.SUPABASE_ANON_KEY || ''), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: sid })
+    }).then(function (r) { return r.json(); }).then(function (row) {
+      if (!row || !row.id) { notFound(); return; }
+      var fr = row.fare || {};
+      trip = {
+        id: row.id, remoteId: row.id,
+        pickup: { label: row.pickup_label }, dropoff: { label: row.dropoff_label },
+        distanceM: row.distance_m, durationS: row.duration_s,
+        fare: fr, tip: Number(fr.tip) || 0,
+        finishedAt: row.finished_at, createdAt: row.created_at,
+        invoice: row.invoice, paid: row.pay_method, rating: row.rating,
+        driver: { name: row.driver_name, car: row.driver_car, plate: row.driver_plate }
+      };
+      serverOnly = true;
+      paint();
+    }).catch(function () { notFound(); });
     return;
   }
 
+  if (!trip) { notFound(); return; }
+  paint();
+
+  function paint() {
   var f = trip.fare || {};
   var lines = '';
   if (f.base != null) lines += '<div class="row"><span>' + T.base + '</span><b>' + money(f.base) + ' ' + T.cur + '</b></div>';
@@ -160,8 +191,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
   document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
 
   document.getElementById('shareBtn').addEventListener('click', function () {
-    var url = location.origin + location.pathname + '?id=' + encodeURIComponent(id) + (EN ? '&lang=en' : '');
-    var text = (EN ? 'Mashwarak trip ' : 'مشوار مشوارك ') + code + ' — ' + money(grand) + ' ' + T.cur;
+    var shareId = (trip && trip.remoteId) ? 't=' + encodeURIComponent(trip.remoteId) : 'id=' + encodeURIComponent(id);
+    var url = location.origin + location.pathname + '?' + shareId + (EN ? '&lang=en' : '');
+    var text = (EN ? 'Mashwarak receipt ' : 'إيصال مشوارك ') + code + ' — ' + money(grand) + ' ' + T.cur;
     if (navigator.share) {
       navigator.share({ title: EN ? 'Mashwarak receipt' : 'إيصال مشوارك', text: text, url: url }).catch(function () {});
       return;
@@ -173,6 +205,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui
       setTimeout(function () { b.textContent = T.share; }, 1800);
     } catch (e) {}
   });
+  }
+
 })();
 </script>
 </body>
