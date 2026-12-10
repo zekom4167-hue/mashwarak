@@ -268,7 +268,7 @@
           var sa = M.state();
           if (sa.ride) {
             sa.ride.status = 'arrived';
-            if (sa.ride.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(sa.ride.remoteId, { status: 'arrived' });
+            if (sa.ride.remoteId && M.remote && M.remote.enabled()) M.remote.arriveRide(sa.ride.remoteId);
             M.save();
             beep();
             M.render(true);
@@ -526,8 +526,13 @@
       if (e.target.closest('#arrivedBtn')) {
         var st4 = M.state();
         st4.ride.status = 'arrived';
-        if (st4.ride.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(st4.ride.remoteId, { status: 'arrived' });
-        M.save(); M.render(true); return;
+        M.save(); M.render(true);
+        if (st4.ride.remoteId && M.remote && M.remote.enabled()) {
+          M.remote.arriveRide(st4.ride.remoteId).then(function (ar) {
+            if (ar && !ar.ok && ar.reason && ar.reason !== 'offline') M.toast('مش عارف أعلن الوصول للسيرفر — جرّب تاني');
+          });
+        }
+        return;
       }
       if (e.target.closest('#startBtn')) {
         var st5 = M.state();
@@ -540,7 +545,7 @@
         var r5b = st5b.ride;
         r5b.status = 'started';
         r5.startedAt = Date.now();
-        if (r5.remoteId && M.remote && M.remote.enabled()) M.remote.patchRide(r5.remoteId, { status: 'started', started_at: new Date().toISOString() });
+        /* الحالة اتغيّرت على السيرفر في start_ride بعد ما الكود اتأكد */
         M.fetchRoute(r5.pickup, r5.dropoff).then(function (t) {
           var st6 = M.state();
           if (!st6.ride || st6.ride.id !== r5.id) return;
@@ -560,7 +565,7 @@
         if (st7.ride) {
           var fin = st7.ride;
           if (fin.remoteId && M.remote && M.remote.enabled()) {
-            M.remote.patchRide(fin.remoteId, { status: 'finished', finished_at: new Date().toISOString(), invoice: fin.invoice || M.invoiceNo(), fare: fin.fare });
+            M.remote.finishRide(fin.remoteId, { invoice: fin.invoice || M.invoiceNo(), fare: fin.fare });
           }
           completeRide(fin);
           M.render(true); M.toast('تم إنهاء المشوار');
@@ -673,13 +678,29 @@
       if (e.target === modal || e.target.closest('#codeCancel')) { modal.remove(); return; }
       if (e.target.closest('#codeOk')) {
         var v = (modal.querySelector('#startCode').value || '').replace(/\D/g, '');
-        if (!expected) { modal.remove(); startTrip(); return; }
-        if (v === expected) { modal.remove(); startTrip(); }
-        else {
-          var err = modal.querySelector('#codeErr');
-          if (err) err.textContent = 'الكود مش مظبوط — اتأكد من الراكب وجرب تاني';
+        var err = modal.querySelector('#codeErr');
+        var okBtn = modal.querySelector('#codeOk');
+        function bad(msg) {
+          if (err) err.textContent = msg;
           if (navigator.vibrate) { try { navigator.vibrate(180); } catch (er) {} }
         }
+        /* من غير سيرفر: بنقارن محليًا زي الأول */
+        if (!ride.remoteId || !M.remote || !M.remote.enabled()) {
+          if (!expected || v === expected) { modal.remove(); startTrip(); }
+          else bad('الكود مش مظبوط — اتأكد من الراكب وجرب تاني');
+          return;
+        }
+        /* مع السيرفر: الكود بيتأكد في الدالة start_ride، مش في المتصفح */
+        if (okBtn) { okBtn.disabled = true; okBtn.textContent = 'بنتأكد…'; }
+        M.remote.startRide(ride.remoteId, v).then(function (res) {
+          if (okBtn) { okBtn.disabled = false; okBtn.textContent = 'ابدأ المشوار'; }
+          if (res && res.ok) { modal.remove(); startTrip(); return; }
+          var reason = (res && res.reason) || '';
+          if (reason === 'code') bad('الكود مش مظبوط — اتأكد من الراكب وجرب تاني');
+          else if (reason === 'not_yours') bad('المشوار ده مش عليك — اتأكد من الطلب اللي قبلته');
+          else if (reason === 'status') bad('حالة المشوار اتغيرت — اقفل الشاشة وافتحها تاني');
+          else bad('مش عارف أبدأ المشوار دلوقتي — جرّب تاني');
+        });
       }
     });
     document.body.appendChild(modal);

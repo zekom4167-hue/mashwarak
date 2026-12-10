@@ -106,6 +106,54 @@ async function pick(page, which, text) {
     check('rider sees the accepted ride', riderSees.status === 'accepted' || riderSees.status === 'arrived', 'status=' + riderSees.status);
     check('rider sees the driver from the server', !!riderSees.name, riderSees.name);
 
+    /* ---------- حراسة المشوار: وصلت، كود غلط، كود صح، إنهاء ---------- */
+    await driver.evaluate(() => { const b = document.querySelector('#arrivedBtn'); if (b) b.click(); });
+    await sleep(4000);
+    const arrivedStatus = await driver.evaluate(() => (window.MSW.state().ride || {}).status);
+    check('driver marked arrived', arrivedStatus === 'arrived', 'status=' + arrivedStatus);
+
+    const rideCode = await rider.evaluate(() => (window.MSW.state().ride || {}).code);
+    await driver.evaluate(() => { const b = document.querySelector('#startBtn'); if (b) b.click(); });
+    await driver.waitForSelector('#startCode', { timeout: 20000 });
+    await driver.evaluate(() => { document.querySelector('#startCode').value = '0000'; });
+    await driver.evaluate(() => document.querySelector('#codeOk').click());
+    await sleep(4000);
+    const wrongMsg = await driver.evaluate(() => ((document.querySelector('#codeErr') || {}).textContent || '').trim());
+    const afterWrong = await driver.evaluate(() => (window.MSW.state().ride || {}).status);
+    check('wrong start code is refused', afterWrong !== 'started' && !!wrongMsg, (wrongMsg || 'no message').slice(0, 45) + ' | status=' + afterWrong);
+
+    await driver.evaluate((c) => {
+      const i = document.querySelector('#startCode');
+      if (i) { i.value = c; document.querySelector('#codeOk').click(); }
+    }, String(rideCode || ''));
+    await sleep(6000);
+    const startedStatus = await driver.evaluate(() => (window.MSW.state().ride || {}).status);
+    check('right code starts the trip', startedStatus === 'started', 'status=' + startedStatus);
+
+    await sleep(5000);
+    const riderStarted = await rider.evaluate(() => (window.MSW.state().ride || {}).status);
+    check('rider sees the trip started', riderStarted === 'started', 'status=' + riderStarted);
+
+    /* عميل مجهول (من غير مفتاح جهاز) يحاول يقفل المشوار */
+    const anonPatch = await rider.evaluate(async () => {
+      const c = window.MSW.remote.client();
+      const rid = (window.MSW.state().ride || {}).remoteId;
+      const url = c.supabaseUrl + '/rest/v1/rides?id=eq.' + rid;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: { apikey: c.supabaseKey, Authorization: 'Bearer ' + c.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ status: 'finished' })
+      });
+      const txt = await res.text();
+      return { code: res.status, rows: (function () { try { return JSON.parse(txt).length; } catch (e) { return -1; } })() };
+    });
+    check('anonymous client cannot change the trip', anonPatch.rows === 0, 'http=' + anonPatch.code + ' rows=' + anonPatch.rows);
+
+    await driver.evaluate(() => { const b = document.querySelector('#finishBtn'); if (b) b.click(); });
+    await sleep(6000);
+    const riderFinished = await rider.evaluate(() => (window.MSW.state().ride || {}).status);
+    check('rider sees the trip finished', riderFinished === 'finished', 'status=' + riderFinished);
+
     const done = results.filter((r) => r.ok).length;
     console.log('\n' + done + '/' + results.length + ' checks passed');
     process.exitCode = done === results.length ? 0 : 1;

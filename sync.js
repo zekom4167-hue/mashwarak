@@ -335,12 +335,43 @@
     });
   }
 
-  function pingLocation(remoteId, pos) {
-    return patchRide(remoteId, { driver_lat: pos.lat, driver_lng: pos.lng });
+  /* ---------- حراسة المشوار: السائق بيكتب من خلال دوال محمية على السيرفر ---------- */
+  function rpcGuard(name, args, fallback) {
+    if (!enabled) return Promise.resolve({ ok: false, reason: 'offline' });
+    return client.rpc(name, args).then(function (res) {
+      if (res.error) {
+        /* الدالة لسه ما اتنشرتش على السيرفر: نرجع للطريقة القديمة بدل ما الشاشة تقف */
+        if (fallback) return Promise.resolve(fallback()).then(function () { return { ok: true, reason: '', legacy: true }; });
+        return { ok: false, reason: res.error.message };
+      }
+      var d = res.data || {};
+      return { ok: !!d.ok, reason: d.reason || '', legacy: false };
+    }).catch(function (e) { return { ok: false, reason: String((e && e.message) || e) }; });
+  }
+
+  function arriveRide(remoteId) {
+    return rpcGuard('arrive_ride', { p_ride: remoteId }, function () {
+      return patchRide(remoteId, { status: 'arrived' });
+    });
+  }
+
+  function startRide(remoteId, code) {
+    return rpcGuard('start_ride', { p_ride: remoteId, p_code: String(code || '') }, function () {
+      return patchRide(remoteId, { status: 'started', started_at: new Date().toISOString() });
+    });
   }
 
   function finishRide(remoteId, patch) {
-    return patchRide(remoteId, patch);
+    patch = patch || {};
+    return rpcGuard('finish_ride', { p_ride: remoteId, p_invoice: patch.invoice || null, p_fare: patch.fare || null }, function () {
+      return patchRide(remoteId, { status: 'finished', finished_at: new Date().toISOString(), invoice: patch.invoice || null, fare: patch.fare || null });
+    });
+  }
+
+  function pingLocation(remoteId, pos) {
+    return rpcGuard('ping_ride', { p_ride: remoteId, p_lat: pos.lat, p_lng: pos.lng }, function () {
+      return patchRide(remoteId, { driver_lat: pos.lat, driver_lng: pos.lng });
+    });
   }
 
   M.remote = {
@@ -359,6 +390,8 @@
     rateRider: rateRider,
     patchRide: patchRide,
     acceptRide: acceptRide,
+    arriveRide: arriveRide,
+    startRide: startRide,
     pingLocation: pingLocation,
     cancelRide: cancelRide,
     getRide: getRide,

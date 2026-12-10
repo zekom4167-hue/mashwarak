@@ -1,0 +1,83 @@
+-- مشوارك — حراسة بدء/إنهاء المشوار على السيرفر (2.8.0)
+-- محمد ماجد، مالك ومطوّر — ENG/ MOHAMED MAGED · OWNER & DEVELOPER
+-- الهدف: السائق ما يقدرش يبدأ مشوار من غير كود الراكب، وما يقدرش يلمس مشوار مش عليه.
+-- كل كتابة من السائق بقت من خلال دوال محمية، وقفلنا التحديث المباشر على جدول rides.
+
+-- ---------- وصلت نقطة الركوب ----------
+create or replace function public.arrive_ride(p_ride uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare d uuid; r public.rides;
+begin
+  d := public.my_driver_id();
+  if d is null then return jsonb_build_object('ok', false, 'reason', 'no_driver'); end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null then return jsonb_build_object('ok', false, 'reason', 'missing'); end if;
+  if r.driver_id is distinct from d then return jsonb_build_object('ok', false, 'reason', 'not_yours'); end if;
+  if r.status not in ('accepted', 'arrived') then return jsonb_build_object('ok', false, 'reason', 'status'); end if;
+  update public.rides set status = 'arrived', updated_at = now() where id = p_ride;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- بدء المشوار بكود الراكب ----------
+create or replace function public.start_ride(p_ride uuid, p_code text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare d uuid; r public.rides;
+begin
+  d := public.my_driver_id();
+  if d is null then return jsonb_build_object('ok', false, 'reason', 'no_driver'); end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null then return jsonb_build_object('ok', false, 'reason', 'missing'); end if;
+  if r.driver_id is distinct from d then return jsonb_build_object('ok', false, 'reason', 'not_yours'); end if;
+  if r.status not in ('accepted', 'arrived') then return jsonb_build_object('ok', false, 'reason', 'status'); end if;
+  if coalesce(btrim(p_code), '') = '' or btrim(p_code) <> btrim(coalesce(r.code, '')) then
+    return jsonb_build_object('ok', false, 'reason', 'code');
+  end if;
+  update public.rides set status = 'started', started_at = now(), updated_at = now() where id = p_ride;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- إنهاء المشوار ----------
+create or replace function public.finish_ride(p_ride uuid, p_invoice text default null, p_fare jsonb default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare d uuid; r public.rides;
+begin
+  d := public.my_driver_id();
+  if d is null then return jsonb_build_object('ok', false, 'reason', 'no_driver'); end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null then return jsonb_build_object('ok', false, 'reason', 'missing'); end if;
+  if r.driver_id is distinct from d then return jsonb_build_object('ok', false, 'reason', 'not_yours'); end if;
+  if r.status not in ('started', 'finished') then return jsonb_build_object('ok', false, 'reason', 'status'); end if;
+  update public.rides
+     set status = 'finished', finished_at = coalesce(finished_at, now()),
+         invoice = coalesce(p_invoice, invoice),
+         fare = coalesce(p_fare, fare),
+         updated_at = now()
+   where id = p_ride;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- موقع السائق أثناء المشوار ----------
+create or replace function public.ping_ride(p_ride uuid, p_lat double precision, p_lng double precision)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare d uuid; r public.rides;
+begin
+  d := public.my_driver_id();
+  if d is null then return jsonb_build_object('ok', false, 'reason', 'no_driver'); end if;
+  select * into r from public.rides where id = p_ride for update;
+  if r.id is null then return jsonb_build_object('ok', false, 'reason', 'missing'); end if;
+  if r.driver_id is distinct from d then return jsonb_build_object('ok', false, 'reason', 'not_yours'); end if;
+  if r.status not in ('accepted', 'arrived', 'started') then return jsonb_build_object('ok', false, 'reason', 'status'); end if;
+  update public.rides set driver_lat = p_lat, driver_lng = p_lng, updated_at = now() where id = p_ride;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- التحديث المباشر: الراكب على مشواره بس ----------
+drop policy if exists rides_participant_update on public.rides;
+create policy rides_rider_update on public.rides for update
+  using (rider_key = public.hdr_device_key())
+  with check (rider_key = public.hdr_device_key());
+
+grant execute on function public.arrive_ride(uuid) to anon;
+grant execute on function public.start_ride(uuid, text) to anon;
+grant execute on function public.finish_ride(uuid, text, jsonb) to anon;
+grant execute on function public.ping_ride(uuid, double precision, double precision) to anon;
